@@ -32,6 +32,41 @@ body { -webkit-font-smoothing: antialiased; }
 .dot { transition: all .3s; }
 .dot.active { width: 28px; background: #E86F1A; }
 
+/* Directional navy (#000B5C) scrim: strong behind text/CTAs, nearly clear over the photo subjects. */
+.hero-scrim {
+  background-image: linear-gradient(to top,
+    rgba(0, 11, 92, 0.98) 0%,
+    rgba(0, 11, 92, 0.96) 24%,
+    rgba(0, 11, 92, 0.9) 38%,
+    rgba(0, 11, 92, 0.82) 48%,
+    rgba(0, 11, 92, 0.58) 57%,
+    rgba(0, 11, 92, 0.2) 68%,
+    rgba(0, 11, 92, 0) 84%);
+}
+@media (min-width: 640px) {
+  .hero-scrim {
+    background-image: linear-gradient(to right,
+      rgba(0, 11, 92, 0.96) 0%,
+      rgba(0, 11, 92, 0.94) 30%,
+      rgba(0, 11, 92, 0.86) 40%,
+      rgba(0, 11, 92, 0.45) 49%,
+      rgba(0, 11, 92, 0.12) 58%,
+      rgba(0, 11, 92, 0) 68%);
+  }
+}
+.hero-photo {
+  object-position: var(--pos-m, var(--pos, center 30%));
+  transform: translate3d(0, var(--ty-m, 0px), 0) scale(var(--s-m, 1));
+}
+@media (min-width: 640px) {
+  .hero-photo {
+    object-position: var(--pos, center 30%);
+    transform: none;
+  }
+}
+.hero-h1 { text-shadow: 0 2px 18px rgba(0, 3, 51, 0.3); }
+.hero-p { text-shadow: 0 1px 10px rgba(0, 3, 51, 0.35); }
+
 /* ---------- forms ---------- */
 .field {
   @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-800
