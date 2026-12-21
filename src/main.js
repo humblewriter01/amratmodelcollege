@@ -172,21 +172,25 @@ function heroCtaHTML(c) {
 
 function renderActiveSlide(container, slide) {
   const fb = slide.fallback || '/images/lab.jpg';
+  const pos = esc(slide.objectPosition || 'center 30%');
+  const posM = esc(slide.objectPositionMobile || slide.objectPosition || 'center 30%');
+  const vars = `--pos:${pos};--pos-m:${posM};${slide.tyMobile ? `--ty-m:${esc(slide.tyMobile)};` : ''}${slide.scaleMobile ? `--s-m:${esc(slide.scaleMobile)};` : ''}`;
   container.innerHTML = `
-    <div class="slide active absolute inset-0 bg-slate-100" data-slide="${esc(slide.id)}" aria-hidden="false">
+    <div class="slide active absolute inset-0 bg-navy" data-slide="${esc(slide.id)}" aria-hidden="false">
       <img src="${esc(slide.image)}" data-fallback="${esc(fb)}"
            onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fallback;}else{this.style.visibility='hidden';}"
-           alt="${esc(slide.alt)}" class="h-full w-full object-cover"
-           style="object-position:${esc(slide.objectPosition || 'center center')}"
+           alt="${esc(slide.alt)}" class="hero-photo h-full w-full object-cover"
+           style="${vars}"
            fetchpriority="high" decoding="async" />
-      <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/35" aria-hidden="true"></div>
-      <div class="absolute inset-0 bg-white/50 sm:hidden" aria-hidden="true"></div>
-      <div class="absolute inset-0 flex items-center">
-        <div class="mx-auto w-full max-w-7xl px-5 pb-6 sm:px-20">
-          <span class="inline-block rounded-full ${esc(slide.badgeClass || 'bg-accent')} px-3 py-1 text-[11px] font-bold tracking-widest text-white shadow-sm">${esc(slide.badge)}</span>
-          <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-[1.12] text-navy sm:text-5xl">${slide.title}</h1>
-          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-700 sm:text-base">${slide.text}</p>
-          <div class="mt-7 flex flex-wrap items-center gap-3">${slide.ctas.map(heroCtaHTML).join('')}</div>
+      <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
+      <div class="absolute inset-0 flex items-end sm:items-center">
+        <div class="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-20 sm:pb-6">
+          <div class="max-w-[440px]">
+            <span class="inline-block rounded-full ${esc(slide.badgeClass || 'bg-accent')} px-3 py-1 text-[10.5px] font-bold tracking-widest text-white shadow-md sm:text-[11px]">${esc(slide.badge)}</span>
+            <h1 class="hero-h1 mt-2.5 font-display text-[28px] font-extrabold leading-[1.12] text-white sm:mt-4 sm:text-4xl sm:leading-[1.08] lg:text-[42px]">${slide.title}</h1>
+            <p class="hero-p mt-2 text-[13px] leading-[1.45] text-white/90 sm:mt-4 sm:text-base sm:leading-relaxed">${slide.text}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-3 sm:mt-7">${slide.ctas.map(heroCtaHTML).join('')}</div>
+          </div>
         </div>
       </div>
     </div>`;
@@ -198,7 +202,7 @@ function initHero() {
   if (!wrap || !dotsWrap || !SLIDES.length) return;
   let cur = 0, timer;
   dotsWrap.innerHTML = SLIDES.map((s, i) =>
-    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-slate-400"></button>`).join('');
+    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/50 hover:bg-white/80"></button>`).join('');
   const dots = $$('#heroDots .dot');
 
   function go(n) {
