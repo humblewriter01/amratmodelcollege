@@ -200,7 +200,7 @@ function initHero() {
   const wrap = $('#heroSlides');
   const dotsWrap = $('#heroDots');
   if (!wrap || !dotsWrap || !SLIDES.length) return;
-  let cur = 0, timer;
+  let cur = 0, timer, heroHover = false;
   dotsWrap.innerHTML = SLIDES.map((s, i) =>
     `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/50 hover:bg-white/80"></button>`).join('');
   const dots = $$('#heroDots .dot');
@@ -220,21 +220,25 @@ function initHero() {
     if (next && next.image) { const pre = new Image(); pre.src = next.image; }
   }
 
-  function auto() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); }
+  const hero = $('#hero');
+  function auto() {
+    clearInterval(timer);
+    if (heroHover || document.hidden) return;
+    timer = setInterval(() => go(cur + 1), 3800);
+  }
   $('#heroNext')?.addEventListener('click', () => { go(cur + 1); auto(); });
   $('#heroPrev')?.addEventListener('click', () => { go(cur - 1); auto(); });
   dotsWrap.addEventListener('click', (e) => { const d = e.target.closest('[data-dot]'); if (d) { go(+d.dataset.dot); auto(); } });
-  const hero = $('#hero');
-  hero.addEventListener('mouseenter', () => clearInterval(timer));
-  hero.addEventListener('mouseleave', auto);
+  hero.addEventListener('mouseenter', () => { heroHover = true; clearInterval(timer); });
+  hero.addEventListener('mouseleave', () => { heroHover = false; auto(); });
   document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : auto()));
   let touchX = null;
-  hero.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchstart', (e) => { clearInterval(timer); touchX = e.touches[0].clientX; }, { passive: true });
   hero.addEventListener('touchend', (e) => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 45) { go(cur + (dx < 0 ? 1 : -1)); auto(); }
+    const dx = touchX === null ? 0 : e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1));
     touchX = null;
+    auto();
   }, { passive: true });
   go(0); auto();
 }
@@ -265,6 +269,8 @@ function initBackControls() {
   $('#wizardPageBack')?.addEventListener('click', goPreviousView);
   document.addEventListener('admissions-back', goPreviousView);
   $('#resultsBackBtn')?.addEventListener('click', goPreviousView);
+  $('#programsBackBtn')?.addEventListener('click', goPreviousView);
+  $('#contactBackBtn')?.addEventListener('click', goPreviousView);
   $('#reportBackBtn')?.addEventListener('click', () => {
     $('#reportWrap')?.classList.add('hidden');
     $('#resultForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
