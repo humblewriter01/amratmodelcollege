@@ -31,10 +31,10 @@ window.addEventListener('hashchange', () => show(currentRoute()));
 /* ---------- course cards ---------- */
 function courseCard(c) {
   return `
-  <article class="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift">
+  <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift">
     <div class="flex items-start justify-between gap-3">
       <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-med-light text-med transition group-hover:bg-med group-hover:text-white">${c.icon}</span>
-      <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(c.tag)}</span>
+      <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-navy">${esc(c.tag)}</span>
     </div>
     <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(c.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(c.desc)}</p>
@@ -43,7 +43,7 @@ function courseCard(c) {
       <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Study Mode</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
       <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Entry Requirement</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
     </dl>
-    <button class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">Select &amp; Apply →</button>
+    <button type="button" class="btn btn-orange mt-5 w-full" data-apply-course="${c.id}">Select &amp; Apply →</button>
   </article>`;
 }
 function renderCourses() {
@@ -146,50 +146,58 @@ function initNavigation() {
   });
 }
 
-/* ---------- hero slideshow (rendered from src/slides.js config) ---------- */
+/* ---------- hero slideshow (rendered from src/slides.js config — ONE active slide in DOM at a time) ---------- */
 function heroCtaHTML(c) {
   if (c.openApply || c.action === 'apply') {
-    return `<button type="button" class="${c.cls}" data-open-apply aria-haspopup="dialog" aria-controls="applyModal">${esc(c.label)}</button>`;
+    return `<button type="button" class="btn btn-orange !px-7 !py-3 text-[15px]" data-open-apply aria-haspopup="dialog" aria-controls="applyModal">${esc(c.label || 'Apply')}</button>`;
   }
-  return `<a href="${esc(c.href)}" class="${c.cls}">${esc(c.label)}</a>`;
+  return `<a href="${esc(c.href)}" class="${esc(c.cls)}">${esc(c.label)}</a>`;
 }
-function renderSlides() {
-  $('#heroSlides').innerHTML = SLIDES.map((s, i) => `
-    <div class="slide ${i === 0 ? 'active' : ''} absolute inset-0" data-slide="${esc(s.id)}">
-      <img src="${esc(s.image)}"${s.fallback ? ` onerror="this.onerror=null;this.src='${esc(s.fallback)}'"` : ''}
-           alt="${esc(s.alt)}" class="h-full w-full object-cover"
-           style="object-position:${esc(s.objectPosition)}"
-           ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
-      <div class="absolute inset-0 bg-gradient-to-r from-navy-deep/90 via-navy/70 to-navy/20"></div>
+
+function renderActiveSlide(container, slide) {
+  container.innerHTML = `
+    <div class="slide active absolute inset-0" data-slide="${esc(slide.id)}" aria-hidden="false">
+      <img src="${esc(slide.image)}"${slide.fallback ? ` onerror="this.onerror=null;this.src='${esc(slide.fallback)}'"` : ''}
+           alt="${esc(slide.alt)}" class="h-full w-full object-cover"
+           style="object-position:${esc(slide.objectPosition)}"
+           fetchpriority="high" decoding="async" />
+      <div class="absolute inset-0 bg-navy/75" aria-hidden="true"></div>
       <div class="absolute inset-0 flex items-center">
-        <div class="mx-auto w-full max-w-7xl px-5">
-          <span class="inline-block rounded-full ${s.badgeClass} px-3 py-1 text-[11px] font-bold tracking-widest text-white">${esc(s.badge)}</span>
-          <h1 class="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl">${s.title}</h1>
-          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/85 sm:text-base">${s.text}</p>
-          <div class="mt-7 flex flex-wrap gap-3">${s.ctas.map(heroCtaHTML).join('')}</div>
+        <div class="mx-auto w-full max-w-7xl px-5 sm:px-20">
+          <span class="inline-block rounded-full ${esc(slide.badgeClass)} px-3 py-1 text-[11px] font-bold tracking-widest text-white">${esc(slide.badge)}</span>
+          <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl">${slide.title}</h1>
+          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-base">${slide.text}</p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">${slide.ctas.map(heroCtaHTML).join('')}</div>
         </div>
       </div>
-    </div>`).join('');
+    </div>`;
 }
 
 function initHero() {
-  renderSlides();
-  const slides = $$('#heroSlides .slide');
+  const wrap = $('#heroSlides');
   const dotsWrap = $('#heroDots');
-  if (!slides.length) return;
+  if (!wrap || !dotsWrap || !SLIDES.length) return;
   let cur = 0, timer;
-  dotsWrap.innerHTML = slides.map((_, i) =>
-    `<button aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/60"></button>`).join('');
+  dotsWrap.innerHTML = SLIDES.map((s, i) =>
+    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/70"></button>`).join('');
   const dots = $$('#heroDots .dot');
+
   function go(n) {
-    cur = (n + slides.length) % slides.length;
-    slides.forEach((el, i) => el.classList.toggle('active', i === cur));
-    dots.forEach((d, i) => d.classList.toggle('active', i === cur));
-    // lazily promote the next slide's image once it becomes visible
-    const img = slides[cur].querySelector('img');
-    if (img && img.loading === 'lazy') img.loading = 'eager';
+    cur = (n + SLIDES.length) % SLIDES.length;
+    // Render ONLY the active slide so headings, photos and CTA rows never overlap.
+    renderActiveSlide(wrap, SLIDES[cur]);
+    dots.forEach((d, i) => {
+      const on = i === cur;
+      d.classList.toggle('active', on);
+      if (on) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+    // Warm the next slide's photo in the background for instant switching.
+    const next = SLIDES[(cur + 1) % SLIDES.length];
+    if (next && next.image) { const pre = new Image(); pre.src = next.image; }
   }
-  function auto() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 5500); }
+
+  function auto() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 6000); }
   $('#heroNext')?.addEventListener('click', () => { go(cur + 1); auto(); });
   $('#heroPrev')?.addEventListener('click', () => { go(cur - 1); auto(); });
   dotsWrap.addEventListener('click', (e) => { const d = e.target.closest('[data-dot]'); if (d) { go(+d.dataset.dot); auto(); } });
@@ -197,7 +205,6 @@ function initHero() {
   hero.addEventListener('mouseenter', () => clearInterval(timer));
   hero.addEventListener('mouseleave', auto);
   document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : auto()));
-  // swipe support on touch devices
   let touchX = null;
   hero.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
   hero.addEventListener('touchend', (e) => {
