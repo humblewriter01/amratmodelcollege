@@ -163,7 +163,7 @@ function goStep(n, scroll = true) {
     dot.textContent = i < n - 1 ? '✓' : i + 1;
   });
   $('#wBar').style.width = n * 20 + '%';
-  $('#wBack').classList.toggle('invisible', n === 1);
+  $('#wBack').title = n === 1 ? 'Back to previous page' : 'Previous step';
   $('#wNext').classList.toggle('hidden', n === 5);
   $('#wSubmit').classList.toggle('hidden', n !== 5);
   $('#wStepLabel').textContent = `Step ${n} of 5` + (n === 5 ? ' · Review & sign' : '');
@@ -216,7 +216,7 @@ function renderSittings() {
     $('#sittingsWrap').innerHTML = state.sittings.map((s, si) => `
     <div class="rounded-xl border border-slate-200 p-4">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-navy">SITTING ${si + 1}</span>
+        <span class="rounded-md bg-navy px-2.5 py-1 text-xs font-bold text-white">SITTING ${si + 1}</span>
         <select data-sitbody="${si}" class="field !w-auto !py-1.5 text-sm">
           ${['WAEC', 'NECO', 'NABTEB'].map((b) => `<option ${s.body === b ? 'selected' : ''}>${b}</option>`).join('')}
         </select>
@@ -427,7 +427,7 @@ export function slipHTML(app) {
     <div style="display:flex;gap:14px;align-items:flex-start">
       <img src="/images/logo.jpg" alt="" style="height:96px;width:auto" />
       <div style="flex:1;text-align:center">
-        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#000B5C;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
+        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
         <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">(AMCOHSAT, KANO)</div>
         <div style="font-size:12px;margin-top:3px">${school ? 'SCHOOL ADDRESS: ZUWO, KIRU L.G.A., KANO STATE' : 'ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE'}</div>
         <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
@@ -442,14 +442,14 @@ export function slipHTML(app) {
   if (school) {
     const subs = (app.sittings?.[0]?.rows || []).filter((r) => r.subject || r.grade);
     return `
-  <div class="doc" style="border:1.5px solid #e2e8f0;background:#ffffff;padding:20px 22px;max-width:820px;margin:0 auto">
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
     ${headAndTables}
-    <div style="text-align:center;font-weight:900;color:#000B5C;border-bottom:2px solid #000B5C;padding-bottom:6px;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMCOHSAT SCHOOLS)</div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;background:#f8fafc;padding:6px 2px;gap:8px;flex-wrap:wrap">
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMCOHSAT SCHOOLS)</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px;gap:8px;flex-wrap:wrap">
       <span>FEES: CONFIRM AT SCHOOL OFFICE</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
     </div>
-    <p style="font-size:13px;margin:10px 0"><strong style="color:#000B5C">SECTION:</strong> <strong>${esc(cat.label)}</strong>
-      &nbsp;·&nbsp; <strong style="color:#000B5C">CLASS APPLIED FOR:</strong> <strong>${esc(app.course || '—')}</strong></p>
+    <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">SECTION:</strong> <strong>${esc(cat.label)}</strong>
+      &nbsp;·&nbsp; <strong style="color:#9333a6">CLASS APPLIED FOR:</strong> <strong>${esc(app.course || '—')}</strong></p>
     <p style="font-size:12.5px;margin:0 0 8px"><strong>Schedule:</strong> ${esc(app.mode)} &nbsp;·&nbsp; <strong>Campus:</strong> Zuwo, Kiru L.G.A., Kano</p>
 
     <h4 style="margin:12px 0 5px;font-size:13px;color:#000B5C">(A) APPLICANT / PUPIL PERSONAL DETAILS</h4>
@@ -466,20 +466,20 @@ export function slipHTML(app) {
       ${row('Occupation', g.occupation)}${row('Relationship', g.relation)}${row('Residential Address', g.address)}
     </tbody></table>
 
-    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">PREVIOUS EDUCATIONAL BACKGROUND (IF ANY)</h4>
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">PREVIOUS EDUCATIONAL BACKGROUND (IF ANY)</h4>
     <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
     <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
 
-    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">${cat.kind === 'islamiyya' ? 'ISLAMIYYA SUBJECTS' : 'SUBJECTS & GRADES (IF PROVIDED)'}</h4>
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">${cat.kind === 'islamiyya' ? 'ISLAMIYYA SUBJECTS' : 'SUBJECTS & GRADES (IF PROVIDED)'}</h4>
     <table><thead><tr><th style="width:8%;text-align:center">S/N</th><th>SUBJECT</th><th style="width:24%;text-align:center">GRADE (IF ANY)</th></tr></thead>
     <tbody>${(subs.length ? subs : [{ subject: cat.kind === 'islamiyya' ? (cat.subjects || []).join(', ') : '' }]).map((r, i) => `<tr><td style="text-align:center">${subs.length ? i + 1 : ''}</td><td style="height:20px">${esc(r.subject)}</td><td style="text-align:center">${esc(r.grade || '—')}</td></tr>`).join('')}</tbody></table>
 
-    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#000B5C;text-decoration:underline">APPLICANT / PARENT STATEMENT — PLEASE READ AND SIGN</h4>
+    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT / PARENT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname || '____________________')}</strong>, certify that the information provided above is accurate to the best of my knowledge and that if found otherwise should be the evidence of withdrawal from the school.</p>
     <p style="font-size:12.5px">Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
 
-    <div style="border:1px solid #cbd5e1;border-top:3px solid #000B5C;background:#ffffff;margin-top:16px;padding:10px 14px">
-      <p style="text-align:center;font-weight:900;color:#000B5C;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
+    <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
+      <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
       <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
@@ -490,13 +490,13 @@ export function slipHTML(app) {
   }
 
   return `
-  <div class="doc" style="border:1.5px solid #e2e8f0;background:#ffffff;padding:20px 22px;max-width:820px;margin:0 auto">
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
     ${headAndTables}
-    <div style="text-align:center;font-weight:900;color:#000B5C;border-bottom:2px solid #000B5C;padding-bottom:6px;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
-    <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;background:#f8fafc;padding:6px 2px">
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
       <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
     </div>
-    <p style="font-size:13px;margin:10px 0"><strong style="color:#000B5C">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
+    <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
       &nbsp;·&nbsp; <strong>Study Mode:</strong> ${esc(app.mode)}</p>
 
     <h4 style="margin:12px 0 5px;font-size:13px;color:#000B5C">(A) APPLICANT PERSONAL DETAILS</h4>
@@ -513,11 +513,11 @@ export function slipHTML(app) {
       ${row('Occupation', g.occupation)}${row('Relationship', g.relation)}${row('Residential Address', g.address)}
     </tbody></table>
 
-    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">EDUCATIONAL BACKGROUND</h4>
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">EDUCATIONAL BACKGROUND</h4>
     <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
     <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
 
-    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">DETAILS OF CERTIFICATE OBTAINED WITH GRADE</h4>
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">DETAILS OF CERTIFICATE OBTAINED WITH GRADE</h4>
     <div style="display:flex;gap:14px">
       ${[0, 1].map((si) => { const s = sittings[si]; return `
       <div style="flex:1">
@@ -527,12 +527,12 @@ export function slipHTML(app) {
       </div>`; }).join('')}
     </div>
 
-    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#000B5C;text-decoration:underline">APPLICANT STATEMENT — PLEASE READ AND SIGN</h4>
+    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname)}</strong>, certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.</p>
     <p style="font-size:12.5px">Applicant Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
 
-    <div style="border:1px solid #cbd5e1;border-top:3px solid #000B5C;background:#ffffff;margin-top:16px;padding:10px 14px">
-      <p style="text-align:center;font-weight:900;color:#000B5C;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
+    <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
+      <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
       <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
@@ -658,7 +658,10 @@ export function initWizard() {
   $('#photoRemove').addEventListener('click', (e) => { e.stopPropagation(); setPhoto(''); saveDraft(); });
 
   // nav buttons
-  $('#wBack').addEventListener('click', () => { if (state.step > 1) goStep(state.step - 1); });
+  $('#wBack').addEventListener('click', () => {
+    if (state.step > 1) goStep(state.step - 1);
+    else document.dispatchEvent(new CustomEvent('admissions-back'));
+  });
   $('#wNext').addEventListener('click', () => {
     const errs = validateStep(state.step);
     if (errs.length) return showErrs(errs);
@@ -691,6 +694,12 @@ export function initWizard() {
     saveDraft();
   });
 
+  // back from printable slip preview to wizard Step 5 review
+  $('#backToFormBtn')?.addEventListener('click', () => {
+    openFormFreshView();
+    goStep(5);
+  });
+
   // admin
   $('#openAdmin')?.addEventListener('click', openAdmin);
   $('#viewAdminBtn2')?.addEventListener('click', openAdmin);
@@ -703,7 +712,7 @@ export function initWizard() {
     const apps = loadApps();
     if (view) {
       const app = apps.find((a) => a.ref === view.dataset.adminView);
-      if (app) $('#adminContent').innerHTML = `<button class="btn btn-outline mb-4 !py-1.5 text-xs" id="adminBack">← All applications</button>` + slipHTML(app);
+      if (app) $('#adminContent').innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminBack">← Back to Applications</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print Slip</button></div>` + slipHTML(app);
     }
     if (e.target.closest('#adminBack')) renderAdmin();
     if (print) { const app = apps.find((a) => a.ref === print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
