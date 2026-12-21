@@ -1,4 +1,4 @@
-import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL } from './data.js';
+import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory } from './data.js';
 import { printHTML, esc, toast } from './print.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -8,6 +8,17 @@ const LS_DRAFT = 'amcohsat_draft_v1';
 
 const emptySchools = () => [{ name: '', dates: '', cert: '' }, { name: '', dates: '', cert: '' }];
 const emptySitting = () => ({ body: 'WAEC', year: '', centre: '', rows: Array.from({ length: 9 }, () => ({ subject: '', grade: '' })) });
+
+const DIPLOMA_MODES = [
+  { value: 'Full Time (Monday – Friday)', title: 'Full Time', sub: 'Monday – Friday' },
+  { value: 'Part Time (Friday – Sunday)', title: 'Part Time', sub: 'Friday – Sunday' },
+];
+const SCHOOL_MODES = [{ value: 'School Day (Monday – Friday)', title: 'Full School Day', sub: 'Monday – Friday · Zuwo, Kiru Campus' }];
+const ISLAMIYYA_MODES = [{ value: "Islamiyya Classes (Qur'an & Islamic Studies)", title: 'Islamiyya Classes', sub: "Qur'an, Hadith, Huruff & Hisnul Muslim" }];
+const SCHOOL_GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const DIPLOMA_STATEMENT = '“I certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.”';
+const SCHOOL_STATEMENT = '“I certify that the information provided by me (or on behalf of the pupil) above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my withdrawal from the school.”';
 
 const state = {
   step: 1,
@@ -31,7 +42,7 @@ export function loadApps() {
 }
 function demoApp(ref, name, course, mode, session) {
   return {
-    ref, submittedAt: new Date().toISOString(), demo: true, photo: '',
+    ref, submittedAt: new Date().toISOString(), demo: true, photo: '', category: 'diploma',
     course, session, mode,
     applicant: { fullname: name, gender: name.startsWith('Chiamaka') ? 'Female' : 'Male', dob: '2004-05-17', pob: 'Kano', lga: 'Madobi', state: 'Kano', nationality: 'Nigerian', phone: '08031234567', email: 'applicant@example.com', address: 'No. 12, Murtala Mohammed Way, Kano' },
     guardian: { name: 'Guardian ' + name.split(' ')[1], phone: '07060000000', email: '', occupation: 'Civil Servant', relation: 'Parent', address: 'Kano' },
@@ -41,6 +52,33 @@ function demoApp(ref, name, course, mode, session) {
   };
 }
 const saveApps = (apps) => { try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); } catch (_) {} toast('Storage full — application kept for this session only.', false); };
+
+/* ---------- category helpers ---------- */
+function currentCatId() { return val('#f_category') || 'diploma'; }
+function appCat(app) {
+  if (app && app.category && ADMISSION_CATEGORIES.some((c) => c.id === app.category)) return findAdmissionCategory(app.category);
+  return findAdmissionCategory('diploma');
+}
+function isSchoolCat(catId) { return findAdmissionCategory(catId).kind !== 'diploma'; }
+function courseFullTitle(c) { return c ? `${c.title}${c.tag ? ` (${c.tag})` : ''}` : ''; }
+function fullCourseName(courseVal, catId) {
+  const c = COURSES.find((x) => x.id === courseVal);
+  if (c) return courseFullTitle(c);
+  const cat = findAdmissionCategory(catId);
+  if (cat.kind !== 'diploma' && courseVal) return `${cat.label} — ${courseVal}`;
+  return courseVal || '';
+}
+function subjectsSummary(sittings, school) {
+  if (!school) {
+    return sittings.map((s, i) => {
+      const subs = s.rows.filter((r) => r.subject).map((r) => `${r.subject} ${r.grade}`.trim()).join(', ');
+      return subs ? `Sitting ${i + 1} (${s.body} ${s.year}): ${subs}` : '';
+    }).filter(Boolean).join('  |  ') || '—';
+  }
+  const first = sittings[0];
+  const subs = first ? first.rows.filter((r) => r.subject).map((r) => r.grade ? `${r.subject} (${r.grade})` : r.subject).join(', ') : '';
+  return subs || '—';
+}
 
 /* ---------- field helpers ---------- */
 const val = (id) => ($(id)?.value || '').trim();
@@ -52,6 +90,7 @@ const phoneOk = (p) => p.replace(/[\s()-]/g, '').length >= 10;
 function gather() {
   const mode = $('input[name="f_mode"]:checked')?.value || '';
   return {
+    category: currentCatId(),
     course: val('#f_course'), session: val('#f_session'), mode, photo: state.photo,
     applicant: {
       fullname: val('#f_fullname'), gender: val('#f_gender'), dob: val('#f_dob'), pob: val('#f_pob'),
@@ -71,7 +110,7 @@ function validateStep(step) {
   const req = (id, label) => { const el = $(id); const bad = !val(id); markErr(el, bad); if (bad) errs.push(label); };
   const opt = (id, ok, label) => { const el = $(id); markErr(el, !ok); if (!ok) errs.push(label); };
   if (step === 1) {
-    req('#f_course', 'Please choose a course of your choice.');
+    req('#f_course', isSchoolCat(currentCatId()) ? 'Please choose a class for the selected section.' : 'Please choose a course of your choice.');
     req('#f_session', 'Please select the academic session.');
     const m = $('input[name="f_mode"]:checked');
     if (!m) errs.push('Please select a study mode (Full Time or Part Time).');
@@ -91,7 +130,7 @@ function validateStep(step) {
     if (val('#g_phone') && !phoneOk(val('#g_phone'))) errs.push('Enter a valid guardian phone number.');
     if (val('#g_email') && !emailOk(val('#g_email'))) errs.push('Enter a valid guardian email, or leave it blank.');
   }
-  if (step === 4) {
+  if (step === 4 && !isSchoolCat(currentCatId())) {
     const hasSchool = state.schools.some((s) => s.name.trim());
     const hasOlevel = state.sittings.some((s) => s.rows.some((r) => r.subject.trim()));
     if (!hasSchool && !hasOlevel) errs.push('Please add at least one school attended or one O-Level subject/grade.');
@@ -111,7 +150,7 @@ function showErrs(errs) {
 }
 
 /* ---------- step navigation ---------- */
-function goStep(n) {
+function goStep(n, scroll = true) {
   state.step = n;
   $$('.wpanel').forEach((p) => {
     const on = +p.dataset.step === n;
@@ -131,23 +170,24 @@ function goStep(n) {
   $('#wStepLabel').textContent = `Step ${n} of 5` + (n === 5 ? ' · Review & sign' : '');
   showErrs([]);
   if (n === 5) renderReview();
-  $('#wizardCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) $('#wizardCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function renderReview() {
   const d = gather();
+  const cat = findAdmissionCategory(d.category);
+  const school = cat.kind !== 'diploma';
   const course = COURSES.find((c) => c.id === d.course);
   const rows = [
-    ['Course of Choice', course ? course.title + (course.tag ? ` (${course.tag})` : '') : '—'],
-    ['Session', d.session || '—'], ['Study Mode', d.mode || '—'],
+    ['Admission Category', cat.label],
+    [school ? 'Class Applying For' : 'Course of Choice', school ? (d.course || '—') : (course ? courseFullTitle(course) : (d.course || '—'))],
+    ['Campus', school ? SCHOOL.schoolAddress : 'Madobi L.G.A., Kano (College Campus)'],
+    ['Session', d.session || '—'], [school ? 'Schedule' : 'Study Mode', d.mode || '—'],
     ['Applicant', d.applicant.fullname || '—'], ['Gender / DOB', [d.applicant.gender, d.applicant.dob].filter(Boolean).join(' · ') || '—'],
     ['Phone', d.applicant.phone || '—'], ['Email', d.applicant.email || '—'],
     ['Guardian', d.guardian.name || '—'], ['Guardian Phone', d.guardian.phone || '—'],
     ['Schools Attended', d.schools.filter((s) => s.name).map((s) => s.name).join('; ') || '—'],
-    ['O-Level', d.sittings.map((s, i) => {
-      const subs = s.rows.filter((r) => r.subject).map((r) => `${r.subject} ${r.grade}`).join(', ');
-      return subs ? `Sitting ${i + 1} (${s.body} ${s.year}): ${subs}` : '';
-    }).filter(Boolean).join('  |  ') || '—'],
+    [school ? 'Subjects / Grades' : 'O-Level', subjectsSummary(d.sittings, school)],
   ];
   $('#reviewBox').innerHTML = rows.map(([k, v]) =>
     `<div class="rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-slate-200"><span class="block text-[11px] font-bold uppercase tracking-wide text-slate-400">${esc(k)}</span><span class="font-semibold text-navy">${esc(v)}</span></div>`).join('');
@@ -167,10 +207,14 @@ function renderSchools() {
   $('#addSchoolBtn').disabled = state.schools.length >= 5;
 }
 
-/* ---------- dynamic O-Level sittings ---------- */
+/* ---------- dynamic O-Level sittings / school subjects ---------- */
 function renderSittings() {
-  $('#subjectList').innerHTML = OLEVEL_SUBJECTS.map((s) => `<option value="${esc(s)}">`).join('');
-  $('#sittingsWrap').innerHTML = state.sittings.map((s, si) => `
+  const cat = findAdmissionCategory(currentCatId());
+  const school = cat.kind !== 'diploma';
+
+  if (!school) {
+    $('#subjectList').innerHTML = OLEVEL_SUBJECTS.map((s) => `<option value="${esc(s)}">`).join('');
+    $('#sittingsWrap').innerHTML = state.sittings.map((s, si) => `
     <div class="rounded-xl border border-slate-200 p-4">
       <div class="flex flex-wrap items-center gap-2">
         <span class="rounded-md bg-navy px-2.5 py-1 text-xs font-bold text-white">SITTING ${si + 1}</span>
@@ -191,25 +235,154 @@ function renderSittings() {
         </tbody>
       </table>
     </div>`).join('');
+    return;
+  }
+
+  // School categories: school subjects (GENERAL_SUBJECTS via category data) or Islamiyya subjects
+  const list = cat.subjects || [];
+  const first = state.sittings[0] || { rows: [] };
+  const isIsl = cat.kind === 'islamiyya';
+  $('#subjectList').innerHTML = list.map((s) => `<option value="${esc(s)}">`).join('');
+  $('#sittingsWrap').innerHTML = `
+    <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded-md bg-med px-2.5 py-1 text-xs font-bold text-white">${isIsl ? 'ISLAMIYYA SUBJECTS' : 'SCHOOL SUBJECTS'}</span>
+        <span class="text-xs font-medium text-slate-500">Optional — enter grades only if from a previous school</span>
+      </div>
+      <div class="mt-4 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+        ${first.rows.map((r, ri) => `
+          <div class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-2">
+            <input data-sit="0" data-row="${ri}" data-k="subject" list="subjectList" class="field min-w-0 !py-2 text-sm" value="${esc(r.subject)}" placeholder="Subject" />
+            <select data-sit="0" data-row="${ri}" data-k="grade" aria-label="Grade for row ${ri + 1}" class="field !w-full !px-2 !py-2 text-sm">
+              <option value="">Grade</option>${SCHOOL_GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+            </select>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- category-driven Step 1 / Step 4 UI ---------- */
+function schoolSubjectSittings(cat) {
+  return [{ body: 'School', year: '', centre: '', rows: (cat.subjects || []).map((s) => ({ subject: s, grade: '' })) }];
+}
+
+function syncCategoryUI(catId, opts = {}) {
+  const cat = findAdmissionCategory(catId);
+  const school = cat.kind !== 'diploma';
+  $('#f_category').value = cat.id;
+
+  if (!opts.keepSittings) {
+    state.sittings = school ? schoolSubjectSittings(cat) : [emptySitting(), emptySitting()];
+  }
+
+  // Course / class select
+  const prevCourse = val('#f_course');
+  $('#courseLabel').innerHTML = school ? 'Class Applying For <span class="req">*</span>' : 'Course of Your Choice <span class="req">*</span>';
+  const sel = $('#f_course');
+  if (school) {
+    sel.innerHTML = `<option value="">— Select a class —</option>` + cat.classes.map((cl) => `<option value="${esc(cl)}">${esc(cl)}</option>`).join('');
+  } else {
+    sel.innerHTML = `<option value="">— Select a course —</option>` + COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
+  }
+  const wanted = opts.courseValue !== undefined ? opts.courseValue : prevCourse;
+  const hasWanted = !!wanted && [...sel.options].some((o) => o.value === wanted);
+  if (hasWanted) sel.value = wanted;
+  else if (school) sel.value = cat.defaultClass;
+  else if (opts.preselectDefault) sel.value = cat.defaultCourse || 'chew';
+  else sel.value = '';
+
+  // Fee display (₦5,000 for diploma, school office for school sections)
+  $('#feeLabel').textContent = school ? 'Fees & Payment' : 'Application Fee';
+  $('#feeBox').innerHTML = school
+    ? `Confirm at School Office <span class="block text-xs font-medium text-slate-500">Zuwo, Kiru L.G.A. · 07061966143</span>`
+    : `₦5,000 <span class="text-xs font-medium text-slate-500">(non-refundable)</span>`;
+
+  // Study mode / schedule radios
+  const prevMode = opts.modeValue !== undefined ? opts.modeValue : $('input[name="f_mode"]:checked')?.value;
+  let modes = DIPLOMA_MODES;
+  if (school) modes = cat.kind === 'islamiyya' ? ISLAMIYYA_MODES : SCHOOL_MODES;
+  $('#modeLegend').innerHTML = school ? 'Class Schedule <span class="req">*</span>' : 'Study Mode <span class="req">*</span>';
+  $('#modeOptions').className = `grid gap-3 ${modes.length > 1 ? 'sm:grid-cols-2' : ''}`;
+  const checkedVal = school
+    ? (modes.some((m) => m.value === prevMode) ? prevMode : modes[0].value)
+    : (modes.some((m) => m.value === prevMode) ? prevMode : '');
+  $('#modeOptions').innerHTML = modes.map((m) => `
+    <label class="mode-card cursor-pointer">
+      <input type="radio" name="f_mode" value="${esc(m.value)}" class="sr-only"${m.value === checkedVal ? ' checked' : ''} />
+      <div class="flex items-center gap-3 rounded-xl border-2 border-slate-200 bg-white p-4 transition">
+        <span class="mode-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 text-xs">✓</span>
+        <span><span class="block font-display text-[15px] font-bold text-navy">${esc(m.title)}</span><span class="text-xs text-slate-500">${esc(m.sub)}</span></span>
+      </div>
+    </label>`).join('');
+
+  // Campus & copy hints
+  $('#categoryHint').textContent = school
+    ? `${cat.tagline} · AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano`
+    : 'College of Health Sciences & Technology · Madobi L.G.A. Campus';
+  $('#admissionPageSubtitle').textContent = school
+    ? `Application form for admission into ${cat.label} — AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano`
+    : 'Application form for admission into Diploma and Remedial Studies programmes · Non-refundable fee ₦5,000';
+  $('#wizardOfficeNote').textContent = school
+    ? 'Bring 2 recent passport photographs of the pupil to the school office at Zuwo, Kiru L.G.A.'
+    : 'Attach 2 recent passport photographs when submitting at the college';
+  $('#successOfficeNote').textContent = school
+    ? `Print this slip and bring it with 2 recent passport photographs to the school office at Zuwo, Kiru L.G.A. Fees are confirmed at the school office.`
+    : 'Print this slip and bring it with 2 recent passport photographs to the college office. Application fee: ₦5,000 (non-refundable).';
+
+  // Step 4 labels
+  $('#eduHeading').textContent = school ? 'Educational Background (Optional)' : 'Educational Background';
+  $('#eduOptionalNote').classList.toggle('hidden', !school);
+  $('#certTitle').textContent = school ? (cat.kind === 'islamiyya' ? 'Islamiyya Subjects' : 'School Subjects & Grades') : 'Details of Certificate Obtained with Grade';
+  $('#certSub').textContent = school
+    ? (cat.kind === 'islamiyya' ? "(Qur'an · Hadith · Huruff · Hisnul Muslim — grades optional)" : '(Optional — school curriculum subjects; grades only if transferring)')
+    : '(WAEC / NECO — up to 2 sittings)';
+  const stepLabels = $$('#wProgress .wstep-label');
+  if (stepLabels[0]) stepLabels[0].textContent = school ? 'Class & Session' : 'Program & Session';
+  if (stepLabels[3]) stepLabels[3].textContent = school ? 'School Background' : 'Education & O-Level';
+
+  $('#statementText').textContent = school ? SCHOOL_STATEMENT : DIPLOMA_STATEMENT;
+
+  renderSittings();
+}
+
+function openFormFreshView() {
+  $('#successPanel')?.classList.add('hidden');
+  $('#wizardCard')?.classList.remove('hidden');
 }
 
 /* ---------- draft autosave ---------- */
 let draftTimer;
-function saveDraft() {
+let draftDirty = false;
+function flushDraft() {
   clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { try { localStorage.setItem(LS_DRAFT, JSON.stringify(gather())); } catch (_) {} }, 400);
+  if (!draftDirty) return;
+  draftDirty = false;
+  try { localStorage.setItem(LS_DRAFT, JSON.stringify(gather())); } catch (_) {}
 }
+function saveDraft() {
+  draftDirty = true;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(flushDraft, 300);
+}
+window.addEventListener('pagehide', flushDraft);
 function restoreDraft() {
   let d;
   try { d = JSON.parse(localStorage.getItem(LS_DRAFT)); } catch (_) {}
   if (!d || !d.applicant) return;
-  const set = (id, v) => { const el = $(id); if (el && v) el.value = v; };
-  set('#f_session', d.session); set('#f_course', d.course);
-  if (d.mode) { const r = $(`input[name="f_mode"][value="${d.mode}"]`); if (r) r.checked = true; }
+  const set = (id, v) => { const el = $(id); if (el && v !== undefined && v !== null && v !== '') el.value = v; };
+
+  const catId = ADMISSION_CATEGORIES.some((c) => c.id === d.category)
+    ? d.category
+    : (COURSES.some((c) => c.id === d.course) ? 'diploma' : 'diploma');
+  syncCategoryUI(catId, { courseValue: d.course || '', modeValue: d.mode || '', keepSittings: true });
+
+  set('#f_session', d.session);
+  const modeRadio = d.mode ? $(`input[name="f_mode"][value="${CSS.escape(d.mode)}"]`) : null;
+  if (modeRadio) modeRadio.checked = true;
   Object.entries({ f_fullname: d.applicant.fullname, f_gender: d.applicant.gender, f_dob: d.applicant.dob, f_pob: d.applicant.pob, lga: d.applicant.lga, state: d.applicant.state, nationality: d.applicant.nationality, phone: d.applicant.phone, email: d.applicant.email, address: d.applicant.address }).forEach(([k, v]) => set('#' + k, v));
   Object.entries({ g_name: d.guardian?.name, g_phone: d.guardian?.phone, g_email: d.guardian?.email, g_occupation: d.guardian?.occupation, g_relation: d.guardian?.relation, g_address: d.guardian?.address }).forEach(([k, v]) => set('#' + k, v));
   if (Array.isArray(d.schools) && d.schools.length) state.schools = d.schools;
-  if (Array.isArray(d.sittings) && d.sittings.length) state.sittings = d.sittings;
+  if (Array.isArray(d.sittings) && d.sittings.length && d.sittings[0].rows) state.sittings = d.sittings;
   if (d.photo) setPhoto(d.photo);
   set('#f_signature', d.signature); set('#f_signdate', d.signDate);
 }
@@ -242,20 +415,22 @@ function handlePhoto(file) {
 /* ---------- printable slip ---------- */
 export function slipHTML(app) {
   const a = app.applicant, g = app.guardian;
+  const cat = appCat(app);
+  const school = cat.kind !== 'diploma';
   const course = COURSES.find((c) => c.id === app.course);
-  const courseName = course ? `${course.title}${course.tag ? ` (${course.tag})` : ''}` : app.course;
+  const courseName = course ? courseFullTitle(course) : (app.course || '—');
   const fmtDate = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return d; } };
   const row = (k, v) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
   const schools = (app.schools || []).filter((s) => s.name || s.dates || s.cert);
   const sittings = (app.sittings || []).filter((s) => s.rows.some((r) => r.subject.trim()));
-  return `
-  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+
+  const headAndTables = `
     <div style="display:flex;gap:14px;align-items:flex-start">
       <img src="/images/logo.jpg" alt="" style="height:96px;width:auto" />
       <div style="flex:1;text-align:center">
         <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
         <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">(AMCOHSAT, KANO)</div>
-        <div style="font-size:12px;margin-top:3px">ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE</div>
+        <div style="font-size:12px;margin-top:3px">${school ? 'SCHOOL ADDRESS: ZUWO, KIRU L.G.A., KANO STATE' : 'ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE'}</div>
         <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894 &nbsp;·&nbsp; RC.8157490</div>
       </div>
@@ -263,7 +438,61 @@ export function slipHTML(app) {
         ${app.photo ? `<img src="${app.photo}" style="width:104px;height:130px;object-fit:cover;border:1.5px solid #333" />`
           : `<div style="width:104px;height:130px;border:1.5px dashed #888;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#555;padding:6px">Attach 2 Recent Passports</div>`}
       </div>
+    </div>`;
+
+  if (school) {
+    const subs = (app.sittings?.[0]?.rows || []).filter((r) => r.subject || r.grade);
+    return `
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+    ${headAndTables}
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMCOHSAT SCHOOLS)</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px;gap:8px;flex-wrap:wrap">
+      <span>FEES: CONFIRM AT SCHOOL OFFICE</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
     </div>
+    <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">SECTION:</strong> <strong>${esc(cat.label)}</strong>
+      &nbsp;·&nbsp; <strong style="color:#9333a6">CLASS APPLIED FOR:</strong> <strong>${esc(app.course || '—')}</strong></p>
+    <p style="font-size:12.5px;margin:0 0 8px"><strong>Schedule:</strong> ${esc(app.mode)} &nbsp;·&nbsp; <strong>Campus:</strong> Zuwo, Kiru L.G.A., Kano</p>
+
+    <h4 style="margin:12px 0 5px;font-size:13px;color:#000B5C">(A) APPLICANT / PUPIL PERSONAL DETAILS</h4>
+    <table><tbody>
+      ${row('Full Name', a.fullname)}${row('Gender', a.gender)}
+      ${row('Date of Birth', a.dob ? fmtDate(a.dob) : '')}${row('Place of Birth', a.pob)}
+      ${row('LGA', a.lga)}${row('State', a.state)}${row('Nationality', a.nationality)}
+      ${row('Phone Number', a.phone)}${row('Email', a.email)}${row('Residential Address', a.address)}
+    </tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">(B) PARENT / GUARDIAN DETAILS</h4>
+    <table><tbody>
+      ${row('Parent/Guardian Full Name', g.name)}${row('Phone Number', g.phone)}${row('Email', g.email)}
+      ${row('Occupation', g.occupation)}${row('Relationship', g.relation)}${row('Residential Address', g.address)}
+    </tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">PREVIOUS EDUCATIONAL BACKGROUND (IF ANY)</h4>
+    <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
+    <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">${cat.kind === 'islamiyya' ? 'ISLAMIYYA SUBJECTS' : 'SUBJECTS & GRADES (IF PROVIDED)'}</h4>
+    <table><thead><tr><th style="width:8%;text-align:center">S/N</th><th>SUBJECT</th><th style="width:24%;text-align:center">GRADE (IF ANY)</th></tr></thead>
+    <tbody>${(subs.length ? subs : [{ subject: cat.kind === 'islamiyya' ? (cat.subjects || []).join(', ') : '' }]).map((r, i) => `<tr><td style="text-align:center">${subs.length ? i + 1 : ''}</td><td style="height:20px">${esc(r.subject)}</td><td style="text-align:center">${esc(r.grade || '—')}</td></tr>`).join('')}</tbody></table>
+
+    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT / PARENT STATEMENT — PLEASE READ AND SIGN</h4>
+    <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname || '____________________')}</strong>, certify that the information provided above is accurate to the best of my knowledge and that if found otherwise should be the evidence of withdrawal from the school.</p>
+    <p style="font-size:12.5px">Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
+
+    <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
+      <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
+      <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
+    </div>
+    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(app.ref)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
+  </div>`;
+  }
+
+  return `
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+    ${headAndTables}
     <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
     <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
       <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
@@ -323,7 +552,9 @@ function openAdmin() {
 }
 function closeAdmin() {
   $('#adminModal').classList.add('hidden');
-  document.body.classList.remove('modal-open');
+  if ($('#navDrawer')?.classList.contains('hidden') !== false && $('#applyModal')?.classList.contains('hidden') !== false) {
+    document.body.classList.remove('modal-open');
+  }
 }
 function renderAdmin() {
   const apps = loadApps();
@@ -340,12 +571,13 @@ function renderAdmin() {
     <div class="space-y-3">
       ${apps.map((app) => {
         const course = COURSES.find((c) => c.id === app.course);
+        const label = course ? course.title : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
         return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
           <div class="flex flex-wrap items-start gap-3">
             ${app.photo ? `<img src="${app.photo}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-400">NO PHOTO</span>`}
             <div class="min-w-0 flex-1">
               <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
-              <p class="truncate text-sm text-slate-500">${esc(course ? course.title : app.course)} · ${esc(app.mode)}</p>
+              <p class="truncate text-sm text-slate-500">${esc(label)} · ${esc(app.mode)}</p>
               <p class="mt-0.5 text-xs text-slate-400">${esc(app.ref)} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
             </div>
             <div class="flex shrink-0 gap-2">
@@ -386,15 +618,21 @@ function submitApp(e) {
 
 /* ---------- init ---------- */
 export function initWizard() {
-  const sel = $('#f_course');
-  sel.innerHTML = '<option value="">— Select a course —</option>' +
-    COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
+  const catSel = $('#f_category');
+  catSel.innerHTML = ADMISSION_CATEGORIES.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  catSel.value = 'diploma';
+  syncCategoryUI('diploma', { courseValue: '', keepSittings: true });
   $('#f_signdate').value = new Date().toISOString().slice(0, 10);
 
   restoreDraft();
   renderSchools();
   renderSittings();
-  goStep(1);
+  goStep(1, false);
+
+  catSel.addEventListener('change', () => {
+    syncCategoryUI(catSel.value, { preselectDefault: true });
+    saveDraft();
+  });
 
   // delegated dynamic-table input handling
   document.addEventListener('input', (e) => {
@@ -431,10 +669,25 @@ export function initWizard() {
   // clear field error highlight as user fixes
   document.addEventListener('input', (e) => { if (e.target.classList.contains('field-error')) e.target.classList.remove('field-error'); });
 
+  // prefill from category picker (all 4 categories supported)
+  document.addEventListener('apply-category', (e) => {
+    const id = e.detail;
+    if (!ADMISSION_CATEGORIES.some((c) => c.id === id)) return;
+    openFormFreshView();
+    syncCategoryUI(id, { courseValue: '', preselectDefault: true });
+    goStep(1, false);
+    saveDraft();
+  });
+
   // prefill course from program cards
   document.addEventListener('apply-course', (e) => {
     const id = e.detail;
-    if (COURSES.some((c) => c.id === id)) $('#f_course').value = id;
+    if (COURSES.some((c) => c.id === id)) {
+      openFormFreshView();
+      syncCategoryUI('diploma', { courseValue: id, preselectDefault: true });
+      $('#f_course').value = id;
+      goStep(1, false);
+    }
     saveDraft();
   });
 
@@ -465,14 +718,14 @@ export function initWizard() {
 
   // new application reset
   $('#newAppBtn').addEventListener('click', () => {
-    $('#successPanel').classList.add('hidden');
-    $('#wizardCard').classList.remove('hidden');
+    openFormFreshView();
     $('#wizardForm').reset();
+    state.schools = emptySchools();
+    syncCategoryUI('diploma', { courseValue: '', preselectDefault: false });
     $('#f_session').value = '2026/2027';
     $('#f_nationality').value = 'Nigerian'; $('#f_state').value = 'Kano';
     $('#f_signdate').value = new Date().toISOString().slice(0, 10);
-    state.schools = emptySchools(); state.sittings = [emptySitting(), emptySitting()];
-    setPhoto(''); renderSchools(); renderSittings();
+    setPhoto(''); renderSchools();
     goStep(1);
   });
 }

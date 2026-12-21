@@ -9,6 +9,9 @@
      objectPosition CSS object-position — keeps faces in frame on mobile
                     (try "center 20%" to favour the top/faces of a photo).
      credit         Photo credit / source (also shown in code comments).
+     ctas           Action buttons for the slide. Items with `openApply: true`
+                    render an orange Apply button that opens the category picker;
+                    items with `href` render a normal link.
 
    HOW TO USE REAL CAMPUS PHOTOS LATER:
      Drop your photo into public/images/hero/ (e.g. my-campus.jpg),
@@ -25,6 +28,8 @@
         https://www.pexels.com/photo/14554004/ (local copy: slide-school.jpg)
    ════════════════════════════════════════════════════════════════════════ */
 
+const heroSecondaryCls = 'btn !px-6 !py-3 text-[15px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20';
+
 export const SLIDES = [
   {
     id: 'welcome',
@@ -39,8 +44,8 @@ export const SLIDES = [
     title: 'Welcome to <span class="text-accent">AMCOHSAT</span> Kano',
     text: 'Amrat College of Health Sciences and Technology — training the next generation of healthcare professionals under the motto <strong class="text-white">“Health is Wealth.”</strong>',
     ctas: [
-      { label: 'Apply for Admission', href: '#/admissions', cls: 'btn btn-orange !px-6 !py-3 text-[15px]' },
-      { label: 'Explore Courses', href: '#/programs', cls: 'btn !px-6 !py-3 text-[15px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20' },
+      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },
   {
@@ -57,8 +62,8 @@ export const SLIDES = [
     title: 'Health Sciences <span class="text-emerald-400">Diploma</span> Programs',
     text: 'Community Health (CHEW/J-CHEW), Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time &amp; part-time.',
     ctas: [
-      { label: 'View All Courses', href: '#/programs', cls: 'btn btn-green !px-6 !py-3 text-[15px]' },
-      { label: 'Start Application', href: '#/admissions', cls: 'btn !px-6 !py-3 text-[15px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20' },
+      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },
   {
@@ -74,8 +79,8 @@ export const SLIDES = [
     title: 'Nursery, Primary, Secondary &amp; <span class="text-accent">Islamiyya</span>',
     text: 'A nurturing foundation for your child — strong academics, Islamic studies (Qur’an, Hadith, Huruff, Hisnul Muslim) and character building.',
     ctas: [
-      { label: 'Check School Results', href: '#/results', cls: 'btn btn-orange !px-6 !py-3 text-[15px]' },
-      { label: 'Visit Us', href: '#/contact', cls: 'btn !px-6 !py-3 text-[15px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20' },
+      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Visit Us', href: '#/contact', cls: heroSecondaryCls },
     ],
   },
 ];

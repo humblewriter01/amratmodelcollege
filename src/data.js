@@ -164,3 +164,50 @@ export const CLASSES = [
   'Nursery 1', 'Nursery 2', 'Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6',
   'JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3',
 ];
+
+/* Admission categories shown in the "Apply" category picker.
+   Health Sciences Diploma reuses the COURSES ids in #f_course; school categories use CLASSES values. */
+export const ADMISSION_CATEGORIES = [
+  {
+    id: 'nursery-primary',
+    label: 'Nursery & Primary',
+    kind: 'school',
+    tagline: 'Nursery 1–2 & Primary 1–6',
+    desc: 'Early years and primary classes at our Zuwo, Kiru L.G.A. school campus.',
+    classes: CLASSES.filter((c) => c.startsWith('Nursery') || c.startsWith('Primary')),
+    defaultClass: 'Nursery 1',
+    subjects: GENERAL_SUBJECTS,
+  },
+  {
+    id: 'secondary',
+    label: 'Secondary School',
+    kind: 'school',
+    tagline: 'JSS 1–3 & SSS 1–3',
+    desc: 'Junior and Senior Secondary classes at our Zuwo, Kiru L.G.A. school campus.',
+    classes: CLASSES.filter((c) => c.startsWith('JSS') || c.startsWith('SSS')),
+    defaultClass: 'JSS 1',
+    subjects: GENERAL_SUBJECTS,
+  },
+  {
+    id: 'islamiyya',
+    label: 'Islamiyya Section',
+    kind: 'islamiyya',
+    tagline: "Qur'an · Hadith · Huruff · Hisnul Muslim",
+    desc: 'Dedicated Islamiyya studies with Qur’an, Hadith, Huruff and Hisnul Muslim.',
+    classes: CLASSES.filter((c) => !c.startsWith('Nursery')),
+    defaultClass: 'Primary 1',
+    subjects: ISLAMIYYA_SUBJECTS,
+  },
+  {
+    id: 'diploma',
+    label: 'Health Sciences Diploma',
+    kind: 'diploma',
+    tagline: 'CHEW/J-CHEW · MLT · Pharmacy · Public Health',
+    desc: 'Diploma and remedial health programmes at Madobi Campus — non-refundable fee ₦5,000.',
+    defaultCourse: 'chew',
+  },
+];
+
+export function findAdmissionCategory(id) {
+  return ADMISSION_CATEGORIES.find((c) => c.id === id) || ADMISSION_CATEGORIES.find((c) => c.id === 'diploma');
+}

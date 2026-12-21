@@ -22,10 +22,9 @@ function currentRoute() {
 }
 function show(route) {
   $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== route; });
-  $$('#deskNav .nav-link, #mobileMenu a').forEach((a) => a.classList.toggle('active', a.dataset.route === route));
+  $$('#deskNav .nav-link, #navDrawer .drawer-link').forEach((a) => a.classList.toggle('active', a.dataset.route === route));
   document.title = TITLES[route];
-  $('#mobileMenu').classList.add('hidden');
-  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 window.addEventListener('hashchange', () => show(currentRoute()));
 
@@ -56,11 +55,104 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-apply-course]');
   if (!b) return;
   document.dispatchEvent(new CustomEvent('apply-course', { detail: b.dataset.applyCourse }));
-  location.hash = '#/admissions';
+  if (location.hash !== '#/admissions') location.hash = '#/admissions';
+  show('admissions');
+  setTimeout(scrollToWizard, 80);
   toast('Course selected — complete the admission form to continue.');
 });
 
+function scrollToWizard() {
+  const card = $('#wizardCard');
+  if (card && !card.classList.contains('hidden')) card.scrollIntoView({ behavior: 'auto', block: 'start' });
+}
+
+/* ---------- slide-over drawer & Apply category picker ---------- */
+let lastDrawerTrigger = null;
+let lastApplyTrigger = null;
+
+function isDrawerOpen() { return !!$('#navDrawer') && !$('#navDrawer').classList.contains('hidden'); }
+function isApplyOpen() { return !!$('#applyModal') && !$('#applyModal').classList.contains('hidden'); }
+
+function syncBodyLock() {
+  const anyOpen = isDrawerOpen() || isApplyOpen() || !$('#adminModal')?.classList.contains('hidden');
+  document.body.classList.toggle('modal-open', !!anyOpen);
+}
+
+function openDrawer(trigger) {
+  const drawer = $('#navDrawer');
+  if (!drawer) return;
+  closeApply(false);
+  lastDrawerTrigger = trigger || $('#menuBtn');
+  drawer.classList.remove('hidden');
+  void drawer.offsetWidth; // restart slide-in transition cleanly
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  $('#menuBtn')?.setAttribute('aria-expanded', 'true');
+  syncBodyLock();
+  drawer.querySelector('aside button[data-close-drawer]')?.focus({ preventScroll: true });
+}
+function closeDrawer(restoreFocus = true) {
+  const drawer = $('#navDrawer');
+  if (!drawer || drawer.classList.contains('hidden')) return;
+  drawer.classList.remove('open');
+  drawer.classList.add('hidden');
+  drawer.setAttribute('aria-hidden', 'true');
+  $('#menuBtn')?.setAttribute('aria-expanded', 'false');
+  syncBodyLock();
+  if (restoreFocus) lastDrawerTrigger?.focus?.({ preventScroll: true });
+}
+function openApply(trigger) {
+  const modal = $('#applyModal');
+  if (!modal) return;
+  closeDrawer(false);
+  lastApplyTrigger = trigger || $('#navApplyBtn');
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+  syncBodyLock();
+  modal.querySelector('[data-apply-category]')?.focus({ preventScroll: true });
+}
+function closeApply(restoreFocus = true) {
+  const modal = $('#applyModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden', 'true');
+  syncBodyLock();
+  if (restoreFocus) lastApplyTrigger?.focus?.({ preventScroll: true });
+}
+
+function chooseCategory(catId) {
+  closeApply(false);
+  closeDrawer(false);
+  document.dispatchEvent(new CustomEvent('apply-category', { detail: catId }));
+  if (location.hash !== '#/admissions') location.hash = '#/admissions';
+  show('admissions');
+  setTimeout(scrollToWizard, 80);
+}
+
+function initNavigation() {
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-drawer]')) { openDrawer(e.target.closest('[data-open-drawer]')); return; }
+    if (e.target.closest('[data-open-apply]')) { openApply(e.target.closest('[data-open-apply]')); return; }
+    const catBtn = e.target.closest('[data-apply-category]');
+    if (catBtn) { chooseCategory(catBtn.dataset.applyCategory); return; }
+    if (e.target.closest('[data-close-apply]')) { closeApply(true); return; }
+    if (e.target.closest('[data-close-drawer]')) { closeDrawer(true); return; }
+    if (e.target.closest('#navDrawer a[href^="#/"]')) closeDrawer(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (isApplyOpen()) closeApply(true);
+    else if (isDrawerOpen()) closeDrawer(true);
+  });
+}
+
 /* ---------- hero slideshow (rendered from src/slides.js config) ---------- */
+function heroCtaHTML(c) {
+  if (c.openApply || c.action === 'apply') {
+    return `<button type="button" class="${c.cls}" data-open-apply aria-haspopup="dialog" aria-controls="applyModal">${esc(c.label)}</button>`;
+  }
+  return `<a href="${esc(c.href)}" class="${c.cls}">${esc(c.label)}</a>`;
+}
 function renderSlides() {
   $('#heroSlides').innerHTML = SLIDES.map((s, i) => `
     <div class="slide ${i === 0 ? 'active' : ''} absolute inset-0" data-slide="${esc(s.id)}">
@@ -74,7 +166,7 @@ function renderSlides() {
           <span class="inline-block rounded-full ${s.badgeClass} px-3 py-1 text-[11px] font-bold tracking-widest text-white">${esc(s.badge)}</span>
           <h1 class="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl">${s.title}</h1>
           <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/85 sm:text-base">${s.text}</p>
-          <div class="mt-7 flex flex-wrap gap-3">${s.ctas.map((c) => `<a href="${c.href}" class="${c.cls}">${esc(c.label)}</a>`).join('')}</div>
+          <div class="mt-7 flex flex-wrap gap-3">${s.ctas.map(heroCtaHTML).join('')}</div>
         </div>
       </div>
     </div>`).join('');
@@ -136,10 +228,10 @@ function initContact() {
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   $('#year').textContent = new Date().getFullYear();
-  $('#menuBtn').addEventListener('click', () => $('#mobileMenu').classList.toggle('hidden'));
   renderCourses();
   initHero();
   initWizard();
+  initNavigation();
   initResults();
   initContact();
   show(currentRoute());
