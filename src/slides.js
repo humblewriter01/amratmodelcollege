@@ -28,7 +28,7 @@
         https://www.pexels.com/photo/14554004/ (local copy: slide-school.jpg)
    ════════════════════════════════════════════════════════════════════════ */
 
-const heroSecondaryCls = 'btn !px-6 !py-3 text-[15px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20';
+const heroSecondaryCls = 'btn bg-white text-navy !px-7 !py-3 text-[15px] border border-slate-200 shadow-card hover:bg-slate-100';
 
 export const SLIDES = [
   {
@@ -59,7 +59,7 @@ export const SLIDES = [
     credit: 'Photo: Mikhail Nilov / Pexels (free license)',
     badge: 'DIPLOMA PROGRAMMES',
     badgeClass: 'bg-med',
-    title: 'Health Sciences <span class="text-emerald-400">Diploma</span> Programs',
+    title: 'Health Sciences <span class="text-accent">Diploma</span> Programs',
     text: 'Community Health (CHEW/J-CHEW), Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time &amp; part-time.',
     ctas: [
       { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
@@ -80,7 +80,7 @@ export const SLIDES = [
     text: 'A nurturing foundation for your child — strong academics, Islamic studies (Qur’an, Hadith, Huruff, Hisnul Muslim) and character building.',
     ctas: [
       { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
-      { label: 'Visit Us', href: '#/contact', cls: heroSecondaryCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },
 ];

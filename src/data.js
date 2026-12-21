@@ -165,22 +165,33 @@ export const CLASSES = [
   'JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3',
 ];
 
-/* Admission categories shown in the "Apply" category picker.
-   Health Sciences Diploma reuses the COURSES ids in #f_course; school categories use CLASSES values. */
+/* Admission categories shown in the "Apply" category picker:
+   Nursery, Primary, Secondary, Islamiyya and Health Sciences.
+   Health Sciences reuses the COURSES ids in #f_course; school categories use CLASSES values. */
 export const ADMISSION_CATEGORIES = [
   {
-    id: 'nursery-primary',
-    label: 'Nursery & Primary',
+    id: 'nursery',
+    label: 'Nursery',
     kind: 'school',
-    tagline: 'Nursery 1–2 & Primary 1–6',
-    desc: 'Early years and primary classes at our Zuwo, Kiru L.G.A. school campus.',
-    classes: CLASSES.filter((c) => c.startsWith('Nursery') || c.startsWith('Primary')),
+    tagline: 'Nursery 1–2',
+    desc: 'Early years classes (Nursery 1 & Nursery 2) at our Zuwo, Kiru L.G.A. school campus.',
+    classes: CLASSES.filter((c) => c.startsWith('Nursery')),
     defaultClass: 'Nursery 1',
     subjects: GENERAL_SUBJECTS,
   },
   {
+    id: 'primary',
+    label: 'Primary',
+    kind: 'school',
+    tagline: 'Primary 1–6',
+    desc: 'Primary classes (Primary 1 to Primary 6) at our Zuwo, Kiru L.G.A. school campus.',
+    classes: CLASSES.filter((c) => c.startsWith('Primary')),
+    defaultClass: 'Primary 1',
+    subjects: GENERAL_SUBJECTS,
+  },
+  {
     id: 'secondary',
-    label: 'Secondary School',
+    label: 'Secondary',
     kind: 'school',
     tagline: 'JSS 1–3 & SSS 1–3',
     desc: 'Junior and Senior Secondary classes at our Zuwo, Kiru L.G.A. school campus.',
@@ -190,7 +201,7 @@ export const ADMISSION_CATEGORIES = [
   },
   {
     id: 'islamiyya',
-    label: 'Islamiyya Section',
+    label: 'Islamiyya',
     kind: 'islamiyya',
     tagline: "Qur'an · Hadith · Huruff · Hisnul Muslim",
     desc: 'Dedicated Islamiyya studies with Qur’an, Hadith, Huruff and Hisnul Muslim.',
@@ -200,14 +211,15 @@ export const ADMISSION_CATEGORIES = [
   },
   {
     id: 'diploma',
-    label: 'Health Sciences Diploma',
+    label: 'Health Sciences',
     kind: 'diploma',
-    tagline: 'CHEW/J-CHEW · MLT · Pharmacy · Public Health',
-    desc: 'Diploma and remedial health programmes at Madobi Campus — non-refundable fee ₦5,000.',
+    tagline: 'Health Sciences Diploma & Remedial',
+    desc: 'Health Sciences diploma and remedial programmes at Madobi Campus — non-refundable fee ₦5,000.',
     defaultCourse: 'chew',
   },
 ];
 
 export function findAdmissionCategory(id) {
-  return ADMISSION_CATEGORIES.find((c) => c.id === id) || ADMISSION_CATEGORIES.find((c) => c.id === 'diploma');
+  const key = id === 'nursery-primary' ? 'nursery' : id;
+  return ADMISSION_CATEGORIES.find((c) => c.id === key) || ADMISSION_CATEGORIES.find((c) => c.id === 'diploma');
 }

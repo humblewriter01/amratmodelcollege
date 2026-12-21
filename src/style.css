@@ -24,11 +24,9 @@ body { -webkit-font-smoothing: antialiased; }
 #navDrawer.open .drawer-panel { transform: translateX(0); }
 #navDrawer .drawer-link.active { background-color: #eef2ff; color: #000B5C; box-shadow: inset 3px 0 0 #E86F1A; }
 
-/* ---------- hero slideshow ---------- */
-.slide { opacity: 0; transition: opacity 1s ease; pointer-events: none; }
-.slide.active { opacity: 1; pointer-events: auto; }
-.slide img { transform: scale(1.06); transition: transform 6s ease; }
-.slide.active img { transform: scale(1); }
+/* ---------- hero slideshow (only the active slide is rendered in #heroSlides) ---------- */
+#heroSlides .slide { opacity: 1; pointer-events: auto; }
+#heroSlides .slide.hidden-slide { opacity: 0; pointer-events: none; }
 .dot { transition: all .3s; }
 .dot.active { width: 28px; background: #E86F1A; }
 
@@ -61,10 +59,10 @@ body { -webkit-font-smoothing: antialiased; }
 .mode-card input:checked + div .mode-check { background: #0D8A43; border-color: #0D8A43; color: #fff; }
 
 /* ---------- printable documents (slip & report sheet) ---------- */
-.doc { background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; }
-.doc table { border-collapse: collapse; width: 100%; }
-.doc th, .doc td { border: 1px solid #333; padding: 5px 8px; font-size: 12.5px; }
-.doc th { background: #eef1f8; text-align: left; }
+.doc { background: #fff; color: #1e293b; font-family: Arial, Helvetica, sans-serif; }
+.doc table { border-collapse: collapse; width: 100%; background: #fff; }
+.doc th, .doc td { border: 1px solid #e2e8f0; padding: 5px 8px; font-size: 12.5px; background: #fff; color: #1e293b; }
+.doc th { background: #f8fafc; color: #000B5C; text-align: left; }
 .report-frame { border: 3px solid #111; outline: 1px solid #111; outline-offset: 4px; padding: 18px 20px; position: relative; }
 .report-frame::before {
   content: ''; position: absolute; inset: 0; margin: auto; width: 340px; height: 340px; opacity: .07;
@@ -86,5 +84,5 @@ body { -webkit-font-smoothing: antialiased; }
   #app, #toast, #adminModal, #navDrawer, #applyModal { display: none !important; }
   #printRoot { display: block !important; }
   body { background: #fff !important; }
-  .doc th { background: #eef1f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc th { background: #f8fafc !important; color: #000B5C !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
