@@ -1,5 +1,6 @@
 import './style.css';
 import { COURSES } from './data.js';
+import { SLIDES } from './slides.js';
 import { esc, toast } from './print.js';
 import { initWizard } from './wizard.js';
 import { initResults } from './results.js';
@@ -59,9 +60,29 @@ document.addEventListener('click', (e) => {
   toast('Course selected — complete the admission form to continue.');
 });
 
-/* ---------- hero slideshow ---------- */
+/* ---------- hero slideshow (rendered from src/slides.js config) ---------- */
+function renderSlides() {
+  $('#heroSlides').innerHTML = SLIDES.map((s, i) => `
+    <div class="slide ${i === 0 ? 'active' : ''} absolute inset-0" data-slide="${esc(s.id)}">
+      <img src="${esc(s.image)}"${s.fallback ? ` onerror="this.onerror=null;this.src='${esc(s.fallback)}'"` : ''}
+           alt="${esc(s.alt)}" class="h-full w-full object-cover"
+           style="object-position:${esc(s.objectPosition)}"
+           ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
+      <div class="absolute inset-0 bg-gradient-to-r from-navy-deep/90 via-navy/70 to-navy/20"></div>
+      <div class="absolute inset-0 flex items-center">
+        <div class="mx-auto w-full max-w-7xl px-5">
+          <span class="inline-block rounded-full ${s.badgeClass} px-3 py-1 text-[11px] font-bold tracking-widest text-white">${esc(s.badge)}</span>
+          <h1 class="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-[1.08] text-white sm:text-5xl">${s.title}</h1>
+          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/85 sm:text-base">${s.text}</p>
+          <div class="mt-7 flex flex-wrap gap-3">${s.ctas.map((c) => `<a href="${c.href}" class="${c.cls}">${esc(c.label)}</a>`).join('')}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
 function initHero() {
-  const slides = $$('#hero .slide');
+  renderSlides();
+  const slides = $$('#heroSlides .slide');
   const dotsWrap = $('#heroDots');
   if (!slides.length) return;
   let cur = 0, timer;
@@ -70,8 +91,11 @@ function initHero() {
   const dots = $$('#heroDots .dot');
   function go(n) {
     cur = (n + slides.length) % slides.length;
-    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    slides.forEach((el, i) => el.classList.toggle('active', i === cur));
     dots.forEach((d, i) => d.classList.toggle('active', i === cur));
+    // lazily promote the next slide's image once it becomes visible
+    const img = slides[cur].querySelector('img');
+    if (img && img.loading === 'lazy') img.loading = 'eager';
   }
   function auto() { clearInterval(timer); timer = setInterval(() => go(cur + 1), 5500); }
   $('#heroNext')?.addEventListener('click', () => { go(cur + 1); auto(); });
@@ -81,6 +105,15 @@ function initHero() {
   hero.addEventListener('mouseenter', () => clearInterval(timer));
   hero.addEventListener('mouseleave', auto);
   document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : auto()));
+  // swipe support on touch devices
+  let touchX = null;
+  hero.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 45) { go(cur + (dx < 0 ? 1 : -1)); auto(); }
+    touchX = null;
+  }, { passive: true });
   go(0); auto();
 }
 

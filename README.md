@@ -9,7 +9,7 @@ A modern, mobile-first, tab-routed web application covering both arms of the ins
 
 ## Features
 
-- **Home** — hero slideshow (lab students & pupils), stats strip, dual-campus showcase, programmes, how-to-apply steps
+- **Home** — hero slideshow (free Unsplash/Pexels photos, configured in `src/slides.js`; swap in real campus photos from `public/images/hero/` anytime), stats strip, dual-campus showcase, programmes, how-to-apply steps
 - **Programs** — all 6 official diploma/remedial courses with durations, study modes and entry requirements; "Select & Apply" pre-fills the admission form
 - **Online Admissions** — 5-step wizard recreating the printed 2-page application form (Program & Session + passport upload → Section A → Section B → Educational Background & O-Level sittings → Declaration), with validation, auto-saved drafts, a printable application slip (incl. the "OFFICIAL USE ONLY" box), and an **Admin View** of submitted applications (stored in browser localStorage)
 - **Result Checker** — Nursery/Primary/Secondary & Islamiyya report sheet with automatic totals/grades and print-to-PDF. Demo: Student ID `AMCS/2026/001` (Fatima Auwal Bello, JSS 2) or tap **Load Demo Result**
