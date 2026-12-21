@@ -1,0 +1,478 @@
+import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL } from './data.js';
+import { printHTML, esc, toast } from './print.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const LS_APPS = 'amcohsat_applications_v1';
+const LS_DRAFT = 'amcohsat_draft_v1';
+
+const emptySchools = () => [{ name: '', dates: '', cert: '' }, { name: '', dates: '', cert: '' }];
+const emptySitting = () => ({ body: 'WAEC', year: '', centre: '', rows: Array.from({ length: 9 }, () => ({ subject: '', grade: '' })) });
+
+const state = {
+  step: 1,
+  photo: '',
+  schools: emptySchools(),
+  sittings: [emptySitting(), emptySitting()],
+};
+
+/* ---------- storage ---------- */
+export function loadApps() {
+  try {
+    const raw = localStorage.getItem(LS_APPS);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  const seed = [
+    demoApp('AMCOHSAT/2026/0001', 'Chiamaka Ngozi Eze', 'Diploma in Medical Science Laboratory Technician', 'Full Time (Monday – Friday)', '2026/2027'),
+    demoApp('AMCOHSAT/2026/0002', 'Yusuf Abdullahi Garba', 'Diploma in Community Health', 'Part Time (Friday – Sunday)', '2026/2027'),
+  ];
+  try { localStorage.setItem(LS_APPS, JSON.stringify(seed)); } catch (_) {}
+  return seed;
+}
+function demoApp(ref, name, course, mode, session) {
+  return {
+    ref, submittedAt: new Date().toISOString(), demo: true, photo: '',
+    course, session, mode,
+    applicant: { fullname: name, gender: name.startsWith('Chiamaka') ? 'Female' : 'Male', dob: '2004-05-17', pob: 'Kano', lga: 'Madobi', state: 'Kano', nationality: 'Nigerian', phone: '08031234567', email: 'applicant@example.com', address: 'No. 12, Murtala Mohammed Way, Kano' },
+    guardian: { name: 'Guardian ' + name.split(' ')[1], phone: '07060000000', email: '', occupation: 'Civil Servant', relation: 'Parent', address: 'Kano' },
+    schools: [{ name: 'Government Secondary School, Madobi', dates: '2018 – 2024', cert: 'WAEC' }],
+    sittings: [{ body: 'WAEC', year: '2024', centre: 'Kano Centre 014', rows: [{ subject: 'English Language', grade: 'B3' }, { subject: 'Mathematics', grade: 'C4' }, { subject: 'Biology', grade: 'B2' }, { subject: 'Chemistry', grade: 'C5' }, { subject: 'Physics', grade: 'C6' }] }],
+    signature: name, signDate: new Date().toISOString().slice(0, 10),
+  };
+}
+const saveApps = (apps) => { try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); } catch (_) {} toast('Storage full — application kept for this session only.', false); };
+
+/* ---------- field helpers ---------- */
+const val = (id) => ($(id)?.value || '').trim();
+const markErr = (el, bad) => el?.classList.toggle('field-error', bad);
+const emailOk = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const phoneOk = (p) => p.replace(/[\s()-]/g, '').length >= 10;
+
+/* ---------- gather from DOM ---------- */
+function gather() {
+  const mode = $('input[name="f_mode"]:checked')?.value || '';
+  return {
+    course: val('#f_course'), session: val('#f_session'), mode, photo: state.photo,
+    applicant: {
+      fullname: val('#f_fullname'), gender: val('#f_gender'), dob: val('#f_dob'), pob: val('#f_pob'),
+      lga: val('#f_lga'), state: val('#f_state'), nationality: val('#f_nationality'),
+      phone: val('#f_phone'), email: val('#f_email'), address: val('#f_address'),
+    },
+    guardian: { name: val('#g_name'), phone: val('#g_phone'), email: val('#g_email'), occupation: val('#g_occupation'), relation: val('#g_relation'), address: val('#g_address') },
+    schools: state.schools,
+    sittings: state.sittings,
+    signature: val('#f_signature'), signDate: val('#f_signdate'),
+  };
+}
+
+/* ---------- validation ---------- */
+function validateStep(step) {
+  const errs = [];
+  const req = (id, label) => { const el = $(id); const bad = !val(id); markErr(el, bad); if (bad) errs.push(label); };
+  const opt = (id, ok, label) => { const el = $(id); markErr(el, !ok); if (!ok) errs.push(label); };
+  if (step === 1) {
+    req('#f_course', 'Please choose a course of your choice.');
+    req('#f_session', 'Please select the academic session.');
+    const m = $('input[name="f_mode"]:checked');
+    if (!m) errs.push('Please select a study mode (Full Time or Part Time).');
+  }
+  if (step === 2) {
+    req('#f_fullname', 'Applicant full name is required.');
+    req('#f_gender', 'Please select gender.');
+    req('#f_phone', 'Applicant phone number is required.');
+    if (val('#f_phone') && !phoneOk(val('#f_phone'))) errs.push('Enter a valid phone number.');
+    req('#f_email', 'Applicant email is required.');
+    if (val('#f_email') && !emailOk(val('#f_email'))) errs.push('Enter a valid email address.');
+    if (val('#f_dob') && new Date(val('#f_dob')) > new Date()) errs.push('Date of birth cannot be in the future.');
+  }
+  if (step === 3) {
+    req('#g_name', 'Parent/Guardian full name is required.');
+    req('#g_phone', 'Guardian phone number is required.');
+    if (val('#g_phone') && !phoneOk(val('#g_phone'))) errs.push('Enter a valid guardian phone number.');
+    if (val('#g_email') && !emailOk(val('#g_email'))) errs.push('Enter a valid guardian email, or leave it blank.');
+  }
+  if (step === 4) {
+    const hasSchool = state.schools.some((s) => s.name.trim());
+    const hasOlevel = state.sittings.some((s) => s.rows.some((r) => r.subject.trim()));
+    if (!hasSchool && !hasOlevel) errs.push('Please add at least one school attended or one O-Level subject/grade.');
+  }
+  if (step === 5) {
+    req('#f_signature', 'Please type your full name as your signature.');
+    if (!$('#f_agree')?.checked) errs.push('Please tick the declaration box to certify your information.');
+  }
+  return errs;
+}
+function showErrs(errs) {
+  const box = $('#wizardError');
+  if (!errs.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.innerHTML = '<strong>Please fix the following:</strong><ul class="mt-1 list-disc pl-5">' + errs.map((e) => `<li>${esc(e)}</li>`).join('') + '</ul>';
+  box.classList.remove('hidden');
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- step navigation ---------- */
+function goStep(n) {
+  state.step = n;
+  $$('.wpanel').forEach((p) => {
+    const on = +p.dataset.step === n;
+    p.classList.toggle('hidden', !on);
+    if (on) { p.classList.remove('panel-enter'); void p.offsetWidth; p.classList.add('panel-enter'); }
+  });
+  $$('#wProgress .wstep').forEach((el, i) => {
+    el.classList.toggle('current', i === n - 1);
+    el.classList.toggle('done', i < n - 1);
+    const dot = el.querySelector('.wstep-dot');
+    dot.textContent = i < n - 1 ? '✓' : i + 1;
+  });
+  $('#wBar').style.width = n * 20 + '%';
+  $('#wBack').classList.toggle('invisible', n === 1);
+  $('#wNext').classList.toggle('hidden', n === 5);
+  $('#wSubmit').classList.toggle('hidden', n !== 5);
+  $('#wStepLabel').textContent = `Step ${n} of 5` + (n === 5 ? ' · Review & sign' : '');
+  showErrs([]);
+  if (n === 5) renderReview();
+  $('#wizardCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderReview() {
+  const d = gather();
+  const course = COURSES.find((c) => c.id === d.course);
+  const rows = [
+    ['Course of Choice', course ? course.title + (course.tag ? ` (${course.tag})` : '') : '—'],
+    ['Session', d.session || '—'], ['Study Mode', d.mode || '—'],
+    ['Applicant', d.applicant.fullname || '—'], ['Gender / DOB', [d.applicant.gender, d.applicant.dob].filter(Boolean).join(' · ') || '—'],
+    ['Phone', d.applicant.phone || '—'], ['Email', d.applicant.email || '—'],
+    ['Guardian', d.guardian.name || '—'], ['Guardian Phone', d.guardian.phone || '—'],
+    ['Schools Attended', d.schools.filter((s) => s.name).map((s) => s.name).join('; ') || '—'],
+    ['O-Level', d.sittings.map((s, i) => {
+      const subs = s.rows.filter((r) => r.subject).map((r) => `${r.subject} ${r.grade}`).join(', ');
+      return subs ? `Sitting ${i + 1} (${s.body} ${s.year}): ${subs}` : '';
+    }).filter(Boolean).join('  |  ') || '—'],
+  ];
+  $('#reviewBox').innerHTML = rows.map(([k, v]) =>
+    `<div class="rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-slate-200"><span class="block text-[11px] font-bold uppercase tracking-wide text-slate-400">${esc(k)}</span><span class="font-semibold text-navy">${esc(v)}</span></div>`).join('');
+}
+
+/* ---------- dynamic schools table ---------- */
+function renderSchools() {
+  const tb = $('#schoolsBody');
+  tb.innerHTML = state.schools.map((s, i) => `
+    <tr class="border-t border-slate-100">
+      <td class="px-3 py-2 text-center text-sm font-bold text-navy">${i + 1}</td>
+      <td class="px-2 py-1.5"><input data-sch="${i}" data-k="name" class="field !py-2" value="${esc(s.name)}" placeholder="Name of school" /></td>
+      <td class="px-2 py-1.5"><input data-sch="${i}" data-k="dates" class="field !py-2" value="${esc(s.dates)}" placeholder="e.g. 2014 – 2020" /></td>
+      <td class="px-2 py-1.5"><input data-sch="${i}" data-k="cert" class="field !py-2" value="${esc(s.cert)}" placeholder="e.g. FSLC, WAEC" /></td>
+      <td class="px-2 py-1.5 text-center">${state.schools.length > 1 ? `<button type="button" data-delsch="${i}" class="rounded-full bg-red-50 px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-100">✕</button>` : ''}</td>
+    </tr>`).join('');
+  $('#addSchoolBtn').disabled = state.schools.length >= 5;
+}
+
+/* ---------- dynamic O-Level sittings ---------- */
+function renderSittings() {
+  $('#subjectList').innerHTML = OLEVEL_SUBJECTS.map((s) => `<option value="${esc(s)}">`).join('');
+  $('#sittingsWrap').innerHTML = state.sittings.map((s, si) => `
+    <div class="rounded-xl border border-slate-200 p-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-md bg-navy px-2.5 py-1 text-xs font-bold text-white">SITTING ${si + 1}</span>
+        <select data-sitbody="${si}" class="field !w-auto !py-1.5 text-sm">
+          ${['WAEC', 'NECO', 'NABTEB'].map((b) => `<option ${s.body === b ? 'selected' : ''}>${b}</option>`).join('')}
+        </select>
+        <input data-sityear="${si}" class="field !w-24 !py-1.5 text-sm" placeholder="Year" value="${esc(s.year)}" />
+      </div>
+      <input data-sitcentre="${si}" class="field mt-2 !py-1.5 text-sm" placeholder="Exam centre / town (optional)" value="${esc(s.centre)}" />
+      <table class="mt-3 w-full">
+        <thead><tr class="text-left text-[11px] font-bold tracking-wide text-slate-400"><th class="pb-1">S/N · SUBJECT</th><th class="w-24 pb-1 pl-2">GRADE</th></tr></thead>
+        <tbody>${s.rows.map((r, ri) => `
+          <tr>
+            <td class="py-1 pr-2"><span class="mr-1 inline-block w-5 text-center text-xs font-bold text-slate-400">${ri + 1}</span><input data-sit="${si}" data-row="${ri}" data-k="subject" list="subjectList" class="field !inline-block !w-[calc(100%-28px)] !py-1.5 text-sm" value="${esc(r.subject)}" placeholder="Subject" /></td>
+            <td class="py-1"><select data-sit="${si}" data-row="${ri}" data-k="grade" class="field !py-1.5 text-sm">
+              <option value="">—</option>${GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`).join('');
+}
+
+/* ---------- draft autosave ---------- */
+let draftTimer;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => { try { localStorage.setItem(LS_DRAFT, JSON.stringify(gather())); } catch (_) {} }, 400);
+}
+function restoreDraft() {
+  let d;
+  try { d = JSON.parse(localStorage.getItem(LS_DRAFT)); } catch (_) {}
+  if (!d || !d.applicant) return;
+  const set = (id, v) => { const el = $(id); if (el && v) el.value = v; };
+  set('#f_session', d.session); set('#f_course', d.course);
+  if (d.mode) { const r = $(`input[name="f_mode"][value="${d.mode}"]`); if (r) r.checked = true; }
+  Object.entries({ f_fullname: d.applicant.fullname, f_gender: d.applicant.gender, f_dob: d.applicant.dob, f_pob: d.applicant.pob, lga: d.applicant.lga, state: d.applicant.state, nationality: d.applicant.nationality, phone: d.applicant.phone, email: d.applicant.email, address: d.applicant.address }).forEach(([k, v]) => set('#' + k, v));
+  Object.entries({ g_name: d.guardian?.name, g_phone: d.guardian?.phone, g_email: d.guardian?.email, g_occupation: d.guardian?.occupation, g_relation: d.guardian?.relation, g_address: d.guardian?.address }).forEach(([k, v]) => set('#' + k, v));
+  if (Array.isArray(d.schools) && d.schools.length) state.schools = d.schools;
+  if (Array.isArray(d.sittings) && d.sittings.length) state.sittings = d.sittings;
+  if (d.photo) setPhoto(d.photo);
+  set('#f_signature', d.signature); set('#f_signdate', d.signDate);
+}
+
+/* ---------- photo ---------- */
+function setPhoto(dataUrl) {
+  state.photo = dataUrl;
+  const img = $('#photoPreview');
+  img.src = dataUrl; img.classList.toggle('hidden', !dataUrl);
+  $('#photoPlaceholder').classList.toggle('hidden', !!dataUrl);
+  $('#photoRemove').classList.toggle('hidden', !dataUrl);
+}
+function handlePhoto(file) {
+  if (!file) return;
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const max = 360, scale = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    setPhoto(c.toDataURL('image/jpeg', 0.82));
+    saveDraft();
+    toast('Passport photo attached.');
+  };
+  img.src = url;
+}
+
+/* ---------- printable slip ---------- */
+export function slipHTML(app) {
+  const a = app.applicant, g = app.guardian;
+  const course = COURSES.find((c) => c.id === app.course);
+  const courseName = course ? `${course.title}${course.tag ? ` (${course.tag})` : ''}` : app.course;
+  const fmtDate = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return d; } };
+  const row = (k, v) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
+  const schools = (app.schools || []).filter((s) => s.name || s.dates || s.cert);
+  const sittings = (app.sittings || []).filter((s) => s.rows.some((r) => r.subject.trim()));
+  return `
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <img src="/images/logo.jpg" alt="" style="height:96px;width:auto" />
+      <div style="flex:1;text-align:center">
+        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
+        <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">(AMCOHSAT, KANO)</div>
+        <div style="font-size:12px;margin-top:3px">ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE</div>
+        <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
+        <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894 &nbsp;·&nbsp; RC.8157490</div>
+      </div>
+      <div style="width:104px;flex-shrink:0">
+        ${app.photo ? `<img src="${app.photo}" style="width:104px;height:130px;object-fit:cover;border:1.5px solid #333" />`
+          : `<div style="width:104px;height:130px;border:1.5px dashed #888;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#555;padding:6px">Attach 2 Recent Passports</div>`}
+      </div>
+    </div>
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
+    <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
+      <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
+    </div>
+    <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
+      &nbsp;·&nbsp; <strong>Study Mode:</strong> ${esc(app.mode)}</p>
+
+    <h4 style="margin:12px 0 5px;font-size:13px;color:#000B5C">(A) APPLICANT PERSONAL DETAILS</h4>
+    <table><tbody>
+      ${row('Full Name', a.fullname)}${row('Gender', a.gender)}
+      ${row('Date of Birth', a.dob ? fmtDate(a.dob) : '')}${row('Place of Birth', a.pob)}
+      ${row('LGA', a.lga)}${row('State', a.state)}${row('Nationality', a.nationality)}
+      ${row('Phone Number', a.phone)}${row('Email', a.email)}${row('Residential Address', a.address)}
+    </tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#000B5C">(B) PARENT / GUARDIAN DETAILS</h4>
+    <table><tbody>
+      ${row('Parent/Guardian Full Name', g.name)}${row('Phone Number', g.phone)}${row('Email', g.email)}
+      ${row('Occupation', g.occupation)}${row('Relationship', g.relation)}${row('Residential Address', g.address)}
+    </tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">EDUCATIONAL BACKGROUND</h4>
+    <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
+    <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
+
+    <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">DETAILS OF CERTIFICATE OBTAINED WITH GRADE</h4>
+    <div style="display:flex;gap:14px">
+      ${[0, 1].map((si) => { const s = sittings[si]; return `
+      <div style="flex:1">
+        <p style="font-size:11.5px;font-weight:bold;margin:0 0 4px">${s ? `SITTING ${si + 1} — ${esc(s.body)} ${esc(s.year)} ${s.centre ? '· ' + esc(s.centre) : ''}` : `SITTING ${si + 1}`}</p>
+        <table><thead><tr><th style="width:12%;text-align:center">S/N</th><th>SUBJECTS</th><th style="width:20%;text-align:center">GRADE</th></tr></thead>
+        <tbody>${Array.from({ length: 9 }, (_, i) => { const r = s?.rows?.[i] || {}; return `<tr><td style="text-align:center">${i + 1}</td><td style="height:20px">${esc(r.subject || '')}</td><td style="text-align:center">${esc(r.grade || '')}</td></tr>`; }).join('')}</tbody></table>
+      </div>`; }).join('')}
+    </div>
+
+    <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT STATEMENT — PLEASE READ AND SIGN</h4>
+    <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname)}</strong>, certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.</p>
+    <p style="font-size:12.5px">Applicant Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
+
+    <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
+      <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
+      <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
+      <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
+    </div>
+    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(app.ref)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
+  </div>`;
+}
+
+/* ---------- admin view ---------- */
+function openAdmin() {
+  const modal = $('#adminModal');
+  renderAdmin();
+  modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+}
+function closeAdmin() {
+  $('#adminModal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+function renderAdmin() {
+  const apps = loadApps();
+  const box = $('#adminContent');
+  if (!apps.length) {
+    box.innerHTML = `<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-400"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">When applicants submit the online form, they will appear here.</p></div>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-med-light px-3 py-1 text-xs font-bold text-med-dark">${apps.length} application${apps.length > 1 ? 's' : ''} received</span>
+      <span class="text-xs text-slate-400">Stored on this device. Use “View” to open the full printed-form slip.</span>
+    </div>
+    <div class="space-y-3">
+      ${apps.map((app) => {
+        const course = COURSES.find((c) => c.id === app.course);
+        return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
+          <div class="flex flex-wrap items-start gap-3">
+            ${app.photo ? `<img src="${app.photo}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-400">NO PHOTO</span>`}
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
+              <p class="truncate text-sm text-slate-500">${esc(course ? course.title : app.course)} · ${esc(app.mode)}</p>
+              <p class="mt-0.5 text-xs text-slate-400">${esc(app.ref)} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
+            </div>
+            <div class="flex shrink-0 gap-2">
+              <button class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-view="${esc(app.ref)}">View Slip</button>
+              <button class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print</button>
+              <button class="btn !px-3 !py-1.5 text-xs !bg-red-50 !text-red-600 hover:!bg-red-100" data-admin-del="${esc(app.ref)}">Delete</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ---------- submit ---------- */
+function submitApp(e) {
+  e.preventDefault();
+  for (let s = 1; s <= 5; s++) {
+    const errs = validateStep(s);
+    if (errs.length) { goStep(s); showErrs(errs); return; }
+  }
+  const d = gather();
+  const apps = loadApps();
+  const ref = `AMCOHSAT/${(d.session || '2026').slice(0, 4)}/${String(apps.length + 1).padStart(4, '0')}`;
+  const app = { ...d, ref, submittedAt: new Date().toISOString() };
+  apps.unshift(app);
+  try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); } catch (_) { toast('Application kept this session only (storage full).', false); }
+  try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
+
+  $('#successRef').textContent = ref;
+  $('#slipPreview').innerHTML = slipHTML(app);
+  $('#printSlipBtn').onclick = () => printHTML(slipHTML(app));
+  $('#wizardCard').classList.add('hidden');
+  const panel = $('#successPanel');
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({ behavior: 'smooth' });
+  toast('Application submitted — Ref: ' + ref);
+}
+
+/* ---------- init ---------- */
+export function initWizard() {
+  const sel = $('#f_course');
+  sel.innerHTML = '<option value="">— Select a course —</option>' +
+    COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
+  $('#f_signdate').value = new Date().toISOString().slice(0, 10);
+
+  restoreDraft();
+  renderSchools();
+  renderSittings();
+  goStep(1);
+
+  // delegated dynamic-table input handling
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.dataset.sch !== undefined) state.schools[+t.dataset.sch][t.dataset.k] = t.value;
+    if (t.dataset.sit !== undefined) state.sittings[+t.dataset.sit].rows[+t.dataset.row][t.dataset.k] = t.value;
+    if (t.dataset.sitbody !== undefined) state.sittings[+t.dataset.sitbody].body = t.value;
+    if (t.dataset.sityear !== undefined) state.sittings[+t.dataset.sityear].year = t.value;
+    if (t.dataset.sitcentre !== undefined) state.sittings[+t.dataset.sitcentre].centre = t.value;
+    if (t.closest('#wizardForm')) saveDraft();
+  });
+  document.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-delsch]');
+    if (del) { state.schools.splice(+del.dataset.delsch, 1); renderSchools(); saveDraft(); }
+  });
+  $('#addSchoolBtn').addEventListener('click', () => {
+    if (state.schools.length < 5) { state.schools.push({ name: '', dates: '', cert: '' }); renderSchools(); saveDraft(); }
+  });
+
+  // photo
+  $('#photoBox').addEventListener('click', () => $('#f_photo').click());
+  $('#f_photo').addEventListener('change', (e) => handlePhoto(e.target.files[0]));
+  $('#photoRemove').addEventListener('click', (e) => { e.stopPropagation(); setPhoto(''); saveDraft(); });
+
+  // nav buttons
+  $('#wBack').addEventListener('click', () => { if (state.step > 1) goStep(state.step - 1); });
+  $('#wNext').addEventListener('click', () => {
+    const errs = validateStep(state.step);
+    if (errs.length) return showErrs(errs);
+    if (state.step < 5) goStep(state.step + 1);
+  });
+  $('#wizardForm').addEventListener('submit', submitApp);
+
+  // clear field error highlight as user fixes
+  document.addEventListener('input', (e) => { if (e.target.classList.contains('field-error')) e.target.classList.remove('field-error'); });
+
+  // prefill course from program cards
+  document.addEventListener('apply-course', (e) => {
+    const id = e.detail;
+    if (COURSES.some((c) => c.id === id)) $('#f_course').value = id;
+    saveDraft();
+  });
+
+  // admin
+  $('#openAdmin')?.addEventListener('click', openAdmin);
+  $('#viewAdminBtn2')?.addEventListener('click', openAdmin);
+  $$('[data-close-admin]').forEach((el) => el.addEventListener('click', closeAdmin));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdmin(); });
+  $('#adminContent').addEventListener('click', (e) => {
+    const view = e.target.closest('[data-admin-view]');
+    const print = e.target.closest('[data-admin-print]');
+    const del = e.target.closest('[data-admin-del]');
+    const apps = loadApps();
+    if (view) {
+      const app = apps.find((a) => a.ref === view.dataset.adminView);
+      if (app) $('#adminContent').innerHTML = `<button class="btn btn-outline mb-4 !py-1.5 text-xs" id="adminBack">← All applications</button>` + slipHTML(app);
+    }
+    if (e.target.closest('#adminBack')) renderAdmin();
+    if (print) { const app = apps.find((a) => a.ref === print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
+    if (del) {
+      if (confirm('Delete this application permanently?')) {
+        saveApps(apps.filter((a) => a.ref !== del.dataset.adminDel));
+        renderAdmin();
+        toast('Application deleted.');
+      }
+    }
+  });
+
+  // new application reset
+  $('#newAppBtn').addEventListener('click', () => {
+    $('#successPanel').classList.add('hidden');
+    $('#wizardCard').classList.remove('hidden');
+    $('#wizardForm').reset();
+    $('#f_session').value = '2026/2027';
+    $('#f_nationality').value = 'Nigerian'; $('#f_state').value = 'Kano';
+    $('#f_signdate').value = new Date().toISOString().slice(0, 10);
+    state.schools = emptySchools(); state.sittings = [emptySitting(), emptySitting()];
+    setPhoto(''); renderSchools(); renderSittings();
+    goStep(1);
+  });
+}
