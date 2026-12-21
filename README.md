@@ -27,6 +27,15 @@ npm run build    # production build in dist/
 
 Stack: Vite + Tailwind CSS + vanilla JavaScript (hash-tab routing, no framework).
 
+## Deployment
+
+Configured for **Cloudflare Workers** (static assets) via `wrangler.jsonc`:
+
+- Build command: `npm run build` (outputs `dist/`)
+- Deploy command: `npx wrangler deploy` (configured with `assets.directory: "./dist"` and `name: "amratmodelcollege"`)
+
+A `vercel.json` is also included for Vite deployments on Vercel (`npm run build`, `dist` output).
+
 ## Contact
 
 - Email: Amcohsat24@gmail.com
