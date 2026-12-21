@@ -2,84 +2,153 @@
    HERO SLIDES — edit this ONE file to swap photos or text.
    ────────────────────────────────────────────────────────────────────────
    Each slide has:
-     image          Primary image shown in the slideshow. Either a local
-                    file in public/images/hero/ (recommended — fast & yours)
-                    or a hi-res CDN URL (Unsplash/Pexels, free license).
-     fallback       Local copy used automatically if `image` fails to load.
-     objectPosition CSS object-position — keeps faces in frame on mobile
-                    (try "center 20%" to favour the top/faces of a photo).
-     credit         Photo credit / source (also shown in code comments).
-     ctas           Action buttons for the slide. Items with `openApply: true`
-                    render an orange Apply button that opens the category picker;
-                    items with `href` render a normal link.
+     image          Local photo in public/images/ (or public/images/hero/).
+                    Local paths load directly from our own domain (fast, reliable).
+     fallback       Local backup image used automatically via onerror if
+                    `image` ever fails to load. If even fallback fails, the
+                    slide stays clean (no broken-image icon).
+     objectPosition CSS object-position — keeps faces in frame on mobile.
+     badge          Small orange (#E86F1A) label pill above the title.
+     badgeClass     Orange pill background (bg-accent = #E86F1A).
+     title          Navy (#000B5C) heading — the slideshow uses a soft white
+                    gradient scrim, so headings are navy and text is dark slate.
+     text           Supporting line (plain text or <strong class="text-navy">).
+     ctas           Action buttons for the slide. `openApply: true` renders the
+                    orange Apply button that opens the 5-category picker;
+                    `href` renders a normal link (e.g. Programs).
 
-   HOW TO USE REAL CAMPUS PHOTOS LATER:
-     Drop your photo into public/images/hero/ (e.g. my-campus.jpg),
-     then set  image: '/images/hero/my-campus.jpg'  below. Done — no
-     other changes needed. Slide 1 alternative you already own:
-     '/images/pupils.jpg' (your AMCOHSAT pupils) or '/images/lab.jpg'.
-
-   Sources (all free for commercial use):
-     1. Unsplash — "Diverse group of students collaborating around a laptop"
-        https://unsplash.com/photos/-X4Qx4_4iMU  (local file: slide-welcome.jpg)
-     2. Pexels 9243716 by Mikhail Nilov — two scientists in lab coats with a
-        microscope. https://www.pexels.com/photo/9243716/ (local copy: slide-diploma.jpg)
-     3. Pexels 14554004 — African schoolchildren in a classroom.
-        https://www.pexels.com/photo/14554004/ (local copy: slide-school.jpg)
+   Slide count, dots, and prev/next buttons all sync automatically to SLIDES.length.
    ════════════════════════════════════════════════════════════════════════ */
 
-const heroSecondaryCls = 'btn bg-white text-navy !px-7 !py-3 text-[15px] border border-slate-200 shadow-card hover:bg-slate-100';
+const applyCtaCls = 'btn btn-orange !px-7 !py-3 text-[15px]';
+const heroSecondaryCls = 'btn bg-white text-navy !px-7 !py-3 text-[15px] border border-slate-300 shadow-card hover:bg-slate-50';
 
 export const SLIDES = [
   {
     id: 'welcome',
-    /* Local high-res copy (1920px) of the free Unsplash photo. */
     image: '/images/hero/slide-welcome.jpg',
-    fallback: '',
-    objectPosition: 'center 30%',
-    alt: 'University students laughing and studying together around a laptop',
-    credit: 'Photo: Unsplash (free license)',
+    fallback: '/images/lab.jpg',
+    objectPosition: 'center 32%',
+    alt: 'Students studying together and smiling around a laptop',
+    credit: 'Unsplash (free license) — local copy slide-welcome.jpg',
     badge: 'WELCOME · KANO, NIGERIA',
     badgeClass: 'bg-accent',
-    title: 'Welcome to <span class="text-accent">AMCOHSAT</span> Kano',
-    text: 'Amrat College of Health Sciences and Technology — training the next generation of healthcare professionals under the motto <strong class="text-white">“Health is Wealth.”</strong>',
+    title: 'Welcome to AMCOHSAT Kano',
+    text: 'Amrat College of Health Sciences and Technology — training healthcare professionals and nurturing young minds. Motto: <strong class="text-navy">“Health is Wealth.”</strong>',
     ctas: [
-      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
       { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },
   {
     id: 'diploma',
-    /* Hi-res Pexels CDN (1920w). If it ever fails to load, the local copy
-       in public/images/hero/slide-diploma.jpg is used automatically. */
-    image: 'https://images.pexels.com/photos/9243716/pexels-photo-9243716.jpeg?auto=compress&cs=tinysrgb&w=1920',
-    fallback: '/images/hero/slide-diploma.jpg',
-    objectPosition: 'center 22%',
-    alt: 'Health sciences students in lab coats examining samples with a microscope',
-    credit: 'Photo: Mikhail Nilov / Pexels (free license)',
-    badge: 'DIPLOMA PROGRAMMES',
-    badgeClass: 'bg-med',
-    title: 'Health Sciences <span class="text-accent">Diploma</span> Programs',
-    text: 'Community Health (CHEW/J-CHEW), Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time &amp; part-time.',
+    image: '/images/hero/slide-diploma.jpg',
+    fallback: '/images/lab.jpg',
+    objectPosition: 'center 25%',
+    alt: 'Health sciences students in lab coats working with a microscope in a laboratory',
+    credit: 'Pexels 9243716 (free license) — local copy slide-diploma.jpg',
+    badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
+    badgeClass: 'bg-accent',
+    title: 'Health Sciences Labs & Diplomas',
+    text: 'Practical training in CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time & part-time.',
     ctas: [
-      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
       { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },
   {
-    id: 'school',
-    /* Hi-res Pexels CDN (1920w) with instant local fallback (500px copy). */
-    image: 'https://images.pexels.com/photos/14554004/pexels-photo-14554004.jpeg?auto=compress&cs=tinysrgb&w=1920',
+    id: 'nursery-primary',
+    image: '/images/hero/slide-nursery.jpg',
     fallback: '/images/hero/slide-school.jpg',
-    objectPosition: 'center 32%',
-    alt: 'African primary school children learning happily in a classroom',
-    credit: 'Photo: Pexels (free license)',
-    badge: 'AMCOHSAT SCHOOLS · ZUWO, KIRU',
+    objectPosition: 'center 30%',
+    alt: 'Nursery children learning with colourful blocks and books alongside their teacher',
+    credit: 'AMCOHSAT Nursery & Primary illustration photo (slide-nursery.jpg)',
+    badge: 'NURSERY & PRIMARY',
     badgeClass: 'bg-accent',
-    title: 'Nursery, Primary, Secondary &amp; <span class="text-accent">Islamiyya</span>',
-    text: 'A nurturing foundation for your child — strong academics, Islamic studies (Qur’an, Hadith, Huruff, Hisnul Muslim) and character building.',
+    title: 'Nursery & Primary Classes',
+    text: 'Happy, well-cared-for children building a strong foundation — Nursery 1 to Nursery 2 and Primary 1 to Primary 6 at our Zuwo, Kiru school campus.',
     ctas: [
-      { label: 'Apply', openApply: true, cls: 'btn btn-orange !px-7 !py-3 text-[15px]' },
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
+    ],
+  },
+  {
+    id: 'secondary',
+    image: '/images/hero/slide-secondary.jpg',
+    fallback: '/images/hero/slide-school.jpg',
+    objectPosition: 'center 28%',
+    alt: 'Secondary school students in uniform raising hands eagerly in class',
+    credit: 'AMCOHSAT Secondary School photo (slide-secondary.jpg)',
+    badge: 'SECONDARY SCHOOL',
+    badgeClass: 'bg-accent',
+    title: 'Secondary School (JSS & SSS)',
+    text: 'Strong academics from JSS 1 through SSS 3 — confident, disciplined young people prepared for examinations and higher studies.',
+    ctas: [
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
+    ],
+  },
+  {
+    id: 'islamiyya',
+    image: '/images/hero/slide-islamiyya.jpg',
+    fallback: '/images/pupils.jpg',
+    objectPosition: 'center 30%',
+    alt: 'Pupils in modest attire studying the Qur’an with their Islamiyya teacher',
+    credit: 'AMCOHSAT Islamiyya section photo (slide-islamiyya.jpg)',
+    badge: 'ISLAMIYYA SECTION',
+    badgeClass: 'bg-accent',
+    title: 'Islamiyya Studies',
+    text: 'Dedicated Islamic learning with Qur’an, Hadith, Huruff and Hisnul Muslim — faith and character alongside academic growth.',
+    ctas: [
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
+    ],
+  },
+  {
+    id: 'madobi',
+    image: '/images/hero/slide-madobi.jpg',
+    fallback: '/images/lab.jpg',
+    objectPosition: 'center 40%',
+    alt: 'Health sciences students in lab coats walking along a palm-lined college walkway',
+    credit: 'Madobi campus photo (slide-madobi.jpg)',
+    badge: 'MADOBI L.G.A. CAMPUS',
+    badgeClass: 'bg-accent',
+    title: 'Madobi College Campus',
+    text: 'Visit our College of Health Sciences & Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
+    ctas: [
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
+    ],
+  },
+  {
+    id: 'zuwo-kiru',
+    image: '/images/hero/slide-zuwo.jpg',
+    fallback: '/images/pupils.jpg',
+    objectPosition: 'center 32%',
+    alt: 'School pupils walking happily across the Zuwo–Kiru school campus courtyard',
+    credit: 'Zuwo–Kiru campus photo (slide-zuwo.jpg)',
+    badge: 'ZUWO–KIRU SCHOOL CAMPUS',
+    badgeClass: 'bg-accent',
+    title: 'Zuwo–Kiru School Campus',
+    text: 'Our Nursery, Primary, Secondary and Islamiyya school home in Zuwo, Kiru L.G.A., Kano State — a safe, friendly place to learn and grow.',
+    ctas: [
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
+      { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
+    ],
+  },
+  {
+    id: 'clinical',
+    image: '/images/hero/slide-clinical.jpg',
+    fallback: '/images/lab.jpg',
+    objectPosition: 'center 28%',
+    alt: 'Health sciences trainees practising blood pressure checks in a clinical skills lab',
+    credit: 'Clinical training photo (slide-clinical.jpg)',
+    badge: 'CLINICAL & COMMUNITY TRAINING',
+    badgeClass: 'bg-accent',
+    title: 'Clinical & Community Training',
+    text: 'Hands-on bedside skills, laboratory practice and community health outreach that prepare our students to serve families and communities with confidence.',
+    ctas: [
+      { label: 'Apply', openApply: true, cls: applyCtaCls },
       { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },
     ],
   },

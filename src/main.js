@@ -20,7 +20,11 @@ function currentRoute() {
   const h = location.hash.replace('#/', '').split('?')[0];
   return TITLES[h] ? h : 'home';
 }
+let lastRoute = null;
+let prevRoute = 'home';
 function show(route) {
+  if (lastRoute && lastRoute !== route) prevRoute = lastRoute;
+  lastRoute = route;
   $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== route; });
   $$('#deskNav .nav-link, #navDrawer .drawer-link').forEach((a) => a.classList.toggle('active', a.dataset.route === route));
   document.title = TITLES[route];
@@ -31,10 +35,10 @@ window.addEventListener('hashchange', () => show(currentRoute()));
 /* ---------- course cards ---------- */
 function courseCard(c) {
   return `
-  <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift">
+  <article class="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift">
     <div class="flex items-start justify-between gap-3">
       <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-med-light text-med transition group-hover:bg-med group-hover:text-white">${c.icon}</span>
-      <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-navy">${esc(c.tag)}</span>
+      <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(c.tag)}</span>
     </div>
     <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(c.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(c.desc)}</p>
@@ -43,7 +47,7 @@ function courseCard(c) {
       <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Study Mode</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
       <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Entry Requirement</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
     </dl>
-    <button type="button" class="btn btn-orange mt-5 w-full" data-apply-course="${c.id}">Select &amp; Apply →</button>
+    <button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">Select &amp; Apply →</button>
   </article>`;
 }
 function renderCourses() {
@@ -69,6 +73,7 @@ function scrollToWizard() {
 /* ---------- slide-over drawer & Apply category picker ---------- */
 let lastDrawerTrigger = null;
 let lastApplyTrigger = null;
+let applyOpenedFromDrawer = false;
 
 function isDrawerOpen() { return !!$('#navDrawer') && !$('#navDrawer').classList.contains('hidden'); }
 function isApplyOpen() { return !!$('#applyModal') && !$('#applyModal').classList.contains('hidden'); }
@@ -104,6 +109,7 @@ function closeDrawer(restoreFocus = true) {
 function openApply(trigger) {
   const modal = $('#applyModal');
   if (!modal) return;
+  applyOpenedFromDrawer = !!(trigger && trigger.closest && trigger.closest('#navDrawer'));
   closeDrawer(false);
   lastApplyTrigger = trigger || $('#navApplyBtn');
   modal.classList.remove('hidden');
@@ -118,6 +124,15 @@ function closeApply(restoreFocus = true) {
   modal.setAttribute('aria-hidden', 'true');
   syncBodyLock();
   if (restoreFocus) lastApplyTrigger?.focus?.({ preventScroll: true });
+}
+
+function backFromApply() {
+  if (applyOpenedFromDrawer) {
+    closeApply(false);
+    openDrawer(lastDrawerTrigger || $('#menuBtn'));
+  } else {
+    closeApply(true);
+  }
 }
 
 function chooseCategory(catId) {
@@ -135,6 +150,7 @@ function initNavigation() {
     if (e.target.closest('[data-open-apply]')) { openApply(e.target.closest('[data-open-apply]')); return; }
     const catBtn = e.target.closest('[data-apply-category]');
     if (catBtn) { chooseCategory(catBtn.dataset.applyCategory); return; }
+    if (e.target.closest('[data-apply-back]')) { backFromApply(); return; }
     if (e.target.closest('[data-close-apply]')) { closeApply(true); return; }
     if (e.target.closest('[data-close-drawer]')) { closeDrawer(true); return; }
     if (e.target.closest('#navDrawer a[href^="#/"]')) closeDrawer(false);
@@ -146,27 +162,30 @@ function initNavigation() {
   });
 }
 
-/* ---------- hero slideshow (rendered from src/slides.js config — ONE active slide in DOM at a time) ---------- */
+/* ---------- hero slideshow (src/slides.js — ONE active slide in DOM at a time, light white wash) ---------- */
 function heroCtaHTML(c) {
   if (c.openApply || c.action === 'apply') {
-    return `<button type="button" class="btn btn-orange !px-7 !py-3 text-[15px]" data-open-apply aria-haspopup="dialog" aria-controls="applyModal">${esc(c.label || 'Apply')}</button>`;
+    return `<button type="button" class="${esc(c.cls || 'btn btn-orange !px-7 !py-3 text-[15px]')}" data-open-apply aria-haspopup="dialog" aria-controls="applyModal">${esc(c.label || 'Apply')}</button>`;
   }
   return `<a href="${esc(c.href)}" class="${esc(c.cls)}">${esc(c.label)}</a>`;
 }
 
 function renderActiveSlide(container, slide) {
+  const fb = slide.fallback || '/images/lab.jpg';
   container.innerHTML = `
-    <div class="slide active absolute inset-0" data-slide="${esc(slide.id)}" aria-hidden="false">
-      <img src="${esc(slide.image)}"${slide.fallback ? ` onerror="this.onerror=null;this.src='${esc(slide.fallback)}'"` : ''}
+    <div class="slide active absolute inset-0 bg-slate-100" data-slide="${esc(slide.id)}" aria-hidden="false">
+      <img src="${esc(slide.image)}" data-fallback="${esc(fb)}"
+           onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fallback;}else{this.style.visibility='hidden';}"
            alt="${esc(slide.alt)}" class="h-full w-full object-cover"
-           style="object-position:${esc(slide.objectPosition)}"
+           style="object-position:${esc(slide.objectPosition || 'center center')}"
            fetchpriority="high" decoding="async" />
-      <div class="absolute inset-0 bg-navy/75" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/35" aria-hidden="true"></div>
+      <div class="absolute inset-0 bg-white/50 sm:hidden" aria-hidden="true"></div>
       <div class="absolute inset-0 flex items-center">
-        <div class="mx-auto w-full max-w-7xl px-5 sm:px-20">
-          <span class="inline-block rounded-full ${esc(slide.badgeClass)} px-3 py-1 text-[11px] font-bold tracking-widest text-white">${esc(slide.badge)}</span>
-          <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-[1.12] text-white sm:text-5xl">${slide.title}</h1>
-          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-base">${slide.text}</p>
+        <div class="mx-auto w-full max-w-7xl px-5 pb-6 sm:px-20">
+          <span class="inline-block rounded-full ${esc(slide.badgeClass || 'bg-accent')} px-3 py-1 text-[11px] font-bold tracking-widest text-white shadow-sm">${esc(slide.badge)}</span>
+          <h1 class="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-[1.12] text-navy sm:text-5xl">${slide.title}</h1>
+          <p class="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-700 sm:text-base">${slide.text}</p>
           <div class="mt-7 flex flex-wrap items-center gap-3">${slide.ctas.map(heroCtaHTML).join('')}</div>
         </div>
       </div>
@@ -179,7 +198,7 @@ function initHero() {
   if (!wrap || !dotsWrap || !SLIDES.length) return;
   let cur = 0, timer;
   dotsWrap.innerHTML = SLIDES.map((s, i) =>
-    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/70"></button>`).join('');
+    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-slate-400"></button>`).join('');
   const dots = $$('#heroDots .dot');
 
   function go(n) {
@@ -232,6 +251,23 @@ function initContact() {
   });
 }
 
+/* ---------- explicit ← Back controls ---------- */
+function initBackControls() {
+  const goPreviousView = () => {
+    const target = TITLES[prevRoute] ? prevRoute : 'home';
+    if (location.hash !== '#/' + target) location.hash = '#/' + target;
+    show(target);
+  };
+  $('#wizardPageBack')?.addEventListener('click', goPreviousView);
+  document.addEventListener('admissions-back', goPreviousView);
+  $('#resultsBackBtn')?.addEventListener('click', goPreviousView);
+  $('#reportBackBtn')?.addEventListener('click', () => {
+    $('#reportWrap')?.classList.add('hidden');
+    $('#resultForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#r_id')?.focus({ preventScroll: true });
+  });
+}
+
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   $('#year').textContent = new Date().getFullYear();
@@ -241,5 +277,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavigation();
   initResults();
   initContact();
+  initBackControls();
   show(currentRoute());
 });
