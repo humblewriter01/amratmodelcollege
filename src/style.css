@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- base ---------- */
+html { scroll-behavior: smooth; }
+body { -webkit-font-smoothing: antialiased; }
+::selection { background: #0D8A43; color: #fff; }
+
+/* ---------- nav ---------- */
+.nav-link { position: relative; transition: color .2s; }
+.nav-link::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px;
+  border-radius: 99px; background: #E86F1A; transform: scaleX(0); transition: transform .25s;
+}
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-link.active { color: #fff; background: rgba(255,255,255,.08); }
+
+/* ---------- hero slideshow ---------- */
+.slide { opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+.slide.active { opacity: 1; pointer-events: auto; }
+.slide img { transform: scale(1.06); transition: transform 6s ease; }
+.slide.active img { transform: scale(1); }
+.dot { transition: all .3s; }
+.dot.active { width: 28px; background: #E86F1A; }
+
+/* ---------- forms ---------- */
+.field {
+  @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-800
+    outline-none transition placeholder:text-slate-400 focus:border-med focus:ring-4 focus:ring-med/15;
+}
+.field-error { @apply border-red-500 ring-4 ring-red-100; }
+.flabel { @apply mb-1.5 block text-[13px] font-semibold tracking-wide text-navy; }
+.flabel .req { color: #E86F1A; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition active:scale-[.98]; }
+.btn-primary { @apply bg-navy text-white hover:bg-navy-light shadow-card; }
+.btn-green { @apply bg-med text-white hover:bg-med-dark shadow-card; }
+.btn-orange { @apply bg-accent text-white hover:bg-accent-dark shadow-card; }
+.btn-outline { @apply border-2 border-slate-300 bg-white text-navy hover:border-navy; }
+.btn:disabled { @apply opacity-50 pointer-events-none; }
+
+/* wizard progress */
+.wstep .wstep-dot { transition: all .3s; }
+.wstep.current .wstep-dot { background: #0D8A43; color: #fff; border-color: #0D8A43; box-shadow: 0 0 0 5px rgba(13,138,67,.18); }
+.wstep.done .wstep-dot { background: #000B5C; color: #fff; border-color: #000B5C; }
+.wstep.current .wstep-label { color: #000B5C; font-weight: 700; }
+.panel-enter { animation: panelIn .35s ease both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* mode cards */
+.mode-card input:checked + div { border-color: #0D8A43; background: #e7f6ee; box-shadow: 0 0 0 4px rgba(13,138,67,.15); }
+.mode-card input:checked + div .mode-check { background: #0D8A43; border-color: #0D8A43; color: #fff; }
+
+/* ---------- printable documents (slip & report sheet) ---------- */
+.doc { background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; }
+.doc table { border-collapse: collapse; width: 100%; }
+.doc th, .doc td { border: 1px solid #333; padding: 5px 8px; font-size: 12.5px; }
+.doc th { background: #eef1f8; text-align: left; }
+.report-frame { border: 3px solid #111; outline: 1px solid #111; outline-offset: 4px; padding: 18px 20px; position: relative; }
+.report-frame::before {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 340px; height: 340px; opacity: .07;
+  background: url('/images/logo.jpg') center/contain no-repeat; pointer-events: none;
+}
+#printRoot { display: none; }
+
+/* ---------- toast / modal ---------- */
+#toast { transition: all .35s ease; }
+.modal-open { overflow: hidden; }
+
+/* tables on small screens */
+.tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tbl-scroll table { min-width: 560px; }
+
+/* ---------- print ---------- */
+@page { margin: 11mm; }
+@media print {
+  #app, #toast, #adminModal { display: none !important; }
+  #printRoot { display: block !important; }
+  body { background: #fff !important; }
+  .doc th { background: #eef1f8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
