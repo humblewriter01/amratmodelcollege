@@ -22,8 +22,8 @@
    Slide count, dots, and prev/next buttons all sync automatically to SLIDES.length.
    ════════════════════════════════════════════════════════════════════════ */
 
-const applyCtaCls = 'btn btn-orange !px-6 !py-2.5 text-sm shadow-lg sm:!px-7 sm:!py-3 sm:text-[15px]';
-const heroSecondaryCls = 'btn !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20 !px-6 !py-2.5 text-sm sm:!py-3 sm:text-[15px]';
+const applyCtaCls = 'btn btn-orange min-h-[44px] !px-6 !py-2.5 text-sm shadow-lg sm:!px-7 sm:!py-3 sm:text-[15px]';
+const heroSecondaryCls = 'btn min-h-[44px] !bg-white/10 !text-white ring-2 ring-white/60 backdrop-blur hover:!bg-white/20 !px-6 !py-2.5 text-sm sm:!py-3 sm:text-[15px]';
 
 export const SLIDES = [
   {

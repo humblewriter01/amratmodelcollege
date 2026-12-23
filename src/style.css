@@ -35,6 +35,12 @@ body { -webkit-font-smoothing: antialiased; }
 .lang-pill .lang-sep {
   display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: #000B5C;
 }
+/* Compact pill on narrow phones (navbar + drawer stay in sync) */
+@media (max-width: 639.98px) {
+  .lang-pill { min-height: 34px; }
+  .lang-pill button { min-height: 34px; min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .lang-pill .lang-sep { font-size: 11px; }
+}
 
 /* ---------- slide-over drawer & category modal ---------- */
 #navDrawer .drawer-backdrop { opacity: 0; transition: opacity .25s ease; }
@@ -75,8 +81,8 @@ body { -webkit-font-smoothing: antialiased; }
 }
 #heroSlides .slide > div.flex > div { width: 100%; max-width: 680px; margin: 0 auto; padding: 0; }
 #heroSlides .slide > div.flex > div > div { max-width: none; }
-#heroSlides .hero-h1 { font-size: 28px; line-height: 1.15; margin-top: 12px; text-shadow: none; }
-#heroSlides .hero-p { font-size: 14.5px; line-height: 1.6; margin-top: 10px; text-shadow: none; }
+#heroSlides .hero-h1 { font-size: 28px; line-height: 1.15; margin-top: 12px; text-shadow: none; text-wrap: balance; }
+#heroSlides .hero-p { font-size: 14.5px; line-height: 1.6; margin-top: 10px; text-shadow: none; text-wrap: pretty; }
 #heroSlides .slide a[href="#/programs"] {
   background-color: transparent;
   border: 1.5px solid rgba(255, 255, 255, 0.7);

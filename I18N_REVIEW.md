@@ -1,6 +1,8 @@
 # EN / HA i18n — native-speaker review sheet
 
-Branch: `arena/3b9675ad-amratmodelcollege` · Date: 2026-12-23 · Status: **preview only — do not merge to `main` until the Hausa below is verified**
+Branch: `arena/69991641-amratmodelcollege` (follow-up to the merged EN/HA toggle) · Date: 2026-12-23 · Status: **Hausa drafts below still need native-speaker verification**
+
+> 2026-12-23 terminology fix: all Hausa Apply labels now read **Neman Shiga** (navbar, hero CTA, drawer, home, course cards, apply modal).
 
 ## Provenance (read first)
 
@@ -37,7 +39,7 @@ Language switching changes display labels only — stored form values
 | `common.back` | ← Back | ← Koma Baya | Provided in brief |
 | `contact.title` | Campuses & Contact | Harabobi & Tuntuɓe Mu | Provided (`Tuntuɓe Mu`); `Harabobi` = Draft–Low |
 | `nav.mottoShort` / `nav.motto` | Health is Wealth | Lafiya ita ce Arziki | Provided in brief |
-| `nav.apply` / `nav.applyForAdmission` | Apply / Apply for Admission | Nema Shiga / Neman Shiga | From brief's `Nema / Shiga` — wording/order to confirm |
+| `nav.apply` / `nav.applyForAdmission` | Apply / Apply for Admission | Neman Shiga / Neman Shiga | Stakeholder terminology fix 2026-12-23 (short Apply corrected to match, 2026-12-23) — confirm in context |
 
 ## Navbar, drawer, footer, common UI
 
@@ -71,7 +73,7 @@ Language switching changes display labels only — stored form values
 | `programs.entry1–3` | Credit/pass requirements (WAEC/NECO kept) | Frame translated, credits kept EN | Draft–Low |
 | `programs.modesTitle` / `programs.feeLabel` | Study Modes & Fees / APPLICATION FEE (NON-REFUNDABLE) | Hanyoyin Karatu & Kuɗaɗen Karatu / KUƊIN NEMAN SHIGA (BA A MAYARWA) | Draft–Low (fee/refund admin wording — verify carefully) |
 | `courses.duration` / `courses.studyMode` / `courses.entryRequirement` | Duration / Study Mode / Entry Requirement | Tsawon Lokaci / Hanyar Karatu / Sharɗin Shiga | Draft–Med / Draft–Low / Draft–Low |
-| `courses.selectApply` | Select & Apply → | Zaɓa & Nema Shiga → | Draft–Med |
+| `courses.selectApply` | Select & Apply → | Zaɓa & Neman Shiga → | Draft–Med (terminology updated 2026-12-23) |
 
 ## Hero slides (all 8 — badge + title + text)
 
@@ -153,6 +155,13 @@ keys each, plus 8 hero slides).
   drawer, `← Back` buttons, stats strip, footer icons, colours and routes
   untouched. Toggle is `min-height: 36px`, active state `#000B5C` + white
   text, shown in the navbar ≥md and at the top of the drawer (all sizes).
+- 2026-12-23 refinement: all Hausa Apply labels read `Neman Shiga`; the
+  `EN | HA` pill is now visible in the mobile navbar (<md, compact 34px)
+  synced with the drawer pill; compact `AMCOHSAT / Kano` lockup below `sm`
+  (full lockup from `sm`, desktop links from `lg`) so the 375px header fits
+  in Hausa without truncating the brand. Re-verified: build passes, EN/Ha
+  key parity holds, EN markup fidelity clean, 28/28 functional assertions
+  pass with 0 runtime errors.
 - **Limitation:** no headless Chromium was available in the sandbox
   (missing system libraries), so pixel screenshots / `scrollWidth`
   overflow measurement at 375px & 1280px could not be executed here. HA
