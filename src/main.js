@@ -4,22 +4,32 @@ import { SLIDES } from './slides.js';
 import { esc, toast } from './print.js';
 import { initWizard } from './wizard.js';
 import { initResults } from './results.js';
+import { initI18n, t, heroSlideText, onLanguageChange } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ---------- router (tab-routed SPA) ---------- */
-const TITLES = {
-  home: 'AMCOHSAT Kano — Amrat College of Health Sciences & Technology',
-  programs: 'Programs & Courses · AMCOHSAT Kano',
-  admissions: 'Online Admission Application · AMCOHSAT Kano',
-  results: 'Student Result Checker · AMCOHSAT Kano',
-  contact: 'Campuses & Contact · AMCOHSAT Kano',
+const ROUTE_TITLE_KEYS = {
+  home: 'route.home.title',
+  programs: 'route.programs.title',
+  admissions: 'route.admissions.title',
+  results: 'route.results.title',
+  contact: 'route.contact.title',
 };
+function isRoute(r) { return !!ROUTE_TITLE_KEYS[r]; }
+function titleFor(route) { return t(ROUTE_TITLE_KEYS[route] || ROUTE_TITLE_KEYS.home); }
 function currentRoute() {
   const h = location.hash.replace('#/', '').split('?')[0];
-  return TITLES[h] ? h : 'home';
+  return isRoute(h) ? h : 'home';
 }
+/* Language switch: re-render JS-built course cards + refresh the tab title.
+   Static data-i18n markup, the hero (in initHero) and the wizard/results
+   refresh themselves via their own onLanguageChange subscribers. */
+onLanguageChange(() => {
+  renderCourses();
+  document.title = titleFor(currentRoute());
+});
 let lastRoute = null;
 let prevRoute = 'home';
 function show(route) {
@@ -27,7 +37,7 @@ function show(route) {
   lastRoute = route;
   $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== route; });
   $$('#deskNav .nav-link, #navDrawer .drawer-link').forEach((a) => a.classList.toggle('active', a.dataset.route === route));
-  document.title = TITLES[route];
+  document.title = titleFor(route);
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 window.addEventListener('hashchange', () => show(currentRoute()));
@@ -43,11 +53,11 @@ function courseCard(c) {
     <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(c.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(c.desc)}</p>
     <dl class="mt-4 space-y-1.5 border-t border-dashed border-slate-200 pt-3.5 text-[13px]">
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Duration</dt><dd class="text-right font-medium text-slate-600">${esc(c.duration)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Study Mode</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">Entry Requirement</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.duration'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.duration)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.studyMode'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.entryRequirement'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
     </dl>
-    <button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">Select &amp; Apply →</button>
+    <button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">${esc(t('courses.selectApply'))}</button>
   </article>`;
 }
 function renderCourses() {
@@ -62,7 +72,7 @@ document.addEventListener('click', (e) => {
   if (location.hash !== '#/admissions') location.hash = '#/admissions';
   show('admissions');
   setTimeout(scrollToWizard, 80);
-  toast('Course selected — complete the admission form to continue.');
+  toast(t('toast.courseSelected'));
 });
 
 function scrollToWizard() {
@@ -171,6 +181,9 @@ function heroCtaHTML(c) {
 }
 
 function renderActiveSlide(container, slide) {
+  const loc = heroSlideText(slide.id);
+  const locCtas = (slide.ctas || []).map((c) =>
+    c.openApply ? { ...c, label: t('nav.apply') } : { ...c, label: t('nav.programs') });
   const fb = slide.fallback || '/images/lab.jpg';
   const pos = esc(slide.objectPosition || 'center 30%');
   const posM = esc(slide.objectPositionMobile || slide.objectPosition || 'center 30%');
@@ -186,10 +199,10 @@ function renderActiveSlide(container, slide) {
       <div class="absolute inset-0 flex items-end sm:items-center">
         <div class="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-20 sm:pb-6">
           <div class="max-w-[440px]">
-            <span class="inline-block rounded-full ${esc(slide.badgeClass || 'bg-accent')} px-3 py-1 text-[10.5px] font-bold tracking-widest text-white shadow-md sm:text-[11px]">${esc(slide.badge)}</span>
-            <h1 class="hero-h1 mt-2.5 font-display text-[28px] font-extrabold leading-[1.12] text-white sm:mt-4 sm:text-4xl sm:leading-[1.08] lg:text-[42px]">${slide.title}</h1>
-            <p class="hero-p mt-2 text-[13px] leading-[1.45] text-white/90 sm:mt-4 sm:text-base sm:leading-relaxed">${slide.text}</p>
-            <div class="mt-4 flex flex-wrap items-center gap-3 sm:mt-7">${slide.ctas.map(heroCtaHTML).join('')}</div>
+            <span class="inline-block rounded-full ${esc(slide.badgeClass || 'bg-accent')} px-3 py-1 text-[10.5px] font-bold tracking-widest text-white shadow-md sm:text-[11px]">${esc(loc.badge)}</span>
+            <h1 class="hero-h1 mt-2.5 font-display text-[28px] font-extrabold leading-[1.12] text-white sm:mt-4 sm:text-4xl sm:leading-[1.08] lg:text-[42px]">${loc.title}</h1>
+            <p class="hero-p mt-2 text-[13px] leading-[1.45] text-white/90 sm:mt-4 sm:text-base sm:leading-relaxed">${loc.text}</p>
+            <div class="mt-4 flex flex-wrap items-center gap-3 sm:mt-7">${locCtas.map(heroCtaHTML).join('')}</div>
           </div>
         </div>
       </div>
@@ -240,6 +253,7 @@ function initHero() {
     touchX = null;
     auto();
   }, { passive: true });
+  onLanguageChange(() => go(cur)); // re-render active slide in new language
   go(0); auto();
 }
 
@@ -249,20 +263,20 @@ function initContact() {
     e.preventDefault();
     const name = $('#c_name').value.trim(), phone = $('#c_phone').value.trim(), msg = $('#c_msg').value.trim();
     [ ['#c_name', name], ['#c_phone', phone], ['#c_msg', msg] ].forEach(([id, v]) => $(id).classList.toggle('field-error', !v));
-    if (!name || !phone || !msg) return toast('Please fill your name, phone number and message.', false);
+    if (!name || !phone || !msg) return toast(t('toast.contactFill'), false);
     const list = JSON.parse(localStorage.getItem('amcohsat_enquiries') || '[]');
     list.push({ name, phone, topic: $('#c_topic').value, msg, at: new Date().toISOString() });
     try { localStorage.setItem('amcohsat_enquiries', JSON.stringify(list)); } catch (_) {}
     $('#contactDone').classList.remove('hidden');
     $('#c_msg').value = '';
-    toast('Enquiry sent. We will call you back shortly.');
+    toast(t('toast.enquirySent'));
   });
 }
 
 /* ---------- explicit ← Back controls ---------- */
 function initBackControls() {
   const goPreviousView = () => {
-    const target = TITLES[prevRoute] ? prevRoute : 'home';
+    const target = isRoute(prevRoute) ? prevRoute : 'home';
     if (location.hash !== '#/' + target) location.hash = '#/' + target;
     show(target);
   };
@@ -280,6 +294,7 @@ function initBackControls() {
 
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
+  initI18n();
   $('#year').textContent = new Date().getFullYear();
   renderCourses();
   initHero();

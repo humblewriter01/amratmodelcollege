@@ -1,5 +1,6 @@
 import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory } from './data.js';
 import { printHTML, esc, toast } from './print.js';
+import { t, tf, onLanguageChange } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,6 +17,12 @@ const DIPLOMA_MODES = [
 const SCHOOL_MODES = [{ value: 'School Day (Monday – Friday)', title: 'Full School Day', sub: 'Monday – Friday · Zuwo, Kiru Campus' }];
 const ISLAMIYYA_MODES = [{ value: "Islamiyya Classes (Qur'an & Islamic Studies)", title: 'Islamiyya Classes', sub: "Qur'an, Hadith, Huruff & Hisnul Muslim" }];
 const SCHOOL_GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
+function modeDisplay(m) {
+  if (m.value.startsWith('Full Time')) return [t('wizard.modeFullTitle'), t('wizard.modeFullSub')];
+  if (m.value.startsWith('Part Time')) return [t('wizard.modePartTitle'), t('wizard.modePartSub')];
+  if (m.value.startsWith('School Day')) return [t('wizard.modeSchoolDayTitle'), t('wizard.modeSchoolDaySub')];
+  return [t('wizard.modeIslamiyyaTitle'), m.sub]; // subject list = proper names, kept
+}
 
 const DIPLOMA_STATEMENT = '“I certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.”';
 const SCHOOL_STATEMENT = '“I certify that the information provided by me (or on behalf of the pupil) above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my withdrawal from the school.”';
@@ -104,6 +111,8 @@ function gather() {
 }
 
 /* ---------- validation ---------- */
+/* Validation messages intentionally stay English in both languages until a
+   verified Hausa admin glossary exists (see I18N_REVIEW.md). */
 function validateStep(step) {
   const errs = [];
   const req = (id, label) => { const el = $(id); const bad = !val(id); markErr(el, bad); if (bad) errs.push(label); };
@@ -163,10 +172,10 @@ function goStep(n, scroll = true) {
     dot.textContent = i < n - 1 ? '✓' : i + 1;
   });
   $('#wBar').style.width = n * 20 + '%';
-  $('#wBack').title = n === 1 ? 'Back to previous page' : 'Previous step';
+  $('#wBack').title = n === 1 ? t('wizard.backPageTitle') : t('wizard.prevStepTitle');
   $('#wNext').classList.toggle('hidden', n === 5);
   $('#wSubmit').classList.toggle('hidden', n !== 5);
-  $('#wStepLabel').textContent = `Step ${n} of 5` + (n === 5 ? ' · Review & sign' : '');
+  $('#wStepLabel').textContent = tf('wizard.stepOf', { n }) + (n === 5 ? t('wizard.stepReviewSuffix') : '');
   showErrs([]);
   if (n === 5) renderReview();
   if (scroll) $('#wizardCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -178,15 +187,15 @@ function renderReview() {
   const school = cat.kind !== 'diploma';
   const course = COURSES.find((c) => c.id === d.course);
   const rows = [
-    ['Admission Category', cat.label],
-    [school ? 'Class Applying For' : 'Course of Choice', school ? (d.course || '—') : (course ? courseFullTitle(course) : (d.course || '—'))],
-    ['Campus', school ? SCHOOL.schoolAddress : 'Madobi L.G.A., Kano (College Campus)'],
-    ['Session', d.session || '—'], [school ? 'Schedule' : 'Study Mode', d.mode || '—'],
-    ['Applicant', d.applicant.fullname || '—'], ['Gender / DOB', [d.applicant.gender, d.applicant.dob].filter(Boolean).join(' · ') || '—'],
-    ['Phone', d.applicant.phone || '—'], ['Email', d.applicant.email || '—'],
+    [t('review.category'), cat.label],
+    [school ? t('review.classFor') : 'Course of Choice', school ? (d.course || '—') : (course ? courseFullTitle(course) : (d.course || '—'))],
+    [t('review.campus'), school ? SCHOOL.schoolAddress : 'Madobi L.G.A., Kano (College Campus)'],
+    ['Session', d.session || '—'], [school ? t('review.schedule') : 'Study Mode', d.mode || '—'],
+    [t('review.applicant'), d.applicant.fullname || '—'], [t('review.genderDob'), [d.applicant.gender, d.applicant.dob].filter(Boolean).join(' · ') || '—'],
+    [t('review.phone'), d.applicant.phone || '—'], ['Email', d.applicant.email || '—'],
     ['Guardian', d.guardian.name || '—'], ['Guardian Phone', d.guardian.phone || '—'],
-    ['Schools Attended', d.schools.filter((s) => s.name).map((s) => s.name).join('; ') || '—'],
-    [school ? 'Subjects / Grades' : 'O-Level', subjectsSummary(d.sittings, school)],
+    [t('review.schoolsAttended'), d.schools.filter((s) => s.name).map((s) => s.name).join('; ') || '—'],
+    [school ? t('review.subjectsGrades') : 'O-Level', subjectsSummary(d.sittings, school)],
   ];
   $('#reviewBox').innerHTML = rows.map(([k, v]) =>
     `<div class="rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-slate-200"><span class="block text-[11px] font-bold uppercase tracking-wide text-slate-400">${esc(k)}</span><span class="font-semibold text-navy">${esc(v)}</span></div>`).join('');
@@ -198,7 +207,7 @@ function renderSchools() {
   tb.innerHTML = state.schools.map((s, i) => `
     <tr class="border-t border-slate-100">
       <td class="px-3 py-2 text-center text-sm font-bold text-navy">${i + 1}</td>
-      <td class="px-2 py-1.5"><input data-sch="${i}" data-k="name" class="field !py-2" value="${esc(s.name)}" placeholder="Name of school" /></td>
+      <td class="px-2 py-1.5"><input data-sch="${i}" data-k="name" class="field !py-2" value="${esc(s.name)}" placeholder="${esc(t('wizard.schoolNamePlaceholder'))}" /></td>
       <td class="px-2 py-1.5"><input data-sch="${i}" data-k="dates" class="field !py-2" value="${esc(s.dates)}" placeholder="e.g. 2014 – 2020" /></td>
       <td class="px-2 py-1.5"><input data-sch="${i}" data-k="cert" class="field !py-2" value="${esc(s.cert)}" placeholder="e.g. FSLC, WAEC" /></td>
       <td class="px-2 py-1.5 text-center">${state.schools.length > 1 ? `<button type="button" data-delsch="${i}" class="rounded-full bg-red-50 px-2 py-1 text-xs font-bold text-red-600 hover:bg-red-100">✕</button>` : ''}</td>
@@ -224,10 +233,10 @@ function renderSittings() {
       </div>
       <input data-sitcentre="${si}" class="field mt-2 !py-1.5 text-sm" placeholder="Exam centre / town (optional)" value="${esc(s.centre)}" />
       <table class="mt-3 w-full">
-        <thead><tr class="text-left text-[11px] font-bold tracking-wide text-slate-400"><th class="pb-1">S/N · SUBJECT</th><th class="w-24 pb-1 pl-2">GRADE</th></tr></thead>
+        <thead><tr class="text-left text-[11px] font-bold tracking-wide text-slate-400"><th class="pb-1">${esc(t('wizard.sittingSubjectHeader'))}</th><th class="w-24 pb-1 pl-2">GRADE</th></tr></thead>
         <tbody>${s.rows.map((r, ri) => `
           <tr>
-            <td class="py-1 pr-2"><span class="mr-1 inline-block w-5 text-center text-xs font-bold text-slate-400">${ri + 1}</span><input data-sit="${si}" data-row="${ri}" data-k="subject" list="subjectList" class="field !inline-block !w-[calc(100%-28px)] !py-1.5 text-sm" value="${esc(r.subject)}" placeholder="Subject" /></td>
+            <td class="py-1 pr-2"><span class="mr-1 inline-block w-5 text-center text-xs font-bold text-slate-400">${ri + 1}</span><input data-sit="${si}" data-row="${ri}" data-k="subject" list="subjectList" class="field !inline-block !w-[calc(100%-28px)] !py-1.5 text-sm" value="${esc(r.subject)}" placeholder="${esc(t('wizard.subjectPlaceholder'))}" /></td>
             <td class="py-1"><select data-sit="${si}" data-row="${ri}" data-k="grade" class="field !py-1.5 text-sm">
               <option value="">—</option>${GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
           </tr>`).join('')}
@@ -245,15 +254,15 @@ function renderSittings() {
   $('#sittingsWrap').innerHTML = `
     <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 lg:col-span-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="rounded-md bg-med px-2.5 py-1 text-xs font-bold text-white">${isIsl ? 'ISLAMIYYA SUBJECTS' : 'SCHOOL SUBJECTS'}</span>
-        <span class="text-xs font-medium text-slate-500">Optional — enter grades only if from a previous school</span>
+        <span class="rounded-md bg-med px-2.5 py-1 text-xs font-bold text-white">${esc(t(isIsl ? 'wizard.islamiyyaSubjectsBadge' : 'wizard.schoolSubjectsBadge'))}</span>
+        <span class="text-xs font-medium text-slate-500">${esc(t('wizard.subjectsOptionalNote'))}</span>
       </div>
       <div class="mt-4 grid gap-x-5 gap-y-2 sm:grid-cols-2">
         ${first.rows.map((r, ri) => `
           <div class="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-2">
-            <input data-sit="0" data-row="${ri}" data-k="subject" list="subjectList" class="field min-w-0 !py-2 text-sm" value="${esc(r.subject)}" placeholder="Subject" />
+            <input data-sit="0" data-row="${ri}" data-k="subject" list="subjectList" class="field min-w-0 !py-2 text-sm" value="${esc(r.subject)}" placeholder="${esc(t('wizard.subjectPlaceholder'))}" />
             <select data-sit="0" data-row="${ri}" data-k="grade" aria-label="Grade for row ${ri + 1}" class="field !w-full !px-2 !py-2 text-sm">
-              <option value="">Grade</option>${SCHOOL_GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
+              <option value="">${esc(t('wizard.gradeOption'))}</option>${SCHOOL_GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}
             </select>
           </div>`).join('')}
       </div>
@@ -276,12 +285,12 @@ function syncCategoryUI(catId, opts = {}) {
 
   // Course / class select
   const prevCourse = val('#f_course');
-  $('#courseLabel').innerHTML = school ? 'Class Applying For <span class="req">*</span>' : 'Course of Your Choice <span class="req">*</span>';
+  $('#courseLabel').innerHTML = school ? t('wizard.classFor') : 'Course of Your Choice <span class="req">*</span>'; // course wording kept (admin term)
   const sel = $('#f_course');
   if (school) {
-    sel.innerHTML = `<option value="">— Select a class —</option>` + cat.classes.map((cl) => `<option value="${esc(cl)}">${esc(cl)}</option>`).join('');
+    sel.innerHTML = `<option value="">${esc(t('wizard.selectClass'))}</option>` + cat.classes.map((cl) => `<option value="${esc(cl)}">${esc(cl)}</option>`).join('');
   } else {
-    sel.innerHTML = `<option value="">— Select a course —</option>` + COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
+    sel.innerHTML = `<option value="">${esc(t('wizard.selectCourse'))}</option>` + COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
   }
   const wanted = opts.courseValue !== undefined ? opts.courseValue : prevCourse;
   const hasWanted = !!wanted && [...sel.options].some((o) => o.value === wanted);
@@ -291,54 +300,54 @@ function syncCategoryUI(catId, opts = {}) {
   else sel.value = '';
 
   // Fee display (₦5,000 for diploma, school office for school sections)
-  $('#feeLabel').textContent = school ? 'Fees & Payment' : 'Application Fee';
+  $('#feeLabel').textContent = school ? t('wizard.feesPayment') : 'Application Fee';
   $('#feeBox').innerHTML = school
-    ? `Confirm at School Office <span class="block text-xs font-medium text-slate-500">Zuwo, Kiru L.G.A. · 07061966143</span>`
-    : `₦5,000 <span class="text-xs font-medium text-slate-500">(non-refundable)</span>`;
+    ? t('wizard.feeSchoolBox')
+    : `₦5,000 <span class="text-xs font-medium text-slate-500">${esc(t('wizard.feeNonRefundable'))}</span>`;
 
   // Study mode / schedule radios
   const prevMode = opts.modeValue !== undefined ? opts.modeValue : $('input[name="f_mode"]:checked')?.value;
   let modes = DIPLOMA_MODES;
   if (school) modes = cat.kind === 'islamiyya' ? ISLAMIYYA_MODES : SCHOOL_MODES;
-  $('#modeLegend').innerHTML = school ? 'Class Schedule <span class="req">*</span>' : 'Study Mode <span class="req">*</span>';
+  $('#modeLegend').innerHTML = school ? t('wizard.classSchedule') : 'Study Mode <span class="req">*</span>';
   $('#modeOptions').className = `grid gap-3 ${modes.length > 1 ? 'sm:grid-cols-2' : ''}`;
   const checkedVal = school
     ? (modes.some((m) => m.value === prevMode) ? prevMode : modes[0].value)
     : (modes.some((m) => m.value === prevMode) ? prevMode : '');
-  $('#modeOptions').innerHTML = modes.map((m) => `
+  $('#modeOptions').innerHTML = modes.map((m) => {
+    const [modeTitle, modeSub] = modeDisplay(m); // display only — value stays m.value
+    return `
     <label class="mode-card cursor-pointer">
       <input type="radio" name="f_mode" value="${esc(m.value)}" class="sr-only"${m.value === checkedVal ? ' checked' : ''} />
       <div class="flex items-center gap-3 rounded-xl border-2 border-slate-200 bg-white p-4 transition">
         <span class="mode-check flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 text-xs">✓</span>
-        <span><span class="block font-display text-[15px] font-bold text-navy">${esc(m.title)}</span><span class="text-xs text-slate-500">${esc(m.sub)}</span></span>
+        <span><span class="block font-display text-[15px] font-bold text-navy">${esc(modeTitle)}</span><span class="text-xs text-slate-500">${esc(modeSub)}</span></span>
       </div>
-    </label>`).join('');
+    </label>`;
+  }).join('');
 
   // Campus & copy hints
   $('#categoryHint').textContent = school
-    ? `${cat.tagline} · AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano`
-    : 'College of Health Sciences & Technology · Madobi L.G.A. Campus';
+    ? tf('wizard.hintSchoolTemplate', { tagline: cat.tagline })
+    : t('wizard.hintDiploma');
   $('#admissionPageSubtitle').textContent = school
-    ? `Application form for admission into ${cat.label} — AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano`
-    : 'Application form for admission into Diploma and Remedial Studies programmes · Non-refundable fee ₦5,000';
-  $('#wizardOfficeNote').textContent = school
-    ? 'Bring 2 recent passport photographs of the pupil to the school office at Zuwo, Kiru L.G.A.'
-    : 'Attach 2 recent passport photographs when submitting at the college';
-  $('#successOfficeNote').textContent = school
-    ? `Print this slip and bring it with 2 recent passport photographs to the school office at Zuwo, Kiru L.G.A. Fees are confirmed at the school office.`
-    : 'Print this slip and bring it with 2 recent passport photographs to the college office. Application fee: ₦5,000 (non-refundable).';
+    ? tf('wizard.subtitleSchoolTemplate', { label: cat.label })
+    : t('wizard.subtitleDiploma');
+  $('#wizardOfficeNote').textContent = school ? t('wizard.officeNoteSchool') : t('wizard.officeNoteDiploma');
+  $('#successOfficeNote').textContent = school ? t('wizard.successNoteSchool') : t('wizard.successNoteDiploma');
 
   // Step 4 labels
-  $('#eduHeading').textContent = school ? 'Educational Background (Optional)' : 'Educational Background';
+  $('#eduHeading').textContent = school ? t('wizard.eduHeadingSchool') : t('wizard.eduHeadingDiploma');
   $('#eduOptionalNote').classList.toggle('hidden', !school);
-  $('#certTitle').textContent = school ? (cat.kind === 'islamiyya' ? 'Islamiyya Subjects' : 'School Subjects & Grades') : 'Details of Certificate Obtained with Grade';
+  $('#certTitle').textContent = school ? t(cat.kind === 'islamiyya' ? 'wizard.certTitleIslamiyya' : 'wizard.certTitleSchool') : t('wizard.certTitleDiploma');
   $('#certSub').textContent = school
-    ? (cat.kind === 'islamiyya' ? "(Qur'an · Hadith · Huruff · Hisnul Muslim — grades optional)" : '(Optional — school curriculum subjects; grades only if transferring)')
-    : '(WAEC / NECO — up to 2 sittings)';
+    ? (cat.kind === 'islamiyya' ? t('wizard.certSubIslamiyya') : t('wizard.certSubSchool'))
+    : '(WAEC / NECO — up to 2 sittings)'; // exam-sitting wording kept (admin term)
   const stepLabels = $$('#wProgress .wstep-label');
-  if (stepLabels[0]) stepLabels[0].textContent = school ? 'Class & Session' : 'Program & Session';
-  if (stepLabels[3]) stepLabels[3].textContent = school ? 'School Background' : 'Education & O-Level';
+  if (stepLabels[0]) stepLabels[0].textContent = school ? t('wizard.step1School') : t('wizard.step1Diploma');
+  if (stepLabels[3]) stepLabels[3].textContent = school ? t('wizard.step4School') : t('wizard.step4Diploma');
 
+  // Legal declaration intentionally stays English in both languages (I18N_REVIEW.md).
   $('#statementText').textContent = school ? SCHOOL_STATEMENT : DIPLOMA_STATEMENT;
 
   renderSittings();
@@ -406,7 +415,7 @@ function handlePhoto(file) {
     URL.revokeObjectURL(url);
     setPhoto(c.toDataURL('image/jpeg', 0.82));
     saveDraft();
-    toast('Passport photo attached.');
+    toast(t('wizard.photoAttached'));
   };
   img.src = url;
 }
@@ -627,6 +636,15 @@ export function initWizard() {
   renderSchools();
   renderSittings();
   goStep(1, false);
+
+  onLanguageChange(() => {
+    const catId = currentCatId();
+    const courseVal = val('#f_course');
+    const modeVal = $('input[name="f_mode"]:checked')?.value || '';
+    syncCategoryUI(catId, { courseValue: courseVal, modeValue: modeVal, keepSittings: true });
+    renderSchools();
+    goStep(state.step, false);
+  });
 
   catSel.addEventListener('change', () => {
     syncCategoryUI(catSel.value, { preselectDefault: true });
