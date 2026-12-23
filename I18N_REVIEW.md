@@ -5,6 +5,8 @@ Branch: `arena/69991641-amratmodelcollege` (follow-up to the merged EN/HA toggle
 > 2026-12-23 terminology fix: all Hausa Apply labels now read **Neman Shiga** (navbar, hero CTA, drawer, home, course cards, apply modal).
 >
 > **Fee term to unify (next sprint):** the home card uses `Kuɗin aikace` (`home.madobiBullet3`) while Programs uses `KUƊIN NEMAN SHIGA` (`programs.feeLabel`). Pick one Hausa fee term with the native-speaker reviewer and update both keys.
+>
+> **Support glossary (2026-12-23):** `Tallafi` replaced by **Taimako** in footer support labels (`footer.directSupport` → `Taimakon Kai Tsaye`, `footer.whatsappSupport` → `Taimakon WhatsApp`). Campus labels audited for consistency: `footer.collegeLabel`=`Kwaleji`, `footer.schoolLabel`=`Makaranta`, `footer.contactTitle`=`TUNTUƁA`, `footer.locations` uses `Harabobin` (matching `nav.campuses`), singular campus contexts use `Harabar` — no changes needed.
 
 ## Provenance (read first)
 
@@ -51,8 +53,8 @@ Language switching changes display labels only — stored form values
 | `nav.campuses` | Campuses | Harabobi | Draft–Low (campus wording) |
 | `nav.checkResult` | Check Result | Duba Sakamako | Draft–Med |
 | `lang.label` | Language | Harshe | Draft–Med |
-| `footer.directSupport` | Direct Support | Tallafin Kai Tsaye | Draft–Low |
-| `footer.whatsappSupport` | WhatsApp Support | Tallafin WhatsApp | Draft–Low (`Tallafi` = support) |
+| `footer.directSupport` | Direct Support | Taimakon Kai Tsaye | User-confirmed 2026-12-23 (glossary: **Taimako** = support/help) |
+| `footer.whatsappSupport` | WhatsApp Support | Taimakon WhatsApp | User-confirmed 2026-12-23 (was `Tallafin WhatsApp`; glossary unified to **Taimako**) |
 | `footer.contactTitle` | CONTACT | TUNTUƁA | Draft–Med (from `Tuntuɓe Mu`) |
 | `footer.collegeLabel` / `footer.schoolLabel` | College / School | Kwaleji / Makaranta | Draft–Med |
 | `footer.programmesTitle` | OUR PROGRAMMES | SHIRYE-SHIRYENMU | Draft–Med |
