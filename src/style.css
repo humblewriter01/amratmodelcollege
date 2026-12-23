@@ -19,13 +19,13 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* ---------- EN | HA language pill (navbar md+; drawer top on mobile) ---------- */
 .lang-pill {
-  display: inline-flex; align-items: stretch; min-height: 36px;
+  display: inline-flex; align-items: stretch; min-height: 40px;
   border: 1.5px solid #000B5C; border-radius: 9999px; overflow: hidden; background: #fff;
   font-family: inherit; line-height: 1;
 }
 .lang-pill button {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 36px; min-width: 40px; padding: 0 10px;
+  min-height: 40px; min-width: 40px; padding: 0 10px;
   font-size: 12px; font-weight: 700; letter-spacing: .04em;
   color: #000B5C; background: transparent; cursor: pointer; transition: background-color .2s, color .2s;
 }
@@ -34,6 +34,12 @@ body { -webkit-font-smoothing: antialiased; }
 .lang-pill button:focus-visible { outline: 2px solid #0D8A43; outline-offset: -2px; }
 .lang-pill .lang-sep {
   display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: #000B5C;
+}
+/* Compact pill on narrow phones (navbar + drawer stay in sync) */
+@media (max-width: 639.98px) {
+  .lang-pill { min-height: 40px; }
+  .lang-pill button { min-height: 40px; min-width: 34px; padding-left: 8px; padding-right: 8px; font-size: 12px; }
+  .lang-pill .lang-sep { font-size: 11px; }
 }
 
 /* ---------- slide-over drawer & category modal ---------- */
@@ -48,8 +54,9 @@ body { -webkit-font-smoothing: antialiased; }
 /* ---------- hero slideshow (only the active slide is rendered in #heroSlides) ---------- */
 #heroSlides .slide { opacity: 1; pointer-events: auto; }
 #heroSlides .slide.hidden-slide { opacity: 0; pointer-events: none; }
-.dot { transition: all .3s; }
-.dot.active { width: 28px; background: #E86F1A; }
+.dot > span { transition: width .3s, background-color .3s; }
+.dot:hover > span { background-color: rgba(255,255,255,.8); }
+.dot.active > span { width: 28px; background-color: #E86F1A; }
 
 /* Split hero: photo and text live in separate non-overlapping regions (rendered by src/main.js) */
 #hero { --hero-photo-h: 280px; }
@@ -75,8 +82,8 @@ body { -webkit-font-smoothing: antialiased; }
 }
 #heroSlides .slide > div.flex > div { width: 100%; max-width: 680px; margin: 0 auto; padding: 0; }
 #heroSlides .slide > div.flex > div > div { max-width: none; }
-#heroSlides .hero-h1 { font-size: 28px; line-height: 1.15; margin-top: 12px; text-shadow: none; }
-#heroSlides .hero-p { font-size: 14.5px; line-height: 1.6; margin-top: 10px; text-shadow: none; }
+#heroSlides .hero-h1 { font-size: 28px; line-height: 1.15; margin-top: 12px; text-shadow: none; text-wrap: balance; }
+#heroSlides .hero-p { font-size: 14.5px; line-height: 1.6; margin-top: 10px; text-shadow: none; text-wrap: pretty; }
 #heroSlides .slide a[href="#/programs"] {
   background-color: transparent;
   border: 1.5px solid rgba(255, 255, 255, 0.7);
@@ -154,7 +161,7 @@ body { -webkit-font-smoothing: antialiased; }
 /* ---------- forms ---------- */
 .field {
   @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-800
-    outline-none transition placeholder:text-slate-400 focus:border-med focus:ring-4 focus:ring-med/15;
+    outline-none transition placeholder:text-slate-500 focus:border-med focus:ring-4 focus:ring-med/15;
 }
 .field-error { @apply border-red-500 ring-4 ring-red-100; }
 .flabel { @apply mb-1.5 block text-[13px] font-semibold tracking-wide text-navy; }
@@ -166,6 +173,9 @@ body { -webkit-font-smoothing: antialiased; }
 .btn-outline { @apply border-2 border-slate-300 bg-white text-navy hover:border-navy; }
 .btn:disabled { @apply opacity-50 pointer-events-none; }
 .btn.hidden { display: none !important; }
+.btn:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 3px solid #0D8A43; outline-offset: 2px;
+}
 
 /* wizard progress */
 .wstep .wstep-dot { transition: all .3s; }
@@ -198,6 +208,17 @@ body { -webkit-font-smoothing: antialiased; }
 /* tables on small screens */
 .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tbl-scroll table { min-width: 560px; }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* ---------- print ---------- */
 @page { margin: 11mm; }

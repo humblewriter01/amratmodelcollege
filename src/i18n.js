@@ -11,7 +11,7 @@
    environment, so NOTHING here was machine-translated or claimed verified.
    Hausa (`ha`) values are first-draft wording using everyday vocabulary
    plus the exact core phrases supplied in the project brief
-   (Shirye-shirye, Koma Baya, Tuntuɓe Mu, Lafiya ita ce Arziki, Nema Shiga).
+   (Shirye-shirye, Koma Baya, Tuntuɓe Mu, Lafiya ita ce Arziki, Neman Shiga).
    Every HA draft is listed in I18N_REVIEW.md with a status/confidence and
    needs native-speaker (Kano) verification before official use.
 
@@ -194,7 +194,7 @@ const dictionaries = {
     'wizard.certSubSchool': '(Optional — school curriculum subjects; grades only if transferring)',
     'wizard.certSubIslamiyya': "(Qur'an · Hadith · Huruff · Hisnul Muslim — grades optional)",
     'wizard.reviewTitle': 'Review Your Application',
-    'wizard.statementHeading': 'Applicant Statement<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">Please read the statement below and sign</span>',
+    'wizard.statementHeading': 'Applicant Statement<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-500">Please read the statement below and sign</span>',
     'wizard.signatureLabel': 'Applicant Signature (type full name) <span class="req">*</span>',
     'wizard.signaturePlaceholder': 'Type your full name to sign',
     'wizard.date': 'Date',
@@ -326,7 +326,7 @@ const dictionaries = {
     'nav.programs': 'Shirye-shirye',
     'nav.campuses': 'Harabobi',
     'nav.checkResult': 'Duba Sakamako',
-    'nav.apply': 'Nema Shiga',
+    'nav.apply': 'Neman Shiga',
     'nav.applyForAdmission': 'Neman Shiga',
     'nav.motto': '✚ Lafiya ita ce Arziki',
     'nav.mottoShort': 'Lafiya ita ce Arziki',
@@ -400,7 +400,7 @@ const dictionaries = {
     'home.schoolDesc': 'Muhalli na makaranta mai kulawa a Zuwo, Kiru L.G.A. tare da karatu mai ƙarfi da sashen Islamiyya na musamman.',
     'home.schoolBullet3': 'Mai duba sakamako ta intanet ga iyaye',
     'home.programsTitle': 'Shirye-shiryen <span class="text-med">Kimiyyar Lafiya</span> Namu',
-    'home.programsSub': 'Zaɓi shiri ku nema shiga ta intanet cikin ɗan lokaci.',
+    'home.programsSub': 'Zaɓi shiri ku yi aikace ta intanet cikin ɗan lokaci.',
     'home.viewAll': 'Duba duk bayanan →',
     'home.howTitle': 'Yadda Ake Neman Shiga Cikin <span class="text-accent">Matakai 3</span>',
     'home.step1Title': 'Cika Fom ɗin Intanet',
@@ -409,7 +409,7 @@ const dictionaries = {
     'home.step2Text': 'Sauke ko buga takardarku tare da lambar rajista ku kawo, tare da hotunan fasfo, zuwa kwalejin.',
     'home.step3Title': 'Biya Kuɗi & Aika',
     'home.step3Text': 'Masu neman Diploma suna biya ₦5,000 a ofishin Madobi; kuɗaɗen makaranta & Islamiyya ana tabbatar da su a ofishin Zuwo.',
-    'home.applyNow': 'Nema Shiga Yanzu',
+    'home.applyNow': 'Neman Shiga Yanzu',
 
     'programs.title': 'Shirye-shirye & Darussa',
     'programs.sub': 'Shirye-shiryen diploma da remedial da aka amince da su a College of Health Sciences & Technology, Harabar Madobi.',
@@ -427,7 +427,7 @@ const dictionaries = {
     'courses.duration': 'Tsawon Lokaci',
     'courses.studyMode': 'Hanyar Karatu',
     'courses.entryRequirement': 'Sharɗin Shiga',
-    'courses.selectApply': 'Zaɓa & Nema Shiga →',
+    'courses.selectApply': 'Zaɓa & Neman Shiga →',
 
     'adm.title': 'Fom ɗin Neman Shiga Ta Intanet',
     'adm.sideNote': 'Fom ɗin shiga na matakai 5 ta intanet',
@@ -480,7 +480,7 @@ const dictionaries = {
     'wizard.certSubSchool': '(Ba lallai ba — darussan makaranta; maki ne kawai idan ana canja makaranta)',
     'wizard.certSubIslamiyya': '(Qur’an · Hadith · Huruff · Hisnul Muslim — maki ba lallai ba ne)',
     'wizard.reviewTitle': 'Duba Aikacenku',
-    'wizard.statementHeading': 'Sanarwar Mai Nema<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">A karanta sanarwar da ke ƙasa a sanya hannu</span>',
+    'wizard.statementHeading': 'Sanarwar Mai Nema<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-500">A karanta sanarwar da ke ƙasa a sanya hannu</span>',
     'wizard.signatureLabel': 'Sa Hannun Mai Nema (rubuta cikakken suna) <span class="req">*</span>',
     'wizard.signaturePlaceholder': 'Rubuta cikakken sunanku don sanya hannu',
     'wizard.date': 'Kwanan Wata',
@@ -585,7 +585,7 @@ const dictionaries = {
     'drawer.contactNumbers': 'Lambobin Tuntuɓa',
 
     'applyModal.eyebrow': 'NEMAN SHIGA TA INTANET',
-    'applyModal.title': 'Abin da ake so a nema shiga',
+    'applyModal.title': 'Abin da ake so don neman shiga',
     'applyModal.sub': 'Zaɓi rukuni don buɗe fom ɗin matakai 5 tare da an riga an zaɓe shi.',
     'applyModal.nurseryDesc': 'Nursery 1 & Nursery 2 · Harabar Zuwo, Kiru',
     'applyModal.primaryDesc': 'Primary 1 – Primary 6 · Harabar Zuwo, Kiru',

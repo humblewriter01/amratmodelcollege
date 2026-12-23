@@ -155,6 +155,8 @@ function showErrs(errs) {
   box.innerHTML = '<strong>Please fix the following:</strong><ul class="mt-1 list-disc pl-5">' + errs.map((e) => `<li>${esc(e)}</li>`).join('') + '</ul>';
   box.classList.remove('hidden');
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  box.setAttribute('tabindex', '-1');
+  box.focus({ preventScroll: true });
 }
 
 /* ---------- step navigation ---------- */
@@ -198,7 +200,7 @@ function renderReview() {
     [school ? t('review.subjectsGrades') : 'O-Level', subjectsSummary(d.sittings, school)],
   ];
   $('#reviewBox').innerHTML = rows.map(([k, v]) =>
-    `<div class="rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-slate-200"><span class="block text-[11px] font-bold uppercase tracking-wide text-slate-400">${esc(k)}</span><span class="font-semibold text-navy">${esc(v)}</span></div>`).join('');
+    `<div class="rounded-lg bg-white px-3.5 py-2.5 ring-1 ring-slate-200"><span class="block text-[11px] font-bold uppercase tracking-wide text-slate-500">${esc(k)}</span><span class="font-semibold text-navy">${esc(v)}</span></div>`).join('');
 }
 
 /* ---------- dynamic schools table ---------- */
@@ -233,10 +235,10 @@ function renderSittings() {
       </div>
       <input data-sitcentre="${si}" class="field mt-2 !py-1.5 text-sm" placeholder="Exam centre / town (optional)" value="${esc(s.centre)}" />
       <table class="mt-3 w-full">
-        <thead><tr class="text-left text-[11px] font-bold tracking-wide text-slate-400"><th class="pb-1">${esc(t('wizard.sittingSubjectHeader'))}</th><th class="w-24 pb-1 pl-2">GRADE</th></tr></thead>
+        <thead><tr class="text-left text-[11px] font-bold tracking-wide text-slate-500"><th class="pb-1">${esc(t('wizard.sittingSubjectHeader'))}</th><th class="w-24 pb-1 pl-2">GRADE</th></tr></thead>
         <tbody>${s.rows.map((r, ri) => `
           <tr>
-            <td class="py-1 pr-2"><span class="mr-1 inline-block w-5 text-center text-xs font-bold text-slate-400">${ri + 1}</span><input data-sit="${si}" data-row="${ri}" data-k="subject" list="subjectList" class="field !inline-block !w-[calc(100%-28px)] !py-1.5 text-sm" value="${esc(r.subject)}" placeholder="${esc(t('wizard.subjectPlaceholder'))}" /></td>
+            <td class="py-1 pr-2"><span class="mr-1 inline-block w-5 text-center text-xs font-bold text-slate-500">${ri + 1}</span><input data-sit="${si}" data-row="${ri}" data-k="subject" list="subjectList" class="field !inline-block !w-[calc(100%-28px)] !py-1.5 text-sm" value="${esc(r.subject)}" placeholder="${esc(t('wizard.subjectPlaceholder'))}" /></td>
             <td class="py-1"><select data-sit="${si}" data-row="${ri}" data-k="grade" class="field !py-1.5 text-sm">
               <option value="">—</option>${GRADES.map((g) => `<option ${r.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></td>
           </tr>`).join('')}
@@ -552,29 +554,41 @@ export function slipHTML(app) {
 }
 
 /* ---------- admin view ---------- */
+let adminTrigger = null;
+function focusableInAdmin(container) {
+  if (!container) return [];
+  return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
+}
 function openAdmin() {
   const modal = $('#adminModal');
+  adminTrigger = document.activeElement;
   renderAdmin();
   modal.classList.remove('hidden');
   document.body.classList.add('modal-open');
+  modal.querySelector('button[data-close-admin]')?.focus({ preventScroll: true });
 }
 function closeAdmin() {
-  $('#adminModal').classList.add('hidden');
+  const modal = $('#adminModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
   if ($('#navDrawer')?.classList.contains('hidden') !== false && $('#applyModal')?.classList.contains('hidden') !== false) {
     document.body.classList.remove('modal-open');
   }
+  adminTrigger?.focus?.({ preventScroll: true });
+  adminTrigger = null;
 }
 function renderAdmin() {
   const apps = loadApps();
   const box = $('#adminContent');
   if (!apps.length) {
-    box.innerHTML = `<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-400"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">When applicants submit the online form, they will appear here.</p></div>`;
+    box.innerHTML = `<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">When applicants submit the online form, they will appear here.</p></div>`;
     return;
   }
   box.innerHTML = `
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <span class="rounded-full bg-med-light px-3 py-1 text-xs font-bold text-med-dark">${apps.length} application${apps.length > 1 ? 's' : ''} received</span>
-      <span class="text-xs text-slate-400">Stored on this device. Use “View” to open the full printed-form slip.</span>
+      <span class="text-xs text-slate-500">Stored on this device. Use “View” to open the full printed-form slip.</span>
     </div>
     <div class="space-y-3">
       ${apps.map((app) => {
@@ -582,11 +596,11 @@ function renderAdmin() {
         const label = course ? course.title : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
         return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
           <div class="flex flex-wrap items-start gap-3">
-            ${app.photo ? `<img src="${app.photo}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-400">NO PHOTO</span>`}
+            ${app.photo ? `<img src="${app.photo}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
             <div class="min-w-0 flex-1">
               <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
               <p class="truncate text-sm text-slate-500">${esc(label)} · ${esc(app.mode)}</p>
-              <p class="mt-0.5 text-xs text-slate-400">${esc(app.ref)} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
+              <p class="mt-0.5 text-xs text-slate-500">${esc(app.ref)} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-view="${esc(app.ref)}">View Slip</button>
@@ -722,7 +736,18 @@ export function initWizard() {
   $('#openAdmin')?.addEventListener('click', openAdmin);
   $('#viewAdminBtn2')?.addEventListener('click', openAdmin);
   $$('[data-close-admin]').forEach((el) => el.addEventListener('click', closeAdmin));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAdmin(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAdmin();
+    else if (e.key === 'Tab') {
+      const modal = $('#adminModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const f = focusableInAdmin(modal);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
+    }
+  });
   $('#adminContent').addEventListener('click', (e) => {
     const view = e.target.closest('[data-admin-view]');
     const print = e.target.closest('[data-admin-print]');
