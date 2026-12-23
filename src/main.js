@@ -202,7 +202,7 @@ function renderActiveSlide(container, slide) {
   const loc = heroSlideText(slide.id);
   const locCtas = (slide.ctas || []).map((c) =>
     c.openApply ? { ...c, label: t('nav.apply') } : { ...c, label: t('nav.programs') });
-  const fb = slide.fallback || '/images/lab.jpg';
+  const fb = slide.fallback || '/images/lab.webp';
   const pos = esc(slide.objectPosition || 'center 30%');
   const posM = esc(slide.objectPositionMobile || slide.objectPosition || 'center 30%');
   const vars = `--pos:${pos};--pos-m:${posM};${slide.tyMobile ? `--ty-m:${esc(slide.tyMobile)};` : ''}${slide.scaleMobile ? `--s-m:${esc(slide.scaleMobile)};` : ''}`;
@@ -212,7 +212,7 @@ function renderActiveSlide(container, slide) {
            onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fallback;}else{this.style.visibility='hidden';}"
            alt="${esc(slide.alt)}" class="hero-photo h-full w-full object-cover"
            style="${vars}"
-           fetchpriority="high" decoding="async" />
+           loading="eager" width="${slide.imgW || 1280}" height="${slide.imgH || 800}" fetchpriority="high" decoding="async" />
       <div class="hero-scrim absolute inset-0" aria-hidden="true"></div>
       <div class="absolute inset-0 flex items-end sm:items-center">
         <div class="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-20 sm:pb-6">
