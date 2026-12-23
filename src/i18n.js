@@ -1,0 +1,714 @@
+/* ════════════════════════════════════════════════════════════════════════
+   EN / HA i18n for the AMCOHSAT portal.
+
+   Source of truth for UI strings. Static markup in index.html opts in with
+   data-i18n / data-i18n-html / data-i18n-placeholder / data-i18n-aria-label;
+   JS-rendered areas (hero, course cards, wizard, results) read this module
+   via t() / heroSlideText() and re-render on `onLanguageChange`.
+
+   IMPORTANT — translation provenance:
+   No translation API or verified Hausa glossary exists in this repo /
+   environment, so NOTHING here was machine-translated or claimed verified.
+   Hausa (`ha`) values are first-draft wording using everyday vocabulary
+   plus the exact core phrases supplied in the project brief
+   (Shirye-shirye, Koma Baya, Tuntuɓe Mu, Lafiya ita ce Arziki, Nema Shiga).
+   Every HA draft is listed in I18N_REVIEW.md with a status/confidence and
+   needs native-speaker (Kano) verification before official use.
+
+   Deliberately NOT translated (identical in en/ha, flagged in
+   I18N_REVIEW.md): proper nouns & acronyms (AMCOHSAT, Madobi, Zuwo,
+   CHEW & J-CHEW, WAEC/NECO, RC. 8157490, emails, phone numbers), official
+   programme/course titles & descriptions in src/data.js, class/session/
+   subject names stored as form values, the printable admission slip and
+   report sheet, and the legal applicant statement. Stored form *values*
+   (course ids, mode values, gender, class names …) never change with
+   language — only display labels do.
+   ════════════════════════════════════════════════════════════════════════ */
+
+export const LANG_STORAGE_KEY = 'amcohsat_lang_v1';
+export const SUPPORTED_LANGS = ['en', 'ha'];
+
+const dictionaries = {
+  en: {
+    'lang.label': 'Language',
+    'common.back': '← Back',
+    'common.backToSearch': '← Back to Search',
+    'common.phoneNumber': 'Phone Number <span class="req">*</span>',
+    'common.selectDash': '— Select —',
+
+    'nav.home': 'Home',
+    'nav.programs': 'Programs',
+    'nav.campuses': 'Campuses',
+    'nav.checkResult': 'Check Result',
+    'nav.apply': 'Apply',
+    'nav.applyForAdmission': 'Apply for Admission',
+    'nav.motto': '✚ HEALTH IS WEALTH',
+    'nav.mottoShort': 'Health is Wealth',
+
+    'route.home.title': 'AMCOHSAT Kano — Amrat College of Health Sciences & Technology',
+    'route.programs.title': 'Programs & Courses · AMCOHSAT Kano',
+    'route.admissions.title': 'Online Admission Application · AMCOHSAT Kano',
+    'route.results.title': 'Student Result Checker · AMCOHSAT Kano',
+    'route.contact.title': 'Campuses & Contact · AMCOHSAT Kano',
+
+    /* Hero slide copy. Photos / positions / CTAs' targets stay in
+       src/slides.js — only the visible wording lives here. */
+    hero: {
+      welcome: {
+        badge: 'WELCOME · KANO, NIGERIA',
+        title: 'Welcome to AMCOHSAT Kano',
+        text: 'Amrat College of Health Sciences and Technology — training healthcare professionals and nurturing young minds. Motto: <strong class="text-white">“Health is Wealth.”</strong>',
+      },
+      diploma: {
+        badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
+        title: 'Health Sciences Labs & Diplomas',
+        text: 'Practical training in CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time & part-time.',
+      },
+      'nursery-primary': {
+        badge: 'NURSERY & PRIMARY',
+        title: 'Nursery & Primary Classes',
+        text: 'Happy, well-cared-for children building a strong foundation — Nursery 1 to Nursery 2 and Primary 1 to Primary 6 at our Zuwo, Kiru school campus.',
+      },
+      secondary: {
+        badge: 'SECONDARY SCHOOL',
+        title: 'Secondary School (JSS & SSS)',
+        text: 'Strong academics from JSS 1 through SSS 3 — confident, disciplined young people prepared for examinations and higher studies.',
+      },
+      islamiyya: {
+        badge: 'ISLAMIYYA SECTION',
+        title: 'Islamiyya Studies',
+        text: 'Dedicated Islamic learning with Qur’an, Hadith, Huruff and Hisnul Muslim — faith and character alongside academic growth.',
+      },
+      madobi: {
+        badge: 'MADOBI L.G.A. CAMPUS',
+        title: 'Madobi College Campus',
+        text: 'Visit our College of Health Sciences & Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
+      },
+      'zuwo-kiru': {
+        badge: 'ZUWO–KIRU SCHOOL CAMPUS',
+        title: 'Zuwo–Kiru School Campus',
+        text: 'Our Nursery, Primary, Secondary and Islamiyya school home in Zuwo, Kiru L.G.A., Kano State — a safe, friendly place to learn and grow.',
+      },
+      clinical: {
+        badge: 'CLINICAL & COMMUNITY TRAINING',
+        title: 'Clinical & Community Training',
+        text: 'Hands-on bedside skills, laboratory practice and community health outreach that prepare our students to serve families and communities with confidence.',
+      },
+    },
+
+    'stats.s1Title': 'Accredited Diplomas',
+    'stats.s1Sub': '6 Health Sciences programmes',
+    'stats.s2Title': 'Full & Part-Time',
+    'stats.s2Sub': 'Mon–Fri · Fri–Sun study options',
+    'stats.s3Sub': 'Plus Islamiyya section',
+    'stats.s4Sub': 'Fully registered institution',
+
+    'home.showcaseTitle': 'One Institution, <span class="text-med">Two Campuses</span>',
+    'home.showcaseSub': "From a child's first classroom to professional health diplomas — AMCOHSAT covers the full journey.",
+    'home.madobiBadge': 'MADOBI CAMPUS',
+    'home.madobiDesc': 'Six diploma programmes in community health, laboratory science, pharmacy, public health and more — with practical, hands-on training.',
+    'home.madobiBullet2': 'Full-time (Mon–Fri) & Part-time (Fri–Sun)',
+    'home.madobiBullet3': 'Application fee only ₦5,000 (non-refundable)',
+    'home.explorePrograms': 'Explore Programs →',
+    'home.zuwoBadge': 'ZUWO, KIRU CAMPUS',
+    'home.schoolDesc': 'A caring school environment at Zuwo, Kiru L.G.A. with strong academics and a dedicated Islamiyya section.',
+    'home.schoolBullet3': 'Online result checker for parents',
+    'home.programsTitle': 'Our Health Sciences <span class="text-med">Programs</span>',
+    'home.programsSub': 'Choose a programme and apply online in minutes.',
+    'home.viewAll': 'View all details →',
+    'home.howTitle': 'How to Apply in <span class="text-accent">3 Steps</span>',
+    'home.step1Title': 'Fill the Online Form',
+    'home.step1Text': 'Choose Nursery, Primary, Secondary, Islamiyya or Health Sciences and complete the 5-step form.',
+    'home.step2Title': 'Print Your Application Slip',
+    'home.step2Text': 'Download or print your slip with its reference number and bring it, with your passport photos, to the college.',
+    'home.step3Title': 'Pay Fee & Submit',
+    'home.step3Text': 'Diploma applicants pay ₦5,000 at Madobi office; school & Islamiyya fees are confirmed at Zuwo office.',
+    'home.applyNow': 'Apply Now',
+
+    'programs.title': 'Programs & Courses',
+    'programs.sub': 'Accredited diploma and remedial programmes at the College of Health Sciences & Technology, Madobi Campus.',
+    'programs.entryTitle': 'Entry Requirements',
+    'programs.entry1': '<strong class="text-navy">Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics; Science subjects for MLT & Pharmacy).',
+    'programs.entry2': '<strong class="text-navy">J-CHEW:</strong> 3 Credits in WAEC/NECO.',
+    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences:</strong> 2 Passes in WAEC/NECO.',
+    'programs.modesTitle': 'Study Modes & Fees',
+    'programs.modeFull': 'FULL TIME',
+    'programs.modeFullSub': 'Monday – Friday, at Madobi Campus',
+    'programs.modePart': 'PART TIME',
+    'programs.modePartSub': 'Friday – Sunday, ideal for workers & serving staff',
+    'programs.feeLabel': 'APPLICATION FEE (NON-REFUNDABLE)',
+
+    'courses.duration': 'Duration',
+    'courses.studyMode': 'Study Mode',
+    'courses.entryRequirement': 'Entry Requirement',
+    'courses.selectApply': 'Select & Apply →',
+
+    'adm.title': 'Online Admission Application',
+    'adm.sideNote': '5-step online admission form',
+    'adm.formTitle': 'Admission Application Form',
+    'wizard.step1Diploma': 'Program & Session',
+    'wizard.step1School': 'Class & Session',
+    'wizard.step2': 'Applicant Details',
+    'wizard.step3': 'Parent / Guardian',
+    'wizard.step4Diploma': 'Education & O-Level',
+    'wizard.step4School': 'School Background',
+    'wizard.step5': 'Declaration & Submit',
+    'wizard.admissionCategory': 'Admission Category <span class="req">*</span>',
+    'wizard.classFor': 'Class Applying For <span class="req">*</span>',
+    'wizard.sessionSelect': '— Select session —',
+    'wizard.selectCourse': '— Select a course —',
+    'wizard.selectClass': '— Select a class —',
+    'wizard.passportLabel': 'Passport Photograph',
+    'wizard.photoUpload': 'Tap to upload photo',
+    'wizard.photoAttachNote': 'Attach 2 recent passports',
+    'wizard.photoRemove': 'Remove photo',
+    'wizard.sectionA': 'Section A — Applicant Personal Details',
+    'wizard.fullName': 'Full Name <span class="req">*</span>',
+    'wizard.gender': 'Gender <span class="req">*</span>',
+    'wizard.genderMale': 'Male',
+    'wizard.genderFemale': 'Female',
+    'wizard.dob': 'Date of Birth',
+    'wizard.pob': 'Place of Birth',
+    'wizard.pobPlaceholder': 'Town / City',
+    'wizard.nationality': 'Nationality',
+    'wizard.state': 'State',
+    'wizard.emailAddress': 'Email Address <span class="req">*</span>',
+    'wizard.address': 'Residential Address',
+    'wizard.addressPlaceholder': 'House / street, area, town',
+    'wizard.sectionB': 'Section B — Parent / Guardian Details',
+    'wizard.guardianFullName': 'Parent/Guardian Full Name <span class="req">*</span>',
+    'wizard.occupation': 'Occupation',
+    'wizard.occupationPlaceholder': 'e.g. Trader, Civil Servant…',
+    'wizard.relationship': 'Relationship',
+    'wizard.relationshipPlaceholder': 'e.g. Father, Mother, Uncle',
+    'wizard.eduHeadingDiploma': 'Educational Background',
+    'wizard.eduHeadingSchool': 'Educational Background (Optional)',
+    'wizard.eduOptionalNote': 'Optional — fill in a previous school attended (if any) or skip to Continue.',
+    'wizard.schoolColName': 'NAME OF SCHOOL ATTENDED',
+    'wizard.schoolColDate': 'DATE OF ATTENDANCE',
+    'wizard.schoolColCert': 'CERTIFICATE OBTAINED',
+    'wizard.addSchool': '+ Add School (max 5)',
+    'wizard.certTitleDiploma': 'Details of Certificate Obtained with Grade',
+    'wizard.certTitleSchool': 'School Subjects & Grades',
+    'wizard.certTitleIslamiyya': 'Islamiyya Subjects',
+    'wizard.certSubSchool': '(Optional — school curriculum subjects; grades only if transferring)',
+    'wizard.certSubIslamiyya': "(Qur'an · Hadith · Huruff · Hisnul Muslim — grades optional)",
+    'wizard.reviewTitle': 'Review Your Application',
+    'wizard.statementHeading': 'Applicant Statement<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">Please read the statement below and sign</span>',
+    'wizard.signatureLabel': 'Applicant Signature (type full name) <span class="req">*</span>',
+    'wizard.signaturePlaceholder': 'Type your full name to sign',
+    'wizard.date': 'Date',
+    'wizard.agree': 'I have read and agree to the applicant statement above.',
+    'wizard.continue': 'Continue →',
+    'wizard.submit': 'Submit Application ✓',
+    'wizard.stepOf': 'Step {n} of 5',
+    'wizard.stepReviewSuffix': ' · Review & sign',
+    'wizard.backPageTitle': 'Back to previous page',
+    'wizard.prevStepTitle': 'Previous step',
+    'wizard.draftHint': 'Your progress on this device is saved automatically as you type.',
+    'wizard.successTitle': 'Application Submitted Successfully!',
+    'wizard.successRefLabel': 'Your reference number is',
+    'wizard.printSlip': 'Print / Save Slip',
+    'wizard.newApp': 'Submit Another Application',
+    'wizard.schoolNamePlaceholder': 'Name of school',
+    'wizard.sittingSubjectHeader': 'S/N · SUBJECT',
+    'wizard.subjectPlaceholder': 'Subject',
+    'wizard.schoolSubjectsBadge': 'SCHOOL SUBJECTS',
+    'wizard.islamiyyaSubjectsBadge': 'ISLAMIYYA SUBJECTS',
+    'wizard.subjectsOptionalNote': 'Optional — enter grades only if from a previous school',
+    'wizard.gradeOption': 'Grade',
+    'wizard.hintDiploma': 'College of Health Sciences & Technology · Madobi L.G.A. Campus',
+    'wizard.hintSchoolTemplate': '{tagline} · AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
+    'wizard.subtitleDiploma': 'Application form for admission into Diploma and Remedial Studies programmes · Non-refundable fee ₦5,000',
+    'wizard.subtitleSchoolTemplate': 'Application form for admission into {label} — AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
+    'wizard.officeNoteDiploma': 'Attach 2 recent passport photographs when submitting at the college',
+    'wizard.officeNoteSchool': 'Bring 2 recent passport photographs of the pupil to the school office at Zuwo, Kiru L.G.A.',
+    'wizard.successNoteDiploma': 'Print this slip and bring it with 2 recent passport photographs to the college office. Application fee: ₦5,000 (non-refundable).',
+    'wizard.successNoteSchool': 'Print this slip and bring it with 2 recent passport photographs to the school office at Zuwo, Kiru L.G.A. Fees are confirmed at the school office.',
+    'wizard.feesPayment': 'Fees & Payment',
+    'wizard.feeSchoolBox': 'Confirm at School Office <span class="block text-xs font-medium text-slate-500">Zuwo, Kiru L.G.A. · 07061966143</span>',
+    'wizard.feeNonRefundable': '(non-refundable)',
+    'wizard.classSchedule': 'Class Schedule <span class="req">*</span>',
+    'wizard.modeFullTitle': 'Full Time',
+    'wizard.modeFullSub': 'Monday – Friday',
+    'wizard.modePartTitle': 'Part Time',
+    'wizard.modePartSub': 'Friday – Sunday',
+    'wizard.modeSchoolDayTitle': 'Full School Day',
+    'wizard.modeSchoolDaySub': 'Monday – Friday · Zuwo, Kiru Campus',
+    'wizard.modeIslamiyyaTitle': 'Islamiyya Classes',
+    'wizard.photoAttached': 'Passport photo attached.',
+    'review.category': 'Admission Category',
+    'review.classFor': 'Class Applying For',
+    'review.campus': 'Campus',
+    'review.schedule': 'Schedule',
+    'review.applicant': 'Applicant',
+    'review.genderDob': 'Gender / DOB',
+    'review.phone': 'Phone',
+    'review.schoolsAttended': 'Schools Attended',
+    'review.subjectsGrades': 'Subjects / Grades',
+
+    'results.title': 'Student Result Checker',
+    'results.sub': "Nursery, Primary & Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — look up a pupil's termly report sheet.",
+    'results.hint': "Enter a pupil's ID or name, or tap Load Demo Result.",
+    'results.studentId': 'Student ID / Name',
+    'results.class': 'Class',
+    'results.allClasses': 'All classes',
+    'results.term': 'Term',
+    'results.demoHint': 'Demo: <strong class="text-navy">AMCS/2026/001</strong> · Fatima Auwal Bello, JSS 2',
+    'results.totalsNote': 'Totals & grades are calculated automatically (C.A. /40 + Exam /60).',
+    'results.loadDemo': 'Load Demo Result',
+    'results.printReport': 'Print / Save as PDF',
+
+    'contact.title': 'Campuses & Contact',
+    'contact.sub': 'Visit either campus, call us, or send an enquiry — we usually respond within one working day.',
+    'contact.collegeBadge': 'COLLEGE CAMPUS',
+    'contact.schoolBadge': 'SCHOOL CAMPUS',
+    'contact.collegeSummary': 'Diploma & Remedial programmes · Full-time (Mon–Fri) · Part-time (Fri–Sun)',
+    'contact.schoolSummary': "Nursery to SSS, plus Islamiyya section (Qur'an, Hadith, Huruff, Hisnul Muslim)",
+    'contact.callUs': 'CALL US',
+    'contact.whatsappEnquiry': 'WHATSAPP ENQUIRY',
+    'contact.whatsappChat': 'Chat with the school office →',
+    'contact.officeHours': 'Office Hours',
+    'contact.hoursLines': 'Monday – Friday: 8:00am – 4:00pm<br />Saturday: 9:00am – 1:00pm',
+    'contact.mottoLabel': 'Motto:',
+    'contact.formTitle': 'Send an Enquiry',
+    'contact.formSub': 'Questions about admission, fees or school enrolment? Send us a message.',
+    'contact.yourName': 'Your Name <span class="req">*</span>',
+    'contact.yourNamePlaceholder': 'Full name',
+    'contact.enquiryAbout': 'Enquiry About',
+    'contact.topic1': 'College Admission (Diploma / Remedial)',
+    'contact.topic2': 'Nursery / Primary / Secondary Enrolment',
+    'contact.topic3': 'Islamiyya Section',
+    'contact.topic4': 'Fees & Payment',
+    'contact.topic5': 'Other',
+    'contact.message': 'Message <span class="req">*</span>',
+    'contact.messagePlaceholder': 'Write your message…',
+    'contact.done': 'Thank you! Your message has been recorded. We will call you back shortly — or continue faster on WhatsApp.',
+    'contact.send': 'Send Enquiry',
+
+    'footer.desc': 'Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — together with its Nursery, Primary, Secondary & Islamiyya School.',
+    'footer.onlineAdmission': 'Online Admission',
+    'footer.programmesTitle': 'OUR PROGRAMMES',
+    'footer.contactTitle': 'CONTACT',
+    'footer.collegeLabel': 'College',
+    'footer.schoolLabel': 'School',
+    'footer.directSupport': 'Direct Support',
+    'footer.whatsappSupport': 'WhatsApp Support',
+    'footer.copyrightTail': 'Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). All rights reserved.',
+    'footer.locations': 'Madobi & Zuwo Campuses · Kano State, Nigeria',
+    'drawer.contactNumbers': 'Contact Numbers',
+
+    'applyModal.eyebrow': 'ONLINE ADMISSION',
+    'applyModal.title': 'What would you like to apply for?',
+    'applyModal.sub': 'Choose a category to open the 5-step application form with it pre-selected.',
+    'applyModal.nurseryDesc': 'Nursery 1 & Nursery 2 · Zuwo, Kiru Campus',
+    'applyModal.primaryDesc': 'Primary 1 – Primary 6 · Zuwo, Kiru Campus',
+    'applyModal.secondaryDesc': 'JSS 1–3 & SSS 1–3 · Zuwo, Kiru Campus',
+    'applyModal.diplomaDesc': '6 diploma programmes + Remedial · Madobi Campus · ₦5,000 fee',
+    'applyModal.questions': 'Questions? Call',
+    'applyModal.or': 'or',
+
+    'toast.courseSelected': 'Course selected — complete the admission form to continue.',
+    'toast.contactFill': 'Please fill your name, phone number and message.',
+    'toast.enquirySent': 'Enquiry sent. We will call you back shortly.',
+  },
+
+  /* Hausa drafts — see I18N_REVIEW.md for per-string status. Specialist
+     programme/clinical/legal wording is intentionally kept in English. */
+  ha: {
+    'lang.label': 'Harshe',
+    'common.back': '← Koma Baya',
+    'common.backToSearch': '← Koma Baya Don Nema',
+    'common.phoneNumber': 'Lambar Waya <span class="req">*</span>',
+    'common.selectDash': '— Zaɓi —',
+
+    'nav.home': 'Gida',
+    'nav.programs': 'Shirye-shirye',
+    'nav.campuses': 'Harabobi',
+    'nav.checkResult': 'Duba Sakamako',
+    'nav.apply': 'Nema Shiga',
+    'nav.applyForAdmission': 'Neman Shiga',
+    'nav.motto': '✚ Lafiya ita ce Arziki',
+    'nav.mottoShort': 'Lafiya ita ce Arziki',
+
+    'route.home.title': 'AMCOHSAT Kano — Amrat College of Health Sciences & Technology',
+    'route.programs.title': 'Shirye-shirye & Darussa · AMCOHSAT Kano',
+    'route.admissions.title': 'Fom ɗin Neman Shiga Ta Intanet · AMCOHSAT Kano',
+    'route.results.title': 'Mai Duba Sakamakon Ɗalibai · AMCOHSAT Kano',
+    'route.contact.title': 'Harabobi & Tuntuɓe Mu · AMCOHSAT Kano',
+
+    hero: {
+      welcome: {
+        badge: 'MARHABA · KANO, NIGERIYA',
+        title: 'Marhaba zuwa AMCOHSAT Kano',
+        text: 'Amrat College of Health Sciences and Technology — muna horar da ma’aikatan lafiya da kula da matasa. Takenmu: <strong class="text-white">“Lafiya ita ce Arziki.”</strong>',
+      },
+      diploma: {
+        /* Programme area kept in English — see I18N_REVIEW.md (no guessing clinical terms). */
+        badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
+        title: 'Health Sciences Labs & Diplomas',
+        text: 'Horarwa a aikace a CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education da Remedial Health Sciences — cikakken lokaci & bangare.',
+      },
+      'nursery-primary': {
+        badge: 'NURSERY & PRIMARY',
+        title: 'Ajujuwa na Nursery & Primary',
+        text: 'Yara masu farin ciki, cikin kulawa mai kyau, suna gina tushe mai ƙarfi — Nursery 1 zuwa Nursery 2 da Primary 1 zuwa Primary 6 a harabar makarantarmu ta Zuwo, Kiru.',
+      },
+      secondary: {
+        badge: 'SECONDARY SCHOOL',
+        title: 'Makarantar Secondary (JSS & SSS)',
+        text: 'Karatu mai ƙarfi daga JSS 1 zuwa SSS 3 — matasa masu kwarin gwiwa, masu ladabi, da aka shirya don jarrabawa da karatu na gaba.',
+      },
+      islamiyya: {
+        badge: 'ISLAMIYYA SECTION',
+        title: 'Karatu na Islamiyya',
+        text: 'Koyon addini na musamman tare da Qur’an, Hadith, Huruff da Hisnul Muslim — imani da halaye tare da ci gaban karatu.',
+      },
+      madobi: {
+        badge: 'HARABAR MADOBI L.G.A.',
+        title: 'Harabar Kwalejin Madobi',
+        text: 'Ziyarci harabar College of Health Sciences & Technology ɗinmu a Madobi L.G.A., kusa da Musubahu Petrol Station, Kano — mai faɗi, mai maraba kuma tana mai da hankali kan horar da lafiya.',
+      },
+      'zuwo-kiru': {
+        badge: 'HARABAR MAKARANTAR ZUWO–KIRU',
+        title: 'Harabar Makarantar Zuwo–Kiru',
+        text: 'Gidanmu na Nursery, Primary, Secondary da Islamiyya a Zuwo, Kiru L.G.A., Jihar Kano — wuri mai aminci, mai abokantaka don koyo da ci gaba.',
+      },
+      clinical: {
+        /* "Clinical" kept in English — see I18N_REVIEW.md. */
+        badge: 'CLINICAL & COMMUNITY TRAINING',
+        title: 'Clinical & Community Training',
+        text: 'Ƙwarewa a aiki tare da marasa lafiya, aikin dakin gwaji, da outreach na lafiyar al’umma — waɗanda ke shirya ɗalibammu don yi wa iyalai da al’ummomi hidima cikin kwarin gwiwa.',
+      },
+    },
+
+    'stats.s1Title': 'Diplomas Masu Izini',
+    'stats.s1Sub': 'Shirye-shirye 6 na lafiya',
+    'stats.s2Title': 'Cikakken Lokaci & Bangare',
+    'stats.s2Sub': 'Litinin–Juma’a · Juma’a–Lahadi zaɓuɓɓukan karatu',
+    'stats.s3Sub': 'Tare da sashen Islamiyya',
+    'stats.s4Sub': 'Cikakkiyar cibiya mai rijista',
+
+    'home.showcaseTitle': 'Cibiya Ɗaya, <span class="text-med">Harabobi Biyu</span>',
+    'home.showcaseSub': 'Daga aji na farko na yaro zuwa diplomas na lafiya na ƙwararru — AMCOHSAT ta rufe cikakken tafiya.',
+    'home.madobiBadge': 'HARABAR MADOBI',
+    'home.madobiDesc': 'Shirye-shirye shida na diploma a lafiyar al’umma, kimiyyar dakin gwaji, pharmacy, public health da sauransu — tare da horarwa a aikace.',
+    'home.madobiBullet2': 'Cikakken lokaci (Litinin–Juma’a) & bangare (Juma’a–Lahadi)',
+    'home.madobiBullet3': 'Kuɗin aikace ₦5,000 kawai (ba a mayar da shi)',
+    'home.explorePrograms': 'Bincika Shirye-shirye →',
+    'home.zuwoBadge': 'HARABAR ZUWO, KIRU',
+    'home.schoolDesc': 'Muhalli na makaranta mai kulawa a Zuwo, Kiru L.G.A. tare da karatu mai ƙarfi da sashen Islamiyya na musamman.',
+    'home.schoolBullet3': 'Mai duba sakamako ta intanet ga iyaye',
+    'home.programsTitle': 'Shirye-shiryen <span class="text-med">Kimiyyar Lafiya</span> Namu',
+    'home.programsSub': 'Zaɓi shiri ku nema shiga ta intanet cikin ɗan lokaci.',
+    'home.viewAll': 'Duba duk bayanan →',
+    'home.howTitle': 'Yadda Ake Neman Shiga Cikin <span class="text-accent">Matakai 3</span>',
+    'home.step1Title': 'Cika Fom ɗin Intanet',
+    'home.step1Text': 'Zaɓi Nursery, Primary, Secondary, Islamiyya ko Health Sciences ku kammala fom ɗin matakai 5.',
+    'home.step2Title': 'Buga Takardar Aikacenku',
+    'home.step2Text': 'Sauke ko buga takardarku tare da lambar rajista ku kawo, tare da hotunan fasfo, zuwa kwalejin.',
+    'home.step3Title': 'Biya Kuɗi & Aika',
+    'home.step3Text': 'Masu neman Diploma suna biya ₦5,000 a ofishin Madobi; kuɗaɗen makaranta & Islamiyya ana tabbatar da su a ofishin Zuwo.',
+    'home.applyNow': 'Nema Shiga Yanzu',
+
+    'programs.title': 'Shirye-shirye & Darussa',
+    'programs.sub': 'Shirye-shiryen diploma da remedial da aka amince da su a College of Health Sciences & Technology, Harabar Madobi.',
+    'programs.entryTitle': 'Abubuwan Da Ake Buƙata Don Shiga',
+    'programs.entry1': '<strong class="text-navy">Shirye-shiryen Diploma:</strong> Credit 5 a WAEC/NECO (ciki har da English Language da Mathematics; darussan Science don MLT & Pharmacy).',
+    'programs.entry2': '<strong class="text-navy">J-CHEW:</strong> Credit 3 a WAEC/NECO.',
+    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences:</strong> Pass 2 a WAEC/NECO.',
+    'programs.modesTitle': 'Hanyoyin Karatu & Kuɗaɗen Karatu',
+    'programs.modeFull': 'CIKAKKEN LOKACI',
+    'programs.modeFullSub': 'Litinin – Juma’a, a Harabar Madobi',
+    'programs.modePart': 'BANGAREN LOKACI',
+    'programs.modePartSub': 'Juma’a – Lahadi, ya dace da masu aiki & ma’aikata',
+    'programs.feeLabel': 'KUƊIN NEMAN SHIGA (BA A MAYARWA)',
+
+    'courses.duration': 'Tsawon Lokaci',
+    'courses.studyMode': 'Hanyar Karatu',
+    'courses.entryRequirement': 'Sharɗin Shiga',
+    'courses.selectApply': 'Zaɓa & Nema Shiga →',
+
+    'adm.title': 'Fom ɗin Neman Shiga Ta Intanet',
+    'adm.sideNote': 'Fom ɗin shiga na matakai 5 ta intanet',
+    'adm.formTitle': 'Fom ɗin Neman Shiga',
+    'wizard.step1Diploma': 'Shiri & Zama',
+    'wizard.step1School': 'Aji & Zama',
+    'wizard.step2': 'Bayanan Mai Nema',
+    'wizard.step3': 'Parent / Guardian',
+    'wizard.step4Diploma': 'Ilimi & O-Level',
+    'wizard.step4School': 'Bayanan Makaranta',
+    'wizard.step5': 'Declaration & Submit',
+    'wizard.admissionCategory': 'Rukunin Shiga <span class="req">*</span>',
+    'wizard.classFor': 'Aji Da Ake Nema <span class="req">*</span>',
+    'wizard.sessionSelect': '— Zaɓi —',
+    'wizard.selectCourse': '— Zaɓi —',
+    'wizard.selectClass': '— Zaɓi aji —',
+    'wizard.passportLabel': 'Hoton Fasfo',
+    'wizard.photoUpload': 'Danna don loda hoto',
+    'wizard.photoAttachNote': 'Haɗa hotunan fasfo 2 na baya-bayan nan',
+    'wizard.photoRemove': 'Cire hoto',
+    'wizard.sectionA': 'Sashi A — Bayanan Kan Mai Nema',
+    'wizard.fullName': 'Cikakken Suna <span class="req">*</span>',
+    'wizard.gender': 'Jinsi <span class="req">*</span>',
+    'wizard.genderMale': 'Namiji',
+    'wizard.genderFemale': 'Mace',
+    'wizard.dob': 'Ranar Haihuwa',
+    'wizard.pob': 'Wurin Haihuwa',
+    'wizard.pobPlaceholder': 'Gari / Birni',
+    'wizard.nationality': 'Asalin Ƙasa',
+    'wizard.state': 'Jiha',
+    'wizard.emailAddress': 'Adireshin Email <span class="req">*</span>',
+    'wizard.address': 'Adireshin Gida',
+    'wizard.addressPlaceholder': 'Gida / titi, unguwa, gari',
+    'wizard.sectionB': 'Sashi B — Bayanan Parent / Guardian',
+    'wizard.guardianFullName': 'Cikakken Sunan Parent/Guardian <span class="req">*</span>',
+    'wizard.occupation': 'Sana’a',
+    'wizard.occupationPlaceholder': 'misali Dan Kasuwa, Ma’aikacin Gwamnati…',
+    'wizard.relationship': 'Dangantaka',
+    'wizard.relationshipPlaceholder': 'misali Uba, Uwa, Kawu',
+    'wizard.eduHeadingDiploma': 'Bayanan Ilimi',
+    'wizard.eduHeadingSchool': 'Bayanan Ilimi (Ba Lallai Ba)',
+    'wizard.eduOptionalNote': 'Ba lallai ba ne — a cika makarantar da aka halarta a baya (idan akwai) ko a ci gaba.',
+    'wizard.schoolColName': 'SUNAN MAKARANTAR DA AKA HALARTA',
+    'wizard.schoolColDate': 'LOKACIN HALARTA',
+    'wizard.schoolColCert': 'SHAIDAR DA AKA SAMU',
+    'wizard.addSchool': '+ Ƙara Makaranta (har zuwa 5)',
+    'wizard.certTitleDiploma': 'Bayanan Shaida Da Maki',
+    'wizard.certTitleSchool': 'Darussan Makaranta & Maki',
+    'wizard.certTitleIslamiyya': 'Darussan Islamiyya',
+    'wizard.certSubSchool': '(Ba lallai ba — darussan makaranta; maki ne kawai idan ana canja makaranta)',
+    'wizard.certSubIslamiyya': '(Qur’an · Hadith · Huruff · Hisnul Muslim — maki ba lallai ba ne)',
+    'wizard.reviewTitle': 'Duba Aikacenku',
+    'wizard.statementHeading': 'Sanarwar Mai Nema<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">A karanta sanarwar da ke ƙasa a sanya hannu</span>',
+    'wizard.signatureLabel': 'Sa Hannun Mai Nema (rubuta cikakken suna) <span class="req">*</span>',
+    'wizard.signaturePlaceholder': 'Rubuta cikakken sunanku don sanya hannu',
+    'wizard.date': 'Kwanan Wata',
+    'wizard.agree': 'Na karanta, kuma na yarda da sanarwar mai neman da ke sama.',
+    'wizard.continue': 'Ci Gaba →',
+    'wizard.submit': 'Aika Aikace ✓',
+    'wizard.stepOf': 'Mataki {n} cikin 5',
+    'wizard.stepReviewSuffix': ' · Duba & sanya hannu',
+    'wizard.backPageTitle': 'Koma baya zuwa shafi na baya',
+    'wizard.prevStepTitle': 'Mataki na baya',
+    'wizard.draftHint': 'Ci gaban ku a wannan na’urar ana adanawa kai tsaye yayin da kuke rubutu.',
+    'wizard.successTitle': 'An Aika Aikacen Cikin Nasara!',
+    'wizard.successRefLabel': 'Lambar rajistarku ita ce',
+    'wizard.printSlip': 'Buga / Adana Takarda',
+    'wizard.newApp': 'Aika Wani Aikace',
+    'wizard.schoolNamePlaceholder': 'Sunan makaranta',
+    'wizard.sittingSubjectHeader': 'S/N · DARASI',
+    'wizard.subjectPlaceholder': 'Darasi',
+    'wizard.schoolSubjectsBadge': 'DARUSSAN MAKARANTA',
+    'wizard.islamiyyaSubjectsBadge': 'DARUSSAN ISLAMIYYA',
+    'wizard.subjectsOptionalNote': 'Ba lallai ba — a shigar da maki ne kawai idan daga makarantar baya ce',
+    'wizard.gradeOption': 'Maki',
+    'wizard.hintDiploma': 'College of Health Sciences & Technology · Harabar Madobi L.G.A.',
+    'wizard.hintSchoolTemplate': '{tagline} · Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
+    'wizard.subtitleDiploma': 'Fom ɗin neman shiga don shirye-shiryen Diploma da Remedial · Kuɗin da ba a mayarwa ₦5,000',
+    'wizard.subtitleSchoolTemplate': 'Fom ɗin neman shiga don {label} — Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
+    'wizard.officeNoteDiploma': 'Haɗa hotunan fasfo 2 na baya-bayan nan yayin aikawa a kwalejin',
+    'wizard.officeNoteSchool': 'Kawo hotunan fasfo 2 na ɗalibin zuwa ofishin makaranta a Zuwo, Kiru L.G.A.',
+    'wizard.successNoteDiploma': 'Buga wannan takarda ku kawo tare da hotunan fasfo 2 zuwa ofishin kwalejin. Kuɗin aikace: ₦5,000 (ba a mayar da shi).',
+    'wizard.successNoteSchool': 'Buga wannan takarda ku kawo tare da hotunan fasfo 2 zuwa ofishin makaranta a Zuwo, Kiru L.G.A. Ana tabbatar da kuɗaɗe a ofishin makaranta.',
+    'wizard.feesPayment': 'Kuɗaɗe & Biya',
+    'wizard.feeSchoolBox': 'Tabbatar a Ofishin Makaranta <span class="block text-xs font-medium text-slate-500">Zuwo, Kiru L.G.A. · 07061966143</span>',
+    'wizard.feeNonRefundable': '(ba a mayar da shi)',
+    'wizard.classSchedule': 'Jadawalin Aji <span class="req">*</span>',
+    'wizard.modeFullTitle': 'Cikakken Lokaci',
+    'wizard.modeFullSub': 'Litinin – Juma’a',
+    'wizard.modePartTitle': 'Bangaren Lokaci',
+    'wizard.modePartSub': 'Juma’a – Lahadi',
+    'wizard.modeSchoolDayTitle': 'Cikakkiyar Ranar Makaranta',
+    'wizard.modeSchoolDaySub': 'Litinin – Juma’a · Harabar Zuwo, Kiru',
+    'wizard.modeIslamiyyaTitle': 'Ajujuwa na Islamiyya',
+    'wizard.photoAttached': 'An haɗa hoton fasfo.',
+    'review.category': 'Rukunin Shiga',
+    'review.classFor': 'Aji Da Ake Nema',
+    'review.campus': 'Haraba',
+    'review.schedule': 'Jadawali',
+    'review.applicant': 'Mai Nema',
+    'review.genderDob': 'Jinsi / Ranar Haihuwa',
+    'review.phone': 'Waya',
+    'review.schoolsAttended': 'Makarantun Da Aka Halarta',
+    'review.subjectsGrades': 'Darussa / Maki',
+
+    'results.title': 'Mai Duba Sakamakon Ɗalibai',
+    'results.sub': 'Nursery, Primary & Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — duba takardar rahoton ɗalibi na kowane zango.',
+    'results.hint': 'Shigar da lambar ɗalibi ko sunansa, ko danna Loda Sakamakon Gwaji.',
+    'results.studentId': 'Lambar Ɗalibi / Suna',
+    'results.class': 'Aji',
+    'results.allClasses': 'Duk ajujuwa',
+    'results.term': 'Zango',
+    'results.demoHint': 'Gwaji: <strong class="text-navy">AMCS/2026/001</strong> · Fatima Auwal Bello, JSS 2',
+    'results.totalsNote': 'Ana ƙidaya jimloli da maki kai tsaye (C.A. /40 + Jarrabawa /60).',
+    'results.loadDemo': 'Loda Sakamakon Gwaji',
+    'results.printReport': 'Buga / Adana a matsayin PDF',
+
+    'contact.title': 'Harabobi & Tuntuɓe Mu',
+    'contact.sub': 'Ziyarci kowace haraba, kira mu, ko aiko mana da saƙo — yawanci muna amsawa cikin ranar aiki ɗaya.',
+    'contact.collegeBadge': 'HARABAR KWALEJI',
+    'contact.schoolBadge': 'HARABAR MAKARANTA',
+    'contact.collegeSummary': 'Shirye-shiryen Diploma & Remedial · Cikakken lokaci (Litinin–Juma’a) · Bangare (Juma’a–Lahadi)',
+    'contact.schoolSummary': 'Nursery zuwa SSS, tare da sashen Islamiyya (Qur’an, Hadith, Huruff, Hisnul Muslim)',
+    'contact.callUs': 'KIRA MU',
+    'contact.whatsappEnquiry': 'TAMBAYA TA WHATSAPP',
+    'contact.whatsappChat': 'Yi hira da ofishin makaranta →',
+    'contact.officeHours': 'Lokutan Ofis',
+    'contact.hoursLines': 'Litinin – Juma’a: 8:00am – 4:00pm<br />Asabar: 9:00am – 1:00pm',
+    'contact.mottoLabel': 'Takenmu:',
+    'contact.formTitle': 'Aika Tambaya',
+    'contact.formSub': 'Tambayoyi game da shiga, kuɗaɗe ko rajistar makaranta? Aika mana saƙo.',
+    'contact.yourName': 'Sunanku <span class="req">*</span>',
+    'contact.yourNamePlaceholder': 'Cikakken suna',
+    'contact.enquiryAbout': 'Tambaya Dangane Da',
+    'contact.topic1': 'Shigar Kwaleji (Diploma / Remedial)',
+    'contact.topic2': 'Rajistar Nursery / Primary / Secondary',
+    'contact.topic3': 'Sashen Islamiyya',
+    'contact.topic4': 'Kuɗaɗe & Biya',
+    'contact.topic5': 'Wani Abu',
+    'contact.message': 'Saƙo <span class="req">*</span>',
+    'contact.messagePlaceholder': 'Rubuta saƙonku…',
+    'contact.done': 'Mun gode! Mun karɓi saƙonku. Za mu kira ku nan ba da jimawa — ko ku ci gaba cikin sauri a WhatsApp.',
+    'contact.send': 'Aika Tambaya',
+
+    'footer.desc': 'Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — tare da Nursery, Primary, Secondary & Islamiyya School ɗinta.',
+    'footer.onlineAdmission': 'Neman Shiga Ta Intanet',
+    'footer.programmesTitle': 'SHIRYE-SHIRYENMU',
+    'footer.contactTitle': 'TUNTUƁA',
+    'footer.collegeLabel': 'Kwaleji',
+    'footer.schoolLabel': 'Makaranta',
+    'footer.directSupport': 'Tallafin Kai Tsaye',
+    'footer.whatsappSupport': 'Tallafin WhatsApp',
+    'footer.copyrightTail': 'Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). Duk haƙƙoƙi sun kasance.',
+    'footer.locations': 'Harabobin Madobi & Zuwo · Kano State, Nigeria',
+    'drawer.contactNumbers': 'Lambobin Tuntuɓa',
+
+    'applyModal.eyebrow': 'NEMAN SHIGA TA INTANET',
+    'applyModal.title': 'Abin da ake so a nema shiga',
+    'applyModal.sub': 'Zaɓi rukuni don buɗe fom ɗin matakai 5 tare da an riga an zaɓe shi.',
+    'applyModal.nurseryDesc': 'Nursery 1 & Nursery 2 · Harabar Zuwo, Kiru',
+    'applyModal.primaryDesc': 'Primary 1 – Primary 6 · Harabar Zuwo, Kiru',
+    'applyModal.secondaryDesc': 'JSS 1–3 & SSS 1–3 · Harabar Zuwo, Kiru',
+    'applyModal.diplomaDesc': 'Shirye-shiryen diploma 6 + Remedial · Harabar Madobi · kuɗin ₦5,000',
+    'applyModal.questions': 'Tambayoyi? Ku kira',
+    'applyModal.or': 'ko',
+
+    'toast.courseSelected': 'An zaɓi shirin — ku kammala fom ɗin shiga don ci gaba.',
+    'toast.contactFill': 'Don Allah cika sunanku, lambar waya da saƙonku.',
+    'toast.enquirySent': 'An aika tambayar. Za mu kira ku nan ba da jimawa.',
+  },
+};
+
+export const dictionariesExport = dictionaries;
+
+let currentLang = 'en';
+const listeners = new Set();
+let togglesBound = false;
+
+export function normalizeLang(lang) {
+  return lang === 'ha' ? 'ha' : 'en';
+}
+
+export function getLang() {
+  return currentLang;
+}
+
+export function getStoredLang() {
+  try {
+    return normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+  } catch (_) {
+    return 'en';
+  }
+}
+
+export function t(key, lang = currentLang) {
+  const l = normalizeLang(lang);
+  const value = dictionaries[l]?.[key] ?? dictionaries.en?.[key];
+  return value === undefined ? key : value;
+}
+
+/* t() variant filling {name} placeholders, e.g. wizard.stepOf {n}. */
+export function tf(key, replacements = {}, lang = currentLang) {
+  return Object.entries(replacements).reduce(
+    (acc, [name, value]) => acc.replaceAll(`{${name}}`, String(value)),
+    String(t(key, lang))
+  );
+}
+
+/* Localized hero copy for a slide id (falls back to English). */
+export function heroSlideText(slideId, lang = currentLang) {
+  const l = normalizeLang(lang);
+  return (
+    dictionaries[l].hero?.[slideId] ||
+    dictionaries.en.hero?.[slideId] || { badge: '', title: '', text: '' }
+  );
+}
+
+export function onLanguageChange(callback) {
+  listeners.add(callback);
+  return () => listeners.delete(callback);
+}
+
+function applyStaticStrings(lang) {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n, lang);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    el.innerHTML = t(el.dataset.i18nHtml, lang);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder, lang));
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel, lang));
+  });
+}
+
+function syncToggleUI(lang) {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+    const active = btn.dataset.setLang === lang;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.classList.toggle('active', active);
+  });
+}
+
+/**
+ * Switch the whole portal language. Static `data-i18n*` markup updates
+ * immediately; subscribers (hero, courses, wizard, results in main.js /
+ * wizard.js / results.js) re-render their dynamic strings right after.
+ * The choice persists in localStorage across reloads and views.
+ */
+export function applyLanguage(lang, { store = true, notify = true } = {}) {
+  currentLang = normalizeLang(lang);
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = currentLang;
+  }
+  if (store) {
+    try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+  }
+  syncToggleUI(currentLang);
+  applyStaticStrings(currentLang);
+  if (notify) {
+    listeners.forEach((cb) => { try { cb(currentLang); } catch (_) {} });
+    if (typeof document !== 'undefined') {
+      document.dispatchEvent(new CustomEvent('amcohsat:languagechange', { detail: { lang: currentLang } }));
+    }
+  }
+  return currentLang;
+}
+
+export function initI18n() {
+  if (!togglesBound && typeof document !== 'undefined') {
+    togglesBound = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-set-lang]');
+      if (btn) applyLanguage(btn.dataset.setLang);
+    });
+  }
+  return applyLanguage(getStoredLang());
+}
+
+export default { dictionaries, t, tf, heroSlideText, applyLanguage, initI18n, getLang, onLanguageChange };

@@ -1,5 +1,6 @@
 import { DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, gradeOf, ordinal } from './data.js';
 import { printHTML, esc, toast } from './print.js';
+import { t, onLanguageChange } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -16,6 +17,8 @@ function scoreRows(subjects, scores) {
   return { rows, tCA, tEX, tTot };
 }
 
+/* Official report sheet stays English in both languages (I18N_REVIEW.md);
+   only the surrounding checker chrome is localized. */
 export function reportHTML(r) {
   const g = scoreRows(GENERAL_SUBJECTS, r.general);
   const isl = r.islamiyya;
@@ -101,8 +104,17 @@ function findResult() {
   toast('Result found — ' + hit.name);
 }
 
+function renderClassOptions() {
+  const sel = $('#r_class');
+  const prev = sel.value;
+  // Class names keep English labels = implicit values (compared to records).
+  sel.innerHTML = `<option value="">${esc(t('results.allClasses'))}</option>` + CLASSES.map((c) => `<option>${esc(c)}</option>`).join('');
+  sel.value = prev;
+}
+
 export function initResults() {
-  $('#r_class').innerHTML = '<option value="">All classes</option>' + CLASSES.map((c) => `<option>${esc(c)}</option>`).join('');
+  renderClassOptions();
+  onLanguageChange(renderClassOptions);
   $('#resultForm').addEventListener('submit', (e) => { e.preventDefault(); findResult(); });
   $('#loadDemo').addEventListener('click', () => {
     const d = DEMO_RESULTS[0];

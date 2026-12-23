@@ -17,6 +17,25 @@ body { -webkit-font-smoothing: antialiased; }
 .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 .nav-link.active { color: #000B5C; background: rgba(0,11,92,.06); }
 
+/* ---------- EN | HA language pill (navbar md+; drawer top on mobile) ---------- */
+.lang-pill {
+  display: inline-flex; align-items: stretch; min-height: 36px;
+  border: 1.5px solid #000B5C; border-radius: 9999px; overflow: hidden; background: #fff;
+  font-family: inherit; line-height: 1;
+}
+.lang-pill button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; min-width: 40px; padding: 0 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: #000B5C; background: transparent; cursor: pointer; transition: background-color .2s, color .2s;
+}
+.lang-pill button:hover { background: rgba(0,11,92,.06); }
+.lang-pill button[aria-pressed="true"], .lang-pill button.active { background: #000B5C; color: #fff; }
+.lang-pill button:focus-visible { outline: 2px solid #0D8A43; outline-offset: -2px; }
+.lang-pill .lang-sep {
+  display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: #000B5C;
+}
+
 /* ---------- slide-over drawer & category modal ---------- */
 #navDrawer .drawer-backdrop { opacity: 0; transition: opacity .25s ease; }
 #navDrawer .drawer-panel { transform: translateX(-100%); transition: transform .3s ease; }

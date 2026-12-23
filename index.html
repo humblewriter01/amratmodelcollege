@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.lang=localStorage.getItem('amcohsat_lang_v1')==='ha'?'ha':'en'}catch(e){}</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800">
@@ -35,17 +36,22 @@
 
       <!-- Concise desktop core links (never wrap, no secondary bars) -->
       <div id="deskNav" class="ml-2 hidden items-center gap-1 whitespace-nowrap md:flex lg:ml-6">
-        <a href="#/home" data-route="home" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold">Home</a>
-        <a href="#/programs" data-route="programs" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold">Programs</a>
-        <a href="#/contact" data-route="contact" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold">Campuses</a>
+        <a href="#/home" data-route="home" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold" data-i18n="nav.home">Home</a>
+        <a href="#/programs" data-route="programs" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold" data-i18n="nav.programs">Programs</a>
+        <a href="#/contact" data-route="contact" class="nav-link whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold" data-i18n="nav.campuses">Campuses</a>
       </div>
 
       <!-- Primary orange Apply category trigger -->
       <div class="ml-auto flex shrink-0 items-center gap-3">
-        <span class="hidden items-center gap-1.5 font-display text-[11px] font-bold tracking-[0.16em] text-med xl:inline-flex" title="Health is Wealth">✚ HEALTH IS WEALTH</span>
+        <div class="hidden shrink-0 md:block">
+          <div class="lang-pill" role="group" aria-label="Language / Harshe">
+            <button type="button" data-set-lang="en" aria-pressed="true">EN</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" data-set-lang="ha" aria-pressed="false">HA</button>
+          </div>
+        </div>
+        <span class="hidden items-center gap-1.5 font-display text-[11px] font-bold tracking-[0.16em] text-med xl:inline-flex" title="Health is Wealth" data-i18n="nav.motto">✚ HEALTH IS WEALTH</span>
         <button id="navApplyBtn" type="button" data-open-apply aria-haspopup="dialog" aria-controls="applyModal"
           class="btn btn-orange whitespace-nowrap !px-4 !py-2 text-sm sm:!px-5">
-          Apply
+          <span data-i18n="nav.apply">Apply</span>
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </div>
@@ -71,59 +77,59 @@
       <div class="bg-navy">
         <div class="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-white/15 lg:grid-cols-4">
           <div class="px-4 py-5 text-center">
-            <p class="font-display text-lg font-bold text-white sm:text-xl">Accredited Diplomas</p>
-            <p class="mt-0.5 text-xs text-white/70">6 Health Sciences programmes</p>
+            <p class="font-display text-lg font-bold text-white sm:text-xl" data-i18n="stats.s1Title">Accredited Diplomas</p>
+            <p class="mt-0.5 text-xs text-white/70" data-i18n="stats.s1Sub">6 Health Sciences programmes</p>
           </div>
           <div class="px-4 py-5 text-center">
-            <p class="font-display text-lg font-bold text-white sm:text-xl">Full &amp; Part-Time</p>
-            <p class="mt-0.5 text-xs text-white/70">Mon–Fri · Fri–Sun study options</p>
+            <p class="font-display text-lg font-bold text-white sm:text-xl" data-i18n="stats.s2Title">Full &amp; Part-Time</p>
+            <p class="mt-0.5 text-xs text-white/70" data-i18n="stats.s2Sub">Mon–Fri · Fri–Sun study options</p>
           </div>
           <div class="px-4 py-5 text-center">
             <p class="font-display text-lg font-bold text-white sm:text-xl">Nursery → Secondary</p>
-            <p class="mt-0.5 text-xs text-white/70">Plus Islamiyya section</p>
+            <p class="mt-0.5 text-xs text-white/70" data-i18n="stats.s3Sub">Plus Islamiyya section</p>
           </div>
           <div class="px-4 py-5 text-center">
             <p class="font-display text-lg font-bold text-white sm:text-xl">RC. 8157490</p>
-            <p class="mt-0.5 text-xs text-white/70">Fully registered institution</p>
+            <p class="mt-0.5 text-xs text-white/70" data-i18n="stats.s4Sub">Fully registered institution</p>
           </div>
         </div>
       </div>
 
       <!-- Dual-school showcase -->
       <div class="mx-auto max-w-7xl px-4 py-12">
-        <h2 class="text-center font-display text-2xl font-extrabold text-navy sm:text-3xl">One Institution, <span class="text-med">Two Campuses</span></h2>
-        <p class="mx-auto mt-2 max-w-2xl text-center text-sm text-slate-500">From a child's first classroom to professional health diplomas — AMCOHSAT covers the full journey.</p>
+        <h2 class="text-center font-display text-2xl font-extrabold text-navy sm:text-3xl" data-i18n-html="home.showcaseTitle">One Institution, <span class="text-med">Two Campuses</span></h2>
+        <p class="mx-auto mt-2 max-w-2xl text-center text-sm text-slate-500" data-i18n="home.showcaseSub">From a child's first classroom to professional health diplomas — AMCOHSAT covers the full journey.</p>
         <div class="mt-8 grid gap-6 md:grid-cols-2">
           <article class="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift">
             <div class="relative h-52 overflow-hidden">
               <img src="/images/lab.jpg" alt="College of Health Sciences students" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span class="absolute left-4 top-4 rounded-full bg-med px-3 py-1 text-[11px] font-bold tracking-wide text-white">MADOBI CAMPUS</span>
+              <span class="absolute left-4 top-4 rounded-full bg-med px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="home.madobiBadge">MADOBI CAMPUS</span>
             </div>
             <div class="p-6">
               <h3 class="font-display text-xl font-bold text-navy">College of Health Sciences &amp; Technology</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-500">Six diploma programmes in community health, laboratory science, pharmacy, public health and more — with practical, hands-on training.</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-500" data-i18n="home.madobiDesc">Six diploma programmes in community health, laboratory science, pharmacy, public health and more — with practical, hands-on training.</p>
               <ul class="mt-3 space-y-1.5 text-sm text-slate-600">
                 <li class="flex gap-2"><span class="text-med">✓</span> CHEW &amp; J-CHEW, MLT, Pharmacy Technician</li>
-                <li class="flex gap-2"><span class="text-med">✓</span> Full-time (Mon–Fri) &amp; Part-time (Fri–Sun)</li>
-                <li class="flex gap-2"><span class="text-med">✓</span> Application fee only ₦5,000 (non-refundable)</li>
+                <li class="flex gap-2"><span class="text-med">✓</span> <span data-i18n="home.madobiBullet2">Full-time (Mon–Fri) &amp; Part-time (Fri–Sun)</span></li>
+                <li class="flex gap-2"><span class="text-med">✓</span> <span data-i18n="home.madobiBullet3">Application fee only ₦5,000 (non-refundable)</span></li>
               </ul>
-              <a href="#/programs" class="btn btn-green mt-5">Explore Programs →</a>
+              <a href="#/programs" class="btn btn-green mt-5" data-i18n="home.explorePrograms">Explore Programs →</a>
             </div>
           </article>
           <article class="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift">
             <div class="relative h-52 overflow-hidden">
               <img src="/images/pupils.jpg" alt="Nursery, Primary and Secondary pupils" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-              <span class="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-[11px] font-bold tracking-wide text-white">ZUWO, KIRU CAMPUS</span>
+              <span class="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="home.zuwoBadge">ZUWO, KIRU CAMPUS</span>
             </div>
             <div class="p-6">
               <h3 class="font-display text-xl font-bold text-navy">Nursery, Primary &amp; Secondary School + Islamiyya</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-500">A caring school environment at Zuwo, Kiru L.G.A. with strong academics and a dedicated Islamiyya section.</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-500" data-i18n="home.schoolDesc">A caring school environment at Zuwo, Kiru L.G.A. with strong academics and a dedicated Islamiyya section.</p>
               <ul class="mt-3 space-y-1.5 text-sm text-slate-600">
                 <li class="flex gap-2"><span class="text-med">✓</span> Nursery 1–2 · Primary 1–6 · JSS &amp; SSS</li>
                 <li class="flex gap-2"><span class="text-med">✓</span> Islamiyya: Qur'an, Hadith, Huruff, Hisnul Muslim</li>
-                <li class="flex gap-2"><span class="text-med">✓</span> Online result checker for parents</li>
+                <li class="flex gap-2"><span class="text-med">✓</span> <span data-i18n="home.schoolBullet3">Online result checker for parents</span></li>
               </ul>
-              <button type="button" data-open-apply class="btn btn-orange mt-5">Apply for Admission</button>
+              <button type="button" data-open-apply class="btn btn-orange mt-5"><span data-i18n="nav.applyForAdmission">Apply for Admission</span></button>
             </div>
           </article>
         </div>
@@ -134,10 +140,10 @@
         <div class="mx-auto max-w-7xl px-4">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 class="font-display text-2xl font-extrabold text-navy sm:text-3xl">Our Health Sciences <span class="text-med">Programs</span></h2>
-              <p class="mt-1 text-sm text-slate-500">Choose a programme and apply online in minutes.</p>
+              <h2 class="font-display text-2xl font-extrabold text-navy sm:text-3xl" data-i18n-html="home.programsTitle">Our Health Sciences <span class="text-med">Programs</span></h2>
+              <p class="mt-1 text-sm text-slate-500" data-i18n="home.programsSub">Choose a programme and apply online in minutes.</p>
             </div>
-            <a href="#/programs" class="btn btn-outline">View all details →</a>
+            <a href="#/programs" class="btn btn-outline" data-i18n="home.viewAll">View all details →</a>
           </div>
           <div id="homePrograms" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
         </div>
@@ -145,26 +151,26 @@
 
       <!-- How to apply -->
       <div class="mx-auto max-w-7xl px-4 py-12">
-        <h2 class="text-center font-display text-2xl font-extrabold text-navy">How to Apply in <span class="text-accent">3 Steps</span></h2>
+        <h2 class="text-center font-display text-2xl font-extrabold text-navy" data-i18n-html="home.howTitle">How to Apply in <span class="text-accent">3 Steps</span></h2>
         <div class="mt-8 grid gap-5 md:grid-cols-3">
           <div class="rounded-2xl bg-white p-6 text-center shadow-card">
             <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-navy font-display text-lg font-bold text-white">1</span>
-            <h3 class="mt-3 font-display font-bold text-navy">Fill the Online Form</h3>
-            <p class="mt-1.5 text-sm text-slate-500">Choose Nursery, Primary, Secondary, Islamiyya or Health Sciences and complete the 5-step form.</p>
+            <h3 class="mt-3 font-display font-bold text-navy" data-i18n="home.step1Title">Fill the Online Form</h3>
+            <p class="mt-1.5 text-sm text-slate-500" data-i18n="home.step1Text">Choose Nursery, Primary, Secondary, Islamiyya or Health Sciences and complete the 5-step form.</p>
           </div>
           <div class="rounded-2xl bg-white p-6 text-center shadow-card">
             <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-med font-display text-lg font-bold text-white">2</span>
-            <h3 class="mt-3 font-display font-bold text-navy">Print Your Application Slip</h3>
-            <p class="mt-1.5 text-sm text-slate-500">Download or print your slip with its reference number and bring it, with your passport photos, to the college.</p>
+            <h3 class="mt-3 font-display font-bold text-navy" data-i18n="home.step2Title">Print Your Application Slip</h3>
+            <p class="mt-1.5 text-sm text-slate-500" data-i18n="home.step2Text">Download or print your slip with its reference number and bring it, with your passport photos, to the college.</p>
           </div>
           <div class="rounded-2xl bg-white p-6 text-center shadow-card">
             <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent font-display text-lg font-bold text-white">3</span>
-            <h3 class="mt-3 font-display font-bold text-navy">Pay Fee &amp; Submit</h3>
-            <p class="mt-1.5 text-sm text-slate-500">Diploma applicants pay ₦5,000 at Madobi office; school &amp; Islamiyya fees are confirmed at Zuwo office.</p>
+            <h3 class="mt-3 font-display font-bold text-navy" data-i18n="home.step3Title">Pay Fee &amp; Submit</h3>
+            <p class="mt-1.5 text-sm text-slate-500" data-i18n="home.step3Text">Diploma applicants pay ₦5,000 at Madobi office; school &amp; Islamiyya fees are confirmed at Zuwo office.</p>
           </div>
         </div>
         <div class="mt-8 text-center">
-          <button type="button" data-open-apply class="btn btn-orange !px-8 !py-3 text-[15px]">Apply Now</button>
+          <button type="button" data-open-apply class="btn btn-orange !px-8 !py-3 text-[15px]"><span data-i18n="home.applyNow">Apply Now</span></button>
         </div>
       </div>
     </section>
@@ -173,10 +179,10 @@
       <div class="bg-navy py-10">
         <div class="mx-auto max-w-7xl px-4">
           <div class="mb-4">
-            <button type="button" id="programsBackBtn" class="inline-flex items-center gap-2 min-h-[40px] rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">← Back</button>
+            <button type="button" id="programsBackBtn" class="inline-flex items-center gap-2 min-h-[40px] rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50" data-i18n="common.back">← Back</button>
           </div>
-          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl">Programs &amp; Courses</h1>
-          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">Accredited diploma and remedial programmes at the College of Health Sciences &amp; Technology, Madobi Campus.</p>
+          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl" data-i18n="programs.title">Programs &amp; Courses</h1>
+          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base" data-i18n="programs.sub">Accredited diploma and remedial programmes at the College of Health Sciences &amp; Technology, Madobi Campus.</p>
         </div>
       </div>
       <div class="mx-auto max-w-7xl px-4 py-10">
@@ -189,31 +195,31 @@
               <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-med-light text-med">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
               </span>
-              Entry Requirements
+              <span data-i18n="programs.entryTitle">Entry Requirements</span>
             </h3>
             <ul class="mt-4 space-y-3 text-[15px] text-slate-600">
-              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span><strong class="text-navy">Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics; Science subjects for MLT &amp; Pharmacy).</span></li>
-              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span><strong class="text-navy">J-CHEW:</strong> 3 Credits in WAEC/NECO.</span></li>
-              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span><strong class="text-navy">Remedial Health Sciences:</strong> 2 Passes in WAEC/NECO.</span></li>
+              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span data-i18n-html="programs.entry1"><strong class="text-navy">Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics; Science subjects for MLT &amp; Pharmacy).</span></li>
+              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span data-i18n-html="programs.entry2"><strong class="text-navy">J-CHEW:</strong> 3 Credits in WAEC/NECO.</span></li>
+              <li class="flex gap-3 rounded-xl bg-slate-50 p-3.5"><span class="mt-0.5 font-display font-bold text-med">•</span><span data-i18n-html="programs.entry3"><strong class="text-navy">Remedial Health Sciences:</strong> 2 Passes in WAEC/NECO.</span></li>
             </ul>
           </article>
           <article class="rounded-2xl bg-navy p-6 text-white shadow-card lg:col-span-2">
-            <h3 class="font-display text-xl font-bold">Study Modes &amp; Fees</h3>
+            <h3 class="font-display text-xl font-bold" data-i18n="programs.modesTitle">Study Modes &amp; Fees</h3>
             <div class="mt-4 space-y-3 text-sm">
               <div class="rounded-xl bg-white/10 p-4">
-                <p class="font-bold text-accent">FULL TIME</p>
-                <p class="mt-1 text-white/85">Monday – Friday, at Madobi Campus</p>
+                <p class="font-bold text-accent" data-i18n="programs.modeFull">FULL TIME</p>
+                <p class="mt-1 text-white/85" data-i18n="programs.modeFullSub">Monday – Friday, at Madobi Campus</p>
               </div>
               <div class="rounded-xl bg-white/10 p-4">
-                <p class="font-bold text-accent">PART TIME</p>
-                <p class="mt-1 text-white/85">Friday – Sunday, ideal for workers &amp; serving staff</p>
+                <p class="font-bold text-accent" data-i18n="programs.modePart">PART TIME</p>
+                <p class="mt-1 text-white/85" data-i18n="programs.modePartSub">Friday – Sunday, ideal for workers &amp; serving staff</p>
               </div>
               <div class="rounded-xl bg-accent p-4 text-center">
-                <p class="text-xs font-bold tracking-widest">APPLICATION FEE (NON-REFUNDABLE)</p>
+                <p class="text-xs font-bold tracking-widest" data-i18n="programs.feeLabel">APPLICATION FEE (NON-REFUNDABLE)</p>
                 <p class="font-display text-3xl font-extrabold">₦5,000</p>
               </div>
             </div>
-            <button type="button" data-open-apply class="btn btn-orange mt-5 w-full !py-3">Apply for Admission</button>
+            <button type="button" data-open-apply class="btn btn-orange mt-5 w-full !py-3"><span data-i18n="nav.applyForAdmission">Apply for Admission</span></button>
           </article>
         </div>
       </div>
@@ -222,22 +228,22 @@
     <section data-view="admissions" hidden>
       <div class="bg-navy py-10">
         <div class="mx-auto max-w-7xl px-4">
-          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl">Online Admission Application</h1>
+          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl" data-i18n="adm.title">Online Admission Application</h1>
           <p id="admissionPageSubtitle" class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">Application form for admission into Diploma and Remedial Studies programmes · Non-refundable fee ₦5,000</p>
         </div>
       </div>
 
       <div class="mx-auto max-w-5xl px-4 py-10">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" id="wizardPageBack" class="btn btn-outline !py-2">← Back</button>
-          <span class="text-xs text-slate-500">5-step online admission form</span>
+          <button type="button" id="wizardPageBack" class="btn btn-outline !py-2" data-i18n="common.back">← Back</button>
+          <span class="text-xs text-slate-500" data-i18n="adm.sideNote">5-step online admission form</span>
         </div>
         <div id="wizardCard" class="scroll-mt-24 overflow-hidden rounded-2xl bg-white shadow-card">
           <!-- header -->
           <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-7">
             <img src="/images/logo.jpg" alt="" class="h-11 w-auto rounded object-contain" />
             <div class="min-w-0">
-              <p class="truncate font-display text-[15px] font-bold text-navy">Admission Application Form</p>
+              <p class="truncate font-display text-[15px] font-bold text-navy" data-i18n="adm.formTitle">Admission Application Form</p>
               <p id="wizardOfficeNote" class="text-xs text-slate-400">Attach 2 recent passport photographs when submitting at the college</p>
             </div>
             <button id="openAdmin" class="btn btn-outline ml-auto !px-3.5 !py-2 text-xs">Admin View · Submitted Forms</button>
@@ -248,27 +254,27 @@
             <ol id="wProgress" class="flex items-start justify-between">
               <li class="wstep current flex flex-1 flex-col items-center text-center">
                 <span class="wstep-dot flex h-9 w-9 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm font-bold text-slate-500">1</span>
-                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block">Program &amp; Session</span>
+                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block" data-i18n="wizard.step1Diploma">Program &amp; Session</span>
               </li>
               <li class="mt-[18px] h-0.5 flex-1 rounded bg-slate-200"></li>
               <li class="wstep flex flex-1 flex-col items-center text-center">
                 <span class="wstep-dot flex h-9 w-9 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm font-bold text-slate-500">2</span>
-                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block">Applicant Details</span>
+                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block" data-i18n="wizard.step2">Applicant Details</span>
               </li>
               <li class="mt-[18px] h-0.5 flex-1 rounded bg-slate-200"></li>
               <li class="wstep flex flex-1 flex-col items-center text-center">
                 <span class="wstep-dot flex h-9 w-9 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm font-bold text-slate-500">3</span>
-                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block">Parent / Guardian</span>
+                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block" data-i18n="wizard.step3">Parent / Guardian</span>
               </li>
               <li class="mt-[18px] h-0.5 flex-1 rounded bg-slate-200"></li>
               <li class="wstep flex flex-1 flex-col items-center text-center">
                 <span class="wstep-dot flex h-9 w-9 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm font-bold text-slate-500">4</span>
-                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block">Education &amp; O-Level</span>
+                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block" data-i18n="wizard.step4Diploma">Education &amp; O-Level</span>
               </li>
               <li class="mt-[18px] h-0.5 flex-1 rounded bg-slate-200"></li>
               <li class="wstep flex flex-1 flex-col items-center text-center">
                 <span class="wstep-dot flex h-9 w-9 items-center justify-center rounded-full border-2 border-slate-300 bg-white text-sm font-bold text-slate-500">5</span>
-                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block">Declaration &amp; Submit</span>
+                <span class="wstep-label mt-1.5 hidden text-[11px] font-medium text-slate-500 sm:block" data-i18n="wizard.step5">Declaration &amp; Submit</span>
               </li>
             </ol>
             <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-200">
@@ -284,7 +290,7 @@
               <div class="grid gap-6 md:grid-cols-[1fr_220px]">
                 <div class="space-y-5">
                   <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <label class="flabel" for="f_category">Admission Category <span class="req">*</span></label>
+                    <label class="flabel" for="f_category" data-i18n-html="wizard.admissionCategory">Admission Category <span class="req">*</span></label>
                     <select id="f_category" class="field">
                       <option value="nursery">Nursery</option>
                       <option value="primary">Primary</option>
@@ -302,7 +308,7 @@
                     <div>
                       <label class="flabel" for="f_session">Academic Session <span class="req">*</span></label>
                       <select id="f_session" class="field">
-                        <option value="">— Select session —</option>
+                        <option value="" data-i18n="wizard.sessionSelect">— Select session —</option>
                         <option>2025/2026</option>
                         <option selected>2026/2027</option>
                         <option>2027/2028</option>
@@ -335,69 +341,69 @@
                 </div>
                 <!-- passport -->
                 <div>
-                  <span class="flabel">Passport Photograph</span>
+                  <span class="flabel" data-i18n="wizard.passportLabel">Passport Photograph</span>
                   <div id="photoBox" class="relative mx-auto flex aspect-[3/4] w-full max-w-[190px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-med">
                     <img id="photoPreview" class="absolute inset-0 hidden h-full w-full object-cover" alt="Passport preview" />
                     <span id="photoPlaceholder" class="px-3">
                       <svg class="mx-auto h-10 w-10 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.2-3 3.6-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/></svg>
-                      <span class="mt-2 block text-xs font-semibold text-navy">Tap to upload photo</span>
-                      <span class="mt-0.5 block text-[11px] text-slate-400">Attach 2 recent passports</span>
+                      <span class="mt-2 block text-xs font-semibold text-navy" data-i18n="wizard.photoUpload">Tap to upload photo</span>
+                      <span class="mt-0.5 block text-[11px] text-slate-400" data-i18n="wizard.photoAttachNote">Attach 2 recent passports</span>
                     </span>
                   </div>
                   <input type="file" id="f_photo" accept="image/*" class="sr-only" />
-                  <button type="button" id="photoRemove" class="mx-auto mt-2 hidden text-xs font-semibold text-red-600 hover:underline">Remove photo</button>
+                  <button type="button" id="photoRemove" class="mx-auto mt-2 hidden text-xs font-semibold text-red-600 hover:underline" data-i18n="wizard.photoRemove">Remove photo</button>
                 </div>
               </div>
             </div>
 
             <!-- STEP 2 -->
             <div class="wpanel hidden px-5 py-6 sm:px-7" data-step="2">
-              <h3 class="font-display text-lg font-bold text-navy">Section A — Applicant Personal Details</h3>
+              <h3 class="font-display text-lg font-bold text-navy" data-i18n="wizard.sectionA">Section A — Applicant Personal Details</h3>
               <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                <div class="sm:col-span-2"><label class="flabel" for="f_fullname">Full Name <span class="req">*</span></label><input id="f_fullname" class="field" placeholder="e.g. Amina Yusuf Bello" autocomplete="name" /></div>
-                <div><label class="flabel" for="f_gender">Gender <span class="req">*</span></label>
-                  <select id="f_gender" class="field"><option value="">— Select —</option><option>Male</option><option>Female</option></select></div>
-                <div><label class="flabel" for="f_dob">Date of Birth</label><input id="f_dob" type="date" class="field" /></div>
-                <div><label class="flabel" for="f_pob">Place of Birth</label><input id="f_pob" class="field" placeholder="Town / City" /></div>
-                <div><label class="flabel" for="f_nationality">Nationality</label><input id="f_nationality" class="field" value="Nigerian" /></div>
+                <div class="sm:col-span-2"><label class="flabel" for="f_fullname" data-i18n-html="wizard.fullName">Full Name <span class="req">*</span></label><input id="f_fullname" class="field" placeholder="e.g. Amina Yusuf Bello" autocomplete="name" /></div>
+                <div><label class="flabel" for="f_gender" data-i18n-html="wizard.gender">Gender <span class="req">*</span></label>
+                  <select id="f_gender" class="field"><option value="" data-i18n="common.selectDash">— Select —</option><option value="Male" data-i18n="wizard.genderMale">Male</option><option value="Female" data-i18n="wizard.genderFemale">Female</option></select></div>
+                <div><label class="flabel" for="f_dob" data-i18n="wizard.dob">Date of Birth</label><input id="f_dob" type="date" class="field" /></div>
+                <div><label class="flabel" for="f_pob" data-i18n="wizard.pob">Place of Birth</label><input id="f_pob" class="field" placeholder="Town / City" data-i18n-placeholder="wizard.pobPlaceholder" /></div>
+                <div><label class="flabel" for="f_nationality" data-i18n="wizard.nationality">Nationality</label><input id="f_nationality" class="field" value="Nigerian" /></div>
                 <div><label class="flabel" for="f_lga">LGA</label><input id="f_lga" class="field" placeholder="e.g. Madobi" /></div>
-                <div><label class="flabel" for="f_state">State</label><input id="f_state" class="field" value="Kano" /></div>
-                <div><label class="flabel" for="f_phone">Phone Number <span class="req">*</span></label><input id="f_phone" type="tel" class="field" placeholder="e.g. 0803 000 0000" autocomplete="tel" /></div>
-                <div><label class="flabel" for="f_email">Email Address <span class="req">*</span></label><input id="f_email" type="email" class="field" placeholder="you@example.com" autocomplete="email" /></div>
-                <div class="sm:col-span-2"><label class="flabel" for="f_address">Residential Address</label><textarea id="f_address" rows="2" class="field" placeholder="House / street, area, town"></textarea></div>
+                <div><label class="flabel" for="f_state" data-i18n="wizard.state">State</label><input id="f_state" class="field" value="Kano" /></div>
+                <div><label class="flabel" for="f_phone" data-i18n-html="common.phoneNumber">Phone Number <span class="req">*</span></label><input id="f_phone" type="tel" class="field" placeholder="e.g. 0803 000 0000" autocomplete="tel" /></div>
+                <div><label class="flabel" for="f_email" data-i18n-html="wizard.emailAddress">Email Address <span class="req">*</span></label><input id="f_email" type="email" class="field" placeholder="you@example.com" autocomplete="email" /></div>
+                <div class="sm:col-span-2"><label class="flabel" for="f_address" data-i18n="wizard.address">Residential Address</label><textarea id="f_address" rows="2" class="field" placeholder="House / street, area, town" data-i18n-placeholder="wizard.addressPlaceholder"></textarea></div>
               </div>
             </div>
 
             <!-- STEP 3 -->
             <div class="wpanel hidden px-5 py-6 sm:px-7" data-step="3">
-              <h3 class="font-display text-lg font-bold text-navy">Section B — Parent / Guardian Details</h3>
+              <h3 class="font-display text-lg font-bold text-navy" data-i18n="wizard.sectionB">Section B — Parent / Guardian Details</h3>
               <div class="mt-5 grid gap-5 sm:grid-cols-2">
-                <div class="sm:col-span-2"><label class="flabel" for="g_name">Parent/Guardian Full Name <span class="req">*</span></label><input id="g_name" class="field" placeholder="e.g. Yusuf Bello" /></div>
-                <div><label class="flabel" for="g_phone">Phone Number <span class="req">*</span></label><input id="g_phone" type="tel" class="field" placeholder="e.g. 0706 000 0000" /></div>
+                <div class="sm:col-span-2"><label class="flabel" for="g_name" data-i18n-html="wizard.guardianFullName">Parent/Guardian Full Name <span class="req">*</span></label><input id="g_name" class="field" placeholder="e.g. Yusuf Bello" /></div>
+                <div><label class="flabel" for="g_phone" data-i18n-html="common.phoneNumber">Phone Number <span class="req">*</span></label><input id="g_phone" type="tel" class="field" placeholder="e.g. 0706 000 0000" /></div>
                 <div><label class="flabel" for="g_email">Email</label><input id="g_email" type="email" class="field" placeholder="guardian@example.com" /></div>
-                <div><label class="flabel" for="g_occupation">Occupation</label><input id="g_occupation" class="field" placeholder="e.g. Trader, Civil Servant…" /></div>
-                <div><span class="flabel">Relationship</span><input id="g_relation" class="field" placeholder="e.g. Father, Mother, Uncle" /></div>
-                <div class="sm:col-span-2"><label class="flabel" for="g_address">Residential Address</label><textarea id="g_address" rows="2" class="field"></textarea></div>
+                <div><label class="flabel" for="g_occupation" data-i18n="wizard.occupation">Occupation</label><input id="g_occupation" class="field" placeholder="e.g. Trader, Civil Servant…" data-i18n-placeholder="wizard.occupationPlaceholder" /></div>
+                <div><span class="flabel" data-i18n="wizard.relationship">Relationship</span><input id="g_relation" class="field" placeholder="e.g. Father, Mother, Uncle" data-i18n-placeholder="wizard.relationshipPlaceholder" /></div>
+                <div class="sm:col-span-2"><label class="flabel" for="g_address" data-i18n="wizard.address">Residential Address</label><textarea id="g_address" rows="2" class="field"></textarea></div>
               </div>
             </div>
 
             <!-- STEP 4 -->
             <div class="wpanel hidden px-5 py-6 sm:px-7" data-step="4">
               <h3 class="font-display text-lg font-bold text-navy" id="eduHeading">Educational Background</h3>
-              <p id="eduOptionalNote" class="mt-1 hidden text-xs text-slate-500">Optional — fill in a previous school attended (if any) or skip to Continue.</p>
+              <p id="eduOptionalNote" class="mt-1 hidden text-xs text-slate-500" data-i18n="wizard.eduOptionalNote">Optional — fill in a previous school attended (if any) or skip to Continue.</p>
               <div class="tbl-scroll mt-4 rounded-xl border border-slate-200">
                 <table class="w-full text-left">
                   <thead><tr class="bg-navy text-white">
                     <th class="px-3 py-2.5 text-xs font-bold">S/N</th>
-                    <th class="px-3 py-2.5 text-xs font-bold">NAME OF SCHOOL ATTENDED</th>
-                    <th class="px-3 py-2.5 text-xs font-bold">DATE OF ATTENDANCE</th>
-                    <th class="px-3 py-2.5 text-xs font-bold">CERTIFICATE OBTAINED</th>
+                    <th class="px-3 py-2.5 text-xs font-bold" data-i18n="wizard.schoolColName">NAME OF SCHOOL ATTENDED</th>
+                    <th class="px-3 py-2.5 text-xs font-bold" data-i18n="wizard.schoolColDate">DATE OF ATTENDANCE</th>
+                    <th class="px-3 py-2.5 text-xs font-bold" data-i18n="wizard.schoolColCert">CERTIFICATE OBTAINED</th>
                     <th class="px-3 py-2.5"></th>
                   </tr></thead>
                   <tbody id="schoolsBody"></tbody>
                 </table>
               </div>
-              <button type="button" id="addSchoolBtn" class="btn btn-outline mt-3 !py-2 text-xs">+ Add School (max 5)</button>
+              <button type="button" id="addSchoolBtn" class="btn btn-outline mt-3 !py-2 text-xs" data-i18n="wizard.addSchool">+ Add School (max 5)</button>
 
               <h3 id="certHeading" class="mt-8 font-display text-lg font-bold text-navy"><span id="certTitle">Details of Certificate Obtained with Grade</span> <span id="certSub" class="text-xs font-medium text-slate-400">(WAEC / NECO — up to 2 sittings)</span></h3>
               <div id="sittingsWrap" class="mt-4 grid gap-6 lg:grid-cols-2"></div>
@@ -406,48 +412,48 @@
 
             <!-- STEP 5 -->
             <div class="wpanel hidden px-5 py-6 sm:px-7" data-step="5">
-              <h3 class="font-display text-lg font-bold text-navy">Review Your Application</h3>
+              <h3 class="font-display text-lg font-bold text-navy" data-i18n="wizard.reviewTitle">Review Your Application</h3>
               <div id="reviewBox" class="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2"></div>
 
-              <h3 class="mt-7 text-center font-display text-base font-bold uppercase tracking-wide text-med">Applicant Statement<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">Please read the statement below and sign</span></h3>
+              <h3 class="mt-7 text-center font-display text-base font-bold uppercase tracking-wide text-med" data-i18n-html="wizard.statementHeading">Applicant Statement<br /><span class="text-xs font-semibold normal-case tracking-normal text-slate-400">Please read the statement below and sign</span></h3>
               <p id="statementText" class="mx-auto mt-3 max-w-2xl rounded-xl border border-med/30 bg-med-light/60 p-4 text-center text-[15px] leading-relaxed text-slate-700">
                 “I certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.”
               </p>
               <div class="mx-auto mt-5 grid max-w-2xl gap-5 sm:grid-cols-[1fr_200px]">
-                <div><label class="flabel" for="f_signature">Applicant Signature (type full name) <span class="req">*</span></label><input id="f_signature" class="field" placeholder="Type your full name to sign" /></div>
-                <div><label class="flabel" for="f_signdate">Date</label><input id="f_signdate" type="date" class="field" /></div>
+                <div><label class="flabel" for="f_signature" data-i18n-html="wizard.signatureLabel">Applicant Signature (type full name) <span class="req">*</span></label><input id="f_signature" class="field" placeholder="Type your full name to sign" data-i18n-placeholder="wizard.signaturePlaceholder" /></div>
+                <div><label class="flabel" for="f_signdate" data-i18n="wizard.date">Date</label><input id="f_signdate" type="date" class="field" /></div>
               </div>
               <label class="mx-auto mt-4 flex max-w-2xl cursor-pointer items-start gap-3 text-sm text-slate-600">
                 <input id="f_agree" type="checkbox" class="mt-0.5 h-5 w-5 shrink-0 rounded accent-[#0D8A43]" />
-                <span>I have read and agree to the applicant statement above.</span>
+                <span data-i18n="wizard.agree">I have read and agree to the applicant statement above.</span>
               </label>
             </div>
 
             <!-- footer buttons -->
             <div class="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-7">
-              <button type="button" id="wBack" class="btn btn-outline">← Back</button>
+              <button type="button" id="wBack" class="btn btn-outline" data-i18n="common.back">← Back</button>
               <span id="wStepLabel" class="text-xs font-semibold text-slate-400">Step 1 of 5</span>
-              <button type="button" id="wNext" class="btn btn-green">Continue →</button>
-              <button type="submit" id="wSubmit" class="btn btn-orange hidden">Submit Application ✓</button>
+              <button type="button" id="wNext" class="btn btn-green" data-i18n="wizard.continue">Continue →</button>
+              <button type="submit" id="wSubmit" class="btn btn-orange hidden" data-i18n="wizard.submit">Submit Application ✓</button>
             </div>
           </form>
         </div>
 
         <!-- saved draft hint -->
-        <p class="mt-3 text-center text-xs text-slate-400">Your progress on this device is saved automatically as you type.</p>
+        <p class="mt-3 text-center text-xs text-slate-400" data-i18n="wizard.draftHint">Your progress on this device is saved automatically as you type.</p>
 
         <!-- SUCCESS / SLIP -->
         <div id="successPanel" class="mt-8 hidden overflow-hidden rounded-2xl bg-white shadow-card">
           <div class="bg-med px-6 py-5 text-center text-white">
-            <p class="font-display text-xl font-extrabold">Application Submitted Successfully!</p>
-            <p class="mt-1 text-sm text-white/85">Your reference number is <strong id="successRef" class="rounded bg-white/20 px-2 py-0.5"></strong></p>
+            <p class="font-display text-xl font-extrabold" data-i18n="wizard.successTitle">Application Submitted Successfully!</p>
+            <p class="mt-1 text-sm text-white/85"><span data-i18n="wizard.successRefLabel">Your reference number is</span> <strong id="successRef" class="rounded bg-white/20 px-2 py-0.5"></strong></p>
             <p id="successOfficeNote" class="mt-1 text-xs text-white/70">Print this slip and bring it with 2 recent passport photographs to the college office. Application fee: ₦5,000 (non-refundable).</p>
           </div>
           <div class="flex flex-wrap justify-center gap-3 px-6 pt-5">
-            <button type="button" id="backToFormBtn" class="btn btn-outline">← Back</button>
-            <button id="printSlipBtn" class="btn btn-primary">Print / Save Slip</button>
+            <button type="button" id="backToFormBtn" class="btn btn-outline" data-i18n="common.back">← Back</button>
+            <button id="printSlipBtn" class="btn btn-primary" data-i18n="wizard.printSlip">Print / Save Slip</button>
             <button id="viewAdminBtn2" class="btn btn-outline">View in Admin Panel</button>
-            <button id="newAppBtn" class="btn btn-green">Submit Another Application</button>
+            <button id="newAppBtn" class="btn btn-green" data-i18n="wizard.newApp">Submit Another Application</button>
           </div>
           <div class="p-4 sm:p-6"><div id="slipPreview" class="mx-auto max-w-3xl"></div></div>
         </div>
@@ -457,27 +463,27 @@
     <section data-view="results" hidden>
       <div class="bg-navy py-10">
         <div class="mx-auto max-w-7xl px-4">
-          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl">Student Result Checker</h1>
-          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">Nursery, Primary &amp; Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — look up a pupil's termly report sheet.</p>
+          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl" data-i18n="results.title">Student Result Checker</h1>
+          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base" data-i18n="results.sub">Nursery, Primary &amp; Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — look up a pupil's termly report sheet.</p>
         </div>
       </div>
       <div class="mx-auto max-w-5xl px-4 py-10">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <button type="button" id="resultsBackBtn" class="btn btn-outline !py-2">← Back</button>
-          <span class="text-xs text-slate-500">Enter a pupil's ID or name, or tap Load Demo Result.</span>
+          <button type="button" id="resultsBackBtn" class="btn btn-outline !py-2" data-i18n="common.back">← Back</button>
+          <span class="text-xs text-slate-500" data-i18n="results.hint">Enter a pupil's ID or name, or tap Load Demo Result.</span>
         </div>
         <div class="rounded-2xl bg-white p-6 shadow-card">
           <form id="resultForm" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div><label class="flabel" for="r_id">Student ID / Name</label><input id="r_id" class="field" placeholder="e.g. AMCS/2026/001" /></div>
-            <div><label class="flabel" for="r_class">Class</label><select id="r_class" class="field"><option value="">All classes</option></select></div>
-            <div><label class="flabel" for="r_term">Term</label>
+            <div><label class="flabel" for="r_id" data-i18n="results.studentId">Student ID / Name</label><input id="r_id" class="field" placeholder="e.g. AMCS/2026/001" /></div>
+            <div><label class="flabel" for="r_class" data-i18n="results.class">Class</label><select id="r_class" class="field"><option value="" data-i18n="results.allClasses">All classes</option></select></div>
+            <div><label class="flabel" for="r_term" data-i18n="results.term">Term</label>
               <select id="r_term" class="field"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></div>
             <div><label class="flabel" for="r_session">Session</label>
               <select id="r_session" class="field"><option>2025/2026</option><option>2024/2025</option><option>2026/2027</option></select></div>
             <div class="flex flex-wrap items-end gap-2.5 sm:col-span-2 lg:col-span-4">
               <button type="submit" class="btn btn-green !px-6">Check Result</button>
-              <button type="button" id="loadDemo" class="btn btn-outline">Load Demo Result</button>
-              <p class="text-xs text-slate-400">Demo: <strong class="text-navy">AMCS/2026/001</strong> · Fatima Auwal Bello, JSS 2</p>
+              <button type="button" id="loadDemo" class="btn btn-outline" data-i18n="results.loadDemo">Load Demo Result</button>
+              <p class="text-xs text-slate-400" data-i18n-html="results.demoHint">Demo: <strong class="text-navy">AMCS/2026/001</strong> · Fatima Auwal Bello, JSS 2</p>
             </div>
           </form>
           <div id="resultError" class="mt-4 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"></div>
@@ -485,9 +491,9 @@
 
         <div id="reportWrap" class="mt-8 hidden">
           <div class="mb-4 flex flex-wrap items-center gap-3">
-            <button id="printReportBtn" class="btn btn-primary">Print / Save as PDF</button>
-            <button type="button" id="reportBackBtn" class="btn btn-outline">← Back to Search</button>
-            <span class="text-sm text-slate-500">Totals &amp; grades are calculated automatically (C.A. /40 + Exam /60).</span>
+            <button id="printReportBtn" class="btn btn-primary" data-i18n="results.printReport">Print / Save as PDF</button>
+            <button type="button" id="reportBackBtn" class="btn btn-outline" data-i18n="common.backToSearch">← Back to Search</button>
+            <span class="text-sm text-slate-500" data-i18n="results.totalsNote">Totals &amp; grades are calculated automatically (C.A. /40 + Exam /60).</span>
           </div>
           <div id="reportSheet" class="overflow-x-auto rounded-2xl shadow-card"></div>
         </div>
@@ -498,10 +504,10 @@
       <div class="bg-navy py-10">
         <div class="mx-auto max-w-7xl px-4">
           <div class="mb-4">
-            <button type="button" id="contactBackBtn" class="inline-flex items-center gap-2 min-h-[40px] rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">← Back</button>
+            <button type="button" id="contactBackBtn" class="inline-flex items-center gap-2 min-h-[40px] rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50" data-i18n="common.back">← Back</button>
           </div>
-          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl">Campuses &amp; Contact</h1>
-          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">Visit either campus, call us, or send an enquiry — we usually respond within one working day.</p>
+          <h1 class="font-display text-3xl font-extrabold text-white sm:text-4xl" data-i18n="contact.title">Campuses &amp; Contact</h1>
+          <p class="mt-2 max-w-2xl text-sm text-white/75 sm:text-base" data-i18n="contact.sub">Visit either campus, call us, or send an enquiry — we usually respond within one working day.</p>
         </div>
       </div>
       <div class="mx-auto max-w-7xl px-4 py-10">
@@ -509,21 +515,21 @@
           <article class="overflow-hidden rounded-2xl bg-white shadow-card">
             <img src="/images/lab.jpg" alt="College campus" class="h-44 w-full object-cover" />
             <div class="p-6">
-              <span class="rounded-full bg-med px-3 py-1 text-[11px] font-bold tracking-wide text-white">COLLEGE CAMPUS</span>
+              <span class="rounded-full bg-med px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="contact.collegeBadge">COLLEGE CAMPUS</span>
               <h3 class="mt-3 font-display text-lg font-bold text-navy">College of Health Sciences &amp; Technology</h3>
               <p class="mt-1.5 text-sm leading-relaxed text-slate-500">Madobi L.G.A., Adjacent Musubahu Petrol Station,<br />Kano State, Nigeria</p>
-              <p class="mt-2 text-sm text-slate-500">Diploma &amp; Remedial programmes · Full-time (Mon–Fri) · Part-time (Fri–Sun)</p>
-              <button type="button" data-open-apply class="btn btn-orange mt-4">Apply for Admission</button>
+              <p class="mt-2 text-sm text-slate-500" data-i18n="contact.collegeSummary">Diploma &amp; Remedial programmes · Full-time (Mon–Fri) · Part-time (Fri–Sun)</p>
+              <button type="button" data-open-apply class="btn btn-orange mt-4"><span data-i18n="nav.applyForAdmission">Apply for Admission</span></button>
             </div>
           </article>
           <article class="overflow-hidden rounded-2xl bg-white shadow-card">
             <img src="/images/pupils.jpg" alt="School campus" class="h-44 w-full object-cover" />
             <div class="p-6">
-              <span class="rounded-full bg-accent px-3 py-1 text-[11px] font-bold tracking-wide text-white">SCHOOL CAMPUS</span>
+              <span class="rounded-full bg-accent px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="contact.schoolBadge">SCHOOL CAMPUS</span>
               <h3 class="mt-3 font-display text-lg font-bold text-navy">Nursery, Primary &amp; Secondary School + Islamiyya</h3>
               <p class="mt-1.5 text-sm leading-relaxed text-slate-500">Zuwo, Kiru L.G.A.,<br />Kano State, Nigeria</p>
-              <p class="mt-2 text-sm text-slate-500">Nursery to SSS, plus Islamiyya section (Qur'an, Hadith, Huruff, Hisnul Muslim)</p>
-              <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><button type="button" data-open-apply class="btn btn-orange">Apply for Admission</button><a href="#/results" class="text-xs font-semibold text-slate-500 hover:text-accent">Check Result</a></div>
+              <p class="mt-2 text-sm text-slate-500" data-i18n="contact.schoolSummary">Nursery to SSS, plus Islamiyya section (Qur'an, Hadith, Huruff, Hisnul Muslim)</p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><button type="button" data-open-apply class="btn btn-orange"><span data-i18n="nav.applyForAdmission">Apply for Admission</span></button><a href="#/results" class="text-xs font-semibold text-slate-500 hover:text-accent" data-i18n="nav.checkResult">Check Result</a></div>
             </div>
           </article>
         </div>
@@ -532,35 +538,35 @@
           <div class="space-y-4 lg:col-span-2">
             <a href="tel:+2347061966143" class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift">
               <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy text-white"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13 1 .36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.85.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg></span>
-              <span><span class="block text-xs font-bold tracking-wide text-slate-400">CALL US</span><span class="font-display font-bold text-navy">07061966143 · 07030582894</span></span>
+              <span><span class="block text-xs font-bold tracking-wide text-slate-400" data-i18n="contact.callUs">CALL US</span><span class="font-display font-bold text-navy">07061966143 · 07030582894</span></span>
             </a>
             <a href="https://wa.me/2347061966143?text=Hello%20AMCOHSAT%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener" class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift">
               <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-med text-white font-display text-lg font-bold">W</span>
-              <span><span class="block text-xs font-bold tracking-wide text-slate-400">WHATSAPP ENQUIRY</span><span class="font-display font-bold text-navy">Chat with the school office →</span></span>
+              <span><span class="block text-xs font-bold tracking-wide text-slate-400" data-i18n="contact.whatsappEnquiry">WHATSAPP ENQUIRY</span><span class="font-display font-bold text-navy" data-i18n="contact.whatsappChat">Chat with the school office →</span></span>
             </a>
             <a href="mailto:Amcohsat24@gmail.com" class="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-card transition hover:shadow-lift">
               <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-white"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
               <span class="min-w-0"><span class="block text-xs font-bold tracking-wide text-slate-400">EMAIL</span><span class="block truncate font-display font-bold text-navy">Amcohsat24@gmail.com</span></span>
             </a>
             <div class="rounded-2xl bg-navy p-5 text-white">
-              <p class="font-display font-bold">Office Hours</p>
-              <p class="mt-1 text-sm text-white/80">Monday – Friday: 8:00am – 4:00pm<br />Saturday: 9:00am – 1:00pm</p>
-              <p class="mt-3 text-sm"><span class="font-bold text-accent">Motto:</span> Health is Wealth · RC. 8157490</p>
+              <p class="font-display font-bold" data-i18n="contact.officeHours">Office Hours</p>
+              <p class="mt-1 text-sm text-white/80" data-i18n-html="contact.hoursLines">Monday – Friday: 8:00am – 4:00pm<br />Saturday: 9:00am – 1:00pm</p>
+              <p class="mt-3 text-sm"><span class="font-bold text-accent" data-i18n="contact.mottoLabel">Motto:</span> <span data-i18n="nav.mottoShort">Health is Wealth</span> · RC. 8157490</p>
             </div>
           </div>
 
           <form id="contactForm" class="rounded-2xl bg-white p-6 shadow-card lg:col-span-3">
-            <h3 class="font-display text-lg font-bold text-navy">Send an Enquiry</h3>
-            <p class="mt-1 text-sm text-slate-500">Questions about admission, fees or school enrolment? Send us a message.</p>
+            <h3 class="font-display text-lg font-bold text-navy" data-i18n="contact.formTitle">Send an Enquiry</h3>
+            <p class="mt-1 text-sm text-slate-500" data-i18n="contact.formSub">Questions about admission, fees or school enrolment? Send us a message.</p>
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
-              <div><label class="flabel" for="c_name">Your Name <span class="req">*</span></label><input id="c_name" class="field" placeholder="Full name" /></div>
-              <div><label class="flabel" for="c_phone">Phone Number <span class="req">*</span></label><input id="c_phone" type="tel" class="field" placeholder="e.g. 0803 000 0000" /></div>
-              <div class="sm:col-span-2"><label class="flabel" for="c_topic">Enquiry About</label>
-                <select id="c_topic" class="field"><option>College Admission (Diploma / Remedial)</option><option>Nursery / Primary / Secondary Enrolment</option><option>Islamiyya Section</option><option>Fees &amp; Payment</option><option>Other</option></select></div>
-              <div class="sm:col-span-2"><label class="flabel" for="c_msg">Message <span class="req">*</span></label><textarea id="c_msg" rows="4" class="field" placeholder="Write your message…"></textarea></div>
+              <div><label class="flabel" for="c_name" data-i18n-html="contact.yourName">Your Name <span class="req">*</span></label><input id="c_name" class="field" placeholder="Full name" data-i18n-placeholder="contact.yourNamePlaceholder" /></div>
+              <div><label class="flabel" for="c_phone" data-i18n-html="common.phoneNumber">Phone Number <span class="req">*</span></label><input id="c_phone" type="tel" class="field" placeholder="e.g. 0803 000 0000" /></div>
+              <div class="sm:col-span-2"><label class="flabel" for="c_topic" data-i18n="contact.enquiryAbout">Enquiry About</label>
+                <select id="c_topic" class="field"><option value="College Admission (Diploma / Remedial)" data-i18n="contact.topic1">College Admission (Diploma / Remedial)</option><option value="Nursery / Primary / Secondary Enrolment" data-i18n="contact.topic2">Nursery / Primary / Secondary Enrolment</option><option value="Islamiyya Section" data-i18n="contact.topic3">Islamiyya Section</option><option value="Fees &amp; Payment" data-i18n="contact.topic4">Fees &amp; Payment</option><option value="Other" data-i18n="contact.topic5">Other</option></select></div>
+              <div class="sm:col-span-2"><label class="flabel" for="c_msg" data-i18n-html="contact.message">Message <span class="req">*</span></label><textarea id="c_msg" rows="4" class="field" placeholder="Write your message…" data-i18n-placeholder="contact.messagePlaceholder"></textarea></div>
             </div>
-            <div id="contactDone" class="mt-4 hidden rounded-xl bg-med-light px-4 py-3 text-sm font-semibold text-med-dark">Thank you! Your message has been recorded. We will call you back shortly — or continue faster on WhatsApp.</div>
-            <button type="submit" class="btn btn-green mt-5 !px-6">Send Enquiry</button>
+            <div id="contactDone" class="mt-4 hidden rounded-xl bg-med-light px-4 py-3 text-sm font-semibold text-med-dark" data-i18n="contact.done">Thank you! Your message has been recorded. We will call you back shortly — or continue faster on WhatsApp.</div>
+            <button type="submit" class="btn btn-green mt-5 !px-6" data-i18n="contact.send">Send Enquiry</button>
           </form>
         </div>
       </div>
@@ -578,21 +584,21 @@
             <span class="block text-[11px] text-white/60">Health Sciences &amp; Technology</span>
           </span>
         </div>
-        <p class="mt-4 text-sm leading-relaxed text-white/70">Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — together with its Nursery, Primary, Secondary &amp; Islamiyya School.</p>
-        <p class="mt-3 inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-widest text-accent">✚ HEALTH IS WEALTH</p>
+        <p class="mt-4 text-sm leading-relaxed text-white/70" data-i18n="footer.desc">Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — together with its Nursery, Primary, Secondary &amp; Islamiyya School.</p>
+        <p class="mt-3 inline-block rounded-full bg-white/10 px-3 py-1 text-xs font-bold tracking-widest text-accent" data-i18n="nav.motto">✚ HEALTH IS WEALTH</p>
       </div>
       <div>
         <h4 class="font-display text-sm font-bold tracking-wider text-white">QUICK LINKS</h4>
         <ul class="mt-3 space-y-2 text-sm text-white/70">
-          <li><a href="#/home" class="hover:text-accent">Home</a></li>
-          <li><a href="#/programs" class="hover:text-accent">Programs &amp; Courses</a></li>
-          <li><a href="#/admissions" class="hover:text-accent">Online Admission</a></li>
-          <li><a href="#/results" class="hover:text-accent">Check Result</a></li>
-          <li><a href="#/contact" class="hover:text-accent">Campuses &amp; Contact</a></li>
+          <li><a href="#/home" class="hover:text-accent" data-i18n="nav.home">Home</a></li>
+          <li><a href="#/programs" class="hover:text-accent" data-i18n="programs.title">Programs &amp; Courses</a></li>
+          <li><a href="#/admissions" class="hover:text-accent" data-i18n="footer.onlineAdmission">Online Admission</a></li>
+          <li><a href="#/results" class="hover:text-accent" data-i18n="nav.checkResult">Check Result</a></li>
+          <li><a href="#/contact" class="hover:text-accent" data-i18n="contact.title">Campuses &amp; Contact</a></li>
         </ul>
       </div>
       <div>
-        <h4 class="font-display text-sm font-bold tracking-wider text-white">OUR PROGRAMMES</h4>
+        <h4 class="font-display text-sm font-bold tracking-wider text-white" data-i18n="footer.programmesTitle">OUR PROGRAMMES</h4>
         <ul class="mt-3 space-y-2 text-sm text-white/70">
           <li>Diploma in Community Health (CHEW &amp; J-CHEW)</li>
           <li>Medical Science Laboratory Technician</li>
@@ -603,18 +609,18 @@
         </ul>
       </div>
       <div>
-        <h4 class="font-display text-sm font-bold tracking-widest text-white">CONTACT</h4>
+        <h4 class="font-display text-sm font-bold tracking-widest text-white" data-i18n="footer.contactTitle">CONTACT</h4>
         <div class="mt-4 space-y-4 text-sm">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50">College</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50" data-i18n="footer.collegeLabel">College</p>
             <p class="mt-1.5 leading-relaxed text-white/85">Madobi L.G.A., Adjacent Musubahu Petrol Station, Kano</p>
           </div>
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50">School</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50" data-i18n="footer.schoolLabel">School</p>
             <p class="mt-1.5 leading-relaxed text-white/85">Zuwo, Kiru L.G.A., Kano State</p>
           </div>
           <div class="border-t border-white/10 pt-4">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50">Direct Support</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-white/50" data-i18n="footer.directSupport">Direct Support</p>
             <ul class="mt-2.5 space-y-1.5">
               <li>
                 <a href="tel:+2347061966143" class="group inline-flex min-h-[40px] items-center gap-2.5 rounded-md py-1.5 pr-3 font-medium text-white/90 tabular-nums transition hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
@@ -638,7 +644,7 @@
             <div class="mt-4">
               <a href="https://wa.me/2347061966143?text=Hello%20AMCOHSAT%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener noreferrer" class="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-emerald-400/50 bg-[#0D8A43]/25 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:border-emerald-300 hover:bg-[#0D8A43]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-navy">
                 <svg class="h-5 w-5 shrink-0 text-emerald-300 transition group-hover:text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                <span>WhatsApp Support</span>
+                <span data-i18n="footer.whatsappSupport">WhatsApp Support</span>
               </a>
             </div>
           </div>
@@ -647,8 +653,8 @@
     </div>
     <div class="border-t border-white/10">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-4 text-center text-xs text-white/55 sm:justify-between sm:text-left">
-        <p>© <span id="year"></span> Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). All rights reserved.</p>
-        <p>RC. 8157490 · Health is Wealth<br /><span class="text-white/50">Madobi &amp; Zuwo Campuses · Kano State, Nigeria</span></p>
+        <p>© <span id="year"></span> <span data-i18n="footer.copyrightTail">Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). All rights reserved.</span></p>
+        <p>RC. 8157490 · <span data-i18n="nav.mottoShort">Health is Wealth</span><br /><span class="text-white/50" data-i18n="footer.locations">Madobi &amp; Zuwo Campuses · Kano State, Nigeria</span></p>
       </div>
     </div>
   </footer>
@@ -664,7 +670,7 @@
         <h3 class="font-display text-base font-bold text-navy">Admin View — Submitted Applications</h3>
         <p class="text-xs text-slate-400">Applications are stored on this device (browser storage).</p>
       </div>
-      <button type="button" data-close-admin class="ml-auto btn btn-outline !px-3 !py-1.5 text-xs">← Back</button>
+      <button type="button" data-close-admin class="ml-auto btn btn-outline !px-3 !py-1.5 text-xs" data-i18n="common.back">← Back</button>
       <button type="button" data-close-admin class="rounded-full bg-slate-100 p-2 text-slate-500 hover:bg-slate-200" aria-label="Close">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -681,7 +687,7 @@
       <img src="/images/logo.jpg" alt="AMCOHSAT crest" class="h-11 w-auto shrink-0 rounded object-contain" />
       <div class="min-w-0">
         <p class="truncate font-display text-[15px] font-extrabold text-navy">AMRAT COLLEGE</p>
-        <p class="truncate text-[11px] text-slate-500">AMCOHSAT, Kano · <span class="font-semibold text-med">Health is Wealth</span></p>
+        <p class="truncate text-[11px] text-slate-500">AMCOHSAT, Kano · <span class="font-semibold text-med" data-i18n="nav.mottoShort">Health is Wealth</span></p>
       </div>
       <button type="button" data-close-drawer aria-label="Close menu" class="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-navy">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -689,17 +695,23 @@
     </div>
 
     <div class="flex-1 overflow-y-auto px-4 py-4">
+      <div class="mb-4 flex items-center justify-between gap-3 px-1">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400" data-i18n="lang.label">Language</span>
+        <div class="lang-pill" role="group" aria-label="Language / Harshe">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" data-set-lang="ha" aria-pressed="false">HA</button>
+        </div>
+      </div>
       <nav aria-label="Drawer navigation" class="space-y-1">
-        <a href="#/home" data-route="home" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100">Home <span class="text-slate-400" aria-hidden="true">→</span></a>
-        <a href="#/programs" data-route="programs" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100">Programs <span class="text-slate-400" aria-hidden="true">→</span></a>
-        <a href="#/contact" data-route="contact" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100">Campuses <span class="text-slate-400" aria-hidden="true">→</span></a>
-        <a href="#/results" data-route="results" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100">Check Result <span class="text-slate-400" aria-hidden="true">→</span></a>
+        <a href="#/home" data-route="home" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100"><span data-i18n="nav.home">Home</span> <span class="text-slate-400" aria-hidden="true">→</span></a>
+        <a href="#/programs" data-route="programs" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100"><span data-i18n="nav.programs">Programs</span> <span class="text-slate-400" aria-hidden="true">→</span></a>
+        <a href="#/contact" data-route="contact" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100"><span data-i18n="nav.campuses">Campuses</span> <span class="text-slate-400" aria-hidden="true">→</span></a>
+        <a href="#/results" data-route="results" class="drawer-link flex items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold text-navy transition hover:bg-slate-100"><span data-i18n="nav.checkResult">Check Result</span> <span class="text-slate-400" aria-hidden="true">→</span></a>
       </nav>
 
-      <button type="button" data-open-apply class="btn btn-orange mt-4 w-full !py-3">Apply for Admission</button>
+      <button type="button" data-open-apply class="btn btn-orange mt-4 w-full !py-3"><span data-i18n="nav.applyForAdmission">Apply for Admission</span></button>
 
       <div class="mt-6 border-t border-slate-100 pt-5">
-        <p class="px-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">Contact Numbers</p>
+        <p class="px-1 text-[11px] font-bold uppercase tracking-widest text-slate-400" data-i18n="drawer.contactNumbers">Contact Numbers</p>
         <ul class="mt-2.5 space-y-1.5 text-sm">
           <li><a href="tel:+2347061966143" class="flex items-center gap-3 rounded-xl px-2 py-2 font-semibold text-navy transition hover:bg-slate-50 hover:text-med"><svg class="h-4 w-4 shrink-0 text-med" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13 1 .36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.85.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>07061966143</a></li>
           <li><a href="tel:+2347030582894" class="flex items-center gap-3 rounded-xl px-2 py-2 font-semibold text-navy transition hover:bg-slate-50 hover:text-med"><svg class="h-4 w-4 shrink-0 text-med" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13 1 .36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.85.57 2.8.7A2 2 0 0 1 22 16.9Z"/></svg>07030582894</a></li>
@@ -708,14 +720,14 @@
         <a href="https://wa.me/2347061966143?text=Hello%20AMCOHSAT%2C%20I%20would%20like%20to%20make%20an%20enquiry." target="_blank" rel="noopener"
           class="btn mt-4 w-full !bg-med !text-white hover:!bg-med-dark shadow-card">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-1.9 1.4-.5.1-1.1.2-3.2-.7-2.7-1.1-4.4-3.8-4.5-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.3.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.2 1c.3.2.5.3.6.4 0 .2 0 .7-.2 1.2Z"/></svg>
-          WhatsApp Support
+          <span data-i18n="footer.whatsappSupport">WhatsApp Support</span>
         </a>
         <a href="mailto:Amcohsat24@gmail.com" class="mt-3 block px-1 text-center text-xs font-medium text-slate-500 hover:text-navy">Amcohsat24@gmail.com</a>
       </div>
     </div>
 
     <div class="border-t border-slate-100 bg-slate-50 px-5 py-3">
-      <button type="button" data-close-drawer class="btn btn-outline w-full !py-2 text-xs">← Back</button>
+      <button type="button" data-close-drawer class="btn btn-outline w-full !py-2 text-xs" data-i18n="common.back">← Back</button>
       <p class="mt-2 text-center text-[11px] text-slate-500">College: Madobi L.G.A. · School: Zuwo, Kiru L.G.A.</p>
     </div>
   </aside>
@@ -727,9 +739,9 @@
   <div class="relative mx-auto my-[3vh] w-[calc(100%-2rem)] max-w-xl rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:my-[4vh] sm:p-6">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <span class="inline-block rounded-full bg-accent-light px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-accent-dark">ONLINE ADMISSION</span>
-        <h2 id="applyModalTitle" class="mt-2 font-display text-xl font-extrabold text-navy sm:text-2xl">What would you like to apply for?</h2>
-        <p class="mt-1 text-sm text-slate-500">Choose a category to open the 5-step application form with it pre-selected.</p>
+        <span class="inline-block rounded-full bg-accent-light px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-accent-dark" data-i18n="applyModal.eyebrow">ONLINE ADMISSION</span>
+        <h2 id="applyModalTitle" class="mt-2 font-display text-xl font-extrabold text-navy sm:text-2xl" data-i18n="applyModal.title">What would you like to apply for?</h2>
+        <p class="mt-1 text-sm text-slate-500" data-i18n="applyModal.sub">Choose a category to open the 5-step application form with it pre-selected.</p>
       </div>
       <button type="button" data-close-apply aria-label="Close category picker" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-navy">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -743,7 +755,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block font-display text-[16px] font-bold text-navy group-hover:text-accent-dark">Nursery</span>
-          <span class="block text-xs text-slate-500">Nursery 1 &amp; Nursery 2 · Zuwo, Kiru Campus</span>
+          <span class="block text-xs text-slate-500" data-i18n="applyModal.nurseryDesc">Nursery 1 &amp; Nursery 2 · Zuwo, Kiru Campus</span>
         </span>
         <span class="shrink-0 font-bold text-accent" aria-hidden="true">→</span>
       </button>
@@ -754,7 +766,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block font-display text-[16px] font-bold text-navy group-hover:text-accent-dark">Primary</span>
-          <span class="block text-xs text-slate-500">Primary 1 – Primary 6 · Zuwo, Kiru Campus</span>
+          <span class="block text-xs text-slate-500" data-i18n="applyModal.primaryDesc">Primary 1 – Primary 6 · Zuwo, Kiru Campus</span>
         </span>
         <span class="shrink-0 font-bold text-accent" aria-hidden="true">→</span>
       </button>
@@ -765,7 +777,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block font-display text-[16px] font-bold text-navy group-hover:text-accent-dark">Secondary</span>
-          <span class="block text-xs text-slate-500">JSS 1–3 &amp; SSS 1–3 · Zuwo, Kiru Campus</span>
+          <span class="block text-xs text-slate-500" data-i18n="applyModal.secondaryDesc">JSS 1–3 &amp; SSS 1–3 · Zuwo, Kiru Campus</span>
         </span>
         <span class="shrink-0 font-bold text-accent" aria-hidden="true">→</span>
       </button>
@@ -787,15 +799,15 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block font-display text-[16px] font-bold text-navy group-hover:text-accent-dark">Health Sciences</span>
-          <span class="block text-xs text-slate-500">6 diploma programmes + Remedial · Madobi Campus · ₦5,000 fee</span>
+          <span class="block text-xs text-slate-500" data-i18n="applyModal.diplomaDesc">6 diploma programmes + Remedial · Madobi Campus · ₦5,000 fee</span>
         </span>
         <span class="shrink-0 font-bold text-accent" aria-hidden="true">→</span>
       </button>
     </div>
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-      <button type="button" data-apply-back class="btn btn-outline !py-2 text-xs">← Back</button>
-      <p class="text-xs text-slate-500">Questions? Call <a href="tel:+2347061966143" class="font-semibold text-navy hover:underline">07061966143</a> or <a href="tel:+2347030582894" class="font-semibold text-navy hover:underline">07030582894</a></p>
+      <button type="button" data-apply-back class="btn btn-outline !py-2 text-xs" data-i18n="common.back">← Back</button>
+      <p class="text-xs text-slate-500"><span data-i18n="applyModal.questions">Questions? Call</span> <a href="tel:+2347061966143" class="font-semibold text-navy hover:underline">07061966143</a> <span data-i18n="applyModal.or">or</span> <a href="tel:+2347030582894" class="font-semibold text-navy hover:underline">07030582894</a></p>
     </div>
   </div>
 </div>
