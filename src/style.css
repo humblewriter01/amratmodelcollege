@@ -38,11 +38,8 @@ body { -webkit-font-smoothing: antialiased; }
 /* Compact pill on narrow phones (navbar + drawer stay in sync) */
 @media (max-width: 639.98px) {
   .lang-pill { min-height: 40px; }
-  .lang-pill button { min-height: 40px; min-width: 31px; padding-left: 7px; padding-right: 7px; font-size: 12px; }
-  .lang-pill .lang-sep { font-size: 11px; }
-}
-@media (max-width: 389.98px) {
-  .lang-pill button { min-width: 28px; padding-left: 5px; padding-right: 5px; font-size: 11px; }
+  .lang-pill button { min-height: 40px; min-width: 28px; padding-left: 6px; padding-right: 6px; font-size: 11px; }
+  .lang-pill .lang-sep { font-size: 10px; }
 }
 
 /* ---------- slide-over drawer & category modal ---------- */
