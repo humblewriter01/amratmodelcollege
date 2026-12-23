@@ -6,7 +6,7 @@ export default {
       colors: {
         navy: { DEFAULT: '#000B5C', dark: '#000742', deep: '#000333', light: '#1b2a8f' },
         med: { DEFAULT: '#0D8A43', dark: '#0a6e35', light: '#e7f6ee' },
-        accent: { DEFAULT: '#E86F1A', dark: '#c85a10', light: '#fdf0e4' },
+        accent: { DEFAULT: '#E86F1A', dark: '#A84E0B', light: '#fdf0e4' },
       },
       fontFamily: {
         sans: ['Inter', '"Segoe UI"', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],

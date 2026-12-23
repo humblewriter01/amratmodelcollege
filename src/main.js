@@ -53,9 +53,9 @@ function courseCard(c) {
     <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(c.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(c.desc)}</p>
     <dl class="mt-4 space-y-1.5 border-t border-dashed border-slate-200 pt-3.5 text-[13px]">
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.duration'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.duration)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.studyMode'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-400">${esc(t('courses.entryRequirement'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.duration'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.duration)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.studyMode'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.entryRequirement'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
     </dl>
     <button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">${esc(t('courses.selectApply'))}</button>
   </article>`;
@@ -154,6 +154,19 @@ function chooseCategory(catId) {
   setTimeout(scrollToWizard, 80);
 }
 
+function focusableIn(container) {
+  if (!container) return [];
+  return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
+}
+function trapFocus(e, container) {
+  const f = focusableIn(container);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
+}
+
 function initNavigation() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-open-drawer]')) { openDrawer(e.target.closest('[data-open-drawer]')); return; }
@@ -166,6 +179,11 @@ function initNavigation() {
     if (e.target.closest('#navDrawer a[href^="#/"]')) closeDrawer(false);
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      if (isApplyOpen()) trapFocus(e, $('#applyModal'));
+      else if (isDrawerOpen()) trapFocus(e, $('#navDrawer aside'));
+      return;
+    }
     if (e.key !== 'Escape') return;
     if (isApplyOpen()) closeApply(true);
     else if (isDrawerOpen()) closeDrawer(true);
@@ -215,7 +233,7 @@ function initHero() {
   if (!wrap || !dotsWrap || !SLIDES.length) return;
   let cur = 0, timer, heroHover = false;
   dotsWrap.innerHTML = SLIDES.map((s, i) =>
-    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot h-2.5 w-2.5 rounded-full bg-white/50 hover:bg-white/80"></button>`).join('');
+    `<button type="button" aria-label="Slide ${i + 1}" data-dot="${i}" class="dot flex h-8 w-8 items-center justify-center rounded-full"><span class="block h-2.5 w-2.5 rounded-full bg-white/50"></span></button>`).join('');
   const dots = $$('#heroDots .dot');
 
   function go(n) {
@@ -234,9 +252,10 @@ function initHero() {
   }
 
   const hero = $('#hero');
+  const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
   function auto() {
     clearInterval(timer);
-    if (heroHover || document.hidden) return;
+    if (heroHover || document.hidden || motionMq.matches) return;
     timer = setInterval(() => go(cur + 1), 3800);
   }
   $('#heroNext')?.addEventListener('click', () => { go(cur + 1); auto(); });
@@ -245,6 +264,7 @@ function initHero() {
   hero.addEventListener('mouseenter', () => { heroHover = true; clearInterval(timer); });
   hero.addEventListener('mouseleave', () => { heroHover = false; auto(); });
   document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : auto()));
+  motionMq.addEventListener?.('change', () => (motionMq.matches ? clearInterval(timer) : auto()));
   let touchX = null;
   hero.addEventListener('touchstart', (e) => { clearInterval(timer); touchX = e.touches[0].clientX; }, { passive: true });
   hero.addEventListener('touchend', (e) => {

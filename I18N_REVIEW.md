@@ -3,6 +3,8 @@
 Branch: `arena/69991641-amratmodelcollege` (follow-up to the merged EN/HA toggle) · Date: 2026-12-23 · Status: **Hausa drafts below still need native-speaker verification**
 
 > 2026-12-23 terminology fix: all Hausa Apply labels now read **Neman Shiga** (navbar, hero CTA, drawer, home, course cards, apply modal).
+>
+> **Fee term to unify (next sprint):** the home card uses `Kuɗin aikace` (`home.madobiBullet3`) while Programs uses `KUƊIN NEMAN SHIGA` (`programs.feeLabel`). Pick one Hausa fee term with the native-speaker reviewer and update both keys.
 
 ## Provenance (read first)
 
