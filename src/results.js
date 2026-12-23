@@ -29,7 +29,7 @@ export function reportHTML(r) {
   return `
   <div class="doc report-frame" style="max-width:860px;margin:0 auto">
     <div style="display:flex;gap:14px;align-items:center;position:relative;z-index:1">
-      <img src="/images/logo.jpg" alt="" style="height:88px;width:auto" />
+      <picture><source srcset="/images/logo.webp" type="image/webp" /><img src="/images/logo.jpg" alt="" width="720" height="771" style="height:88px;width:auto" /></picture>
       <div style="flex:1;text-align:center">
         <div style="font-weight:900;font-size:18.5px;line-height:1.2">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY, KANO</div>
         <div style="font-weight:900;font-size:14.5px">(NURSERY, PRIMARY AND SECONDARY SCHOOL AMCOHSAT)</div>

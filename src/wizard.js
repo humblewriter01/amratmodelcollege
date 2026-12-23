@@ -436,7 +436,7 @@ export function slipHTML(app) {
 
   const headAndTables = `
     <div style="display:flex;gap:14px;align-items:flex-start">
-      <img src="/images/logo.jpg" alt="" style="height:96px;width:auto" />
+      <picture><source srcset="/images/logo.webp" type="image/webp" /><img src="/images/logo.jpg" alt="" width="720" height="771" style="height:96px;width:auto" /></picture>
       <div style="flex:1;text-align:center">
         <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
         <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">(AMCOHSAT, KANO)</div>
@@ -445,7 +445,7 @@ export function slipHTML(app) {
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894 &nbsp;·&nbsp; RC.8157490</div>
       </div>
       <div style="width:104px;flex-shrink:0">
-        ${app.photo ? `<img src="${app.photo}" style="width:104px;height:130px;object-fit:cover;border:1.5px solid #333" />`
+        ${app.photo ? `<img src="${app.photo}" width="104" height="130" style="width:104px;height:130px;object-fit:cover;border:1.5px solid #333" />`
           : `<div style="width:104px;height:130px;border:1.5px dashed #888;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#555;padding:6px">Attach 2 Recent Passports</div>`}
       </div>
     </div>`;
@@ -596,7 +596,7 @@ function renderAdmin() {
         const label = course ? course.title : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
         return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
           <div class="flex flex-wrap items-start gap-3">
-            ${app.photo ? `<img src="${app.photo}" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
+            ${app.photo ? `<img src="${app.photo}" width="44" height="56" loading="lazy" decoding="async" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
             <div class="min-w-0 flex-1">
               <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
               <p class="truncate text-sm text-slate-500">${esc(label)} · ${esc(app.mode)}</p>
