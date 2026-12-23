@@ -37,8 +37,8 @@ body { -webkit-font-smoothing: antialiased; }
 }
 /* Compact pill on narrow phones (navbar + drawer stay in sync) */
 @media (max-width: 639.98px) {
-  .lang-pill { min-height: 40px; }
-  .lang-pill button { min-height: 40px; min-width: 27px; padding-left: 5px; padding-right: 5px; font-size: 11px; }
+  .lang-pill { min-height: 36px; }
+  .lang-pill button { min-height: 36px; min-width: 25px; padding-left: 4px; padding-right: 4px; font-size: 10.5px; }
   .lang-pill .lang-sep { font-size: 10px; }
 }
 
