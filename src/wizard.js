@@ -1,5 +1,5 @@
 import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef } from './data.js';
-import { printHTML, esc, toast } from './print.js';
+import { printHTML, esc, toast, signatureImageHTML } from './print.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
 import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
 import { initSssAdmission, syncSssAdmission, captureSssTransition, flushSssDraft, isSssAdmissionActive, isSssApplication, sssSlipHTML, sssCourseValue } from './sss-admission.js';
@@ -529,14 +529,14 @@ export function slipHTML(app) {
 
     <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT / PARENT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname || '____________________')}</strong>, certify that the information provided above is accurate to the best of my knowledge and that if found otherwise should be the evidence of withdrawal from the school.</p>
-    <p style="font-size:12.5px">Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
+    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Applicant signature')}<span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
       <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
+      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
     </div>
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
@@ -582,14 +582,14 @@ export function slipHTML(app) {
 
     <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname)}</strong>, certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.</p>
-    <p style="font-size:12.5px">Applicant Signature: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong> &nbsp;&nbsp; Sign.: ______________________ &nbsp;&nbsp; Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</p>
+    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Applicant signature')}<span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
       <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
       <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
+      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
     </div>
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
