@@ -213,6 +213,10 @@ body { -webkit-font-smoothing: antialiased; }
 .school-header { display: grid; grid-template-columns: 76px minmax(0, 1fr) 108px; gap: 13px; align-items: start; }
 .school-crest { display: block; width: 76px; height: 84px; }
 .school-crest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.crest-rc-wrap { display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0; min-width: 0; }
+.crest-rc { margin: 0; font-size: 9.5px; font-weight: 800; line-height: 1.15; color: #000B5C; letter-spacing: .2px; white-space: nowrap; }
+.school-doc .crest-rc, .dedicated-doc .crest-rc { font-size: 9px; }
+@media (max-width: 640px) { .crest-rc { font-size: 8.5px; } }
 .school-heading { min-width: 0; text-align: center; }
 .school-title { color: #0b6f91; font-size: 22px; font-weight: 900; line-height: 1.08; letter-spacing: .1px; }
 .school-address { margin-top: 3px; color: #17324d; font-size: 11px; font-weight: 700; line-height: 1.25; }

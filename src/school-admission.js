@@ -331,11 +331,11 @@ export function schoolSlipHTML(app) {
     <div class="school-triangles" aria-hidden="true"></div>
     <div class="school-doc-body">
       <header class="school-header">
-        <picture class="school-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+        <div class="crest-rc-wrap"><picture class="school-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p class="crest-rc">RC.8157490</p></div>
         <div class="school-heading">
           <div class="school-title">AMRAT COLLEGE KANO</div>
           <p class="school-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-          <p class="school-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
+          <p class="school-address">G.S.M 07061966143, 09073269724</p>
           <p class="school-section-label">${esc(t('school.section'))}</p>
           <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND JSS1, JSS2, JSS3</p>
         </div>

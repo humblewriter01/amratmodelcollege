@@ -42,5 +42,5 @@ A `vercel.json` is also included for Vite deployments on Vercel (`npm run build`
 
 ## Contact
 
-- Email: Amcohsat24@gmail.com
+- Email: amcohsat24@gmail.com
 - Phone: 07061966143 · 07030582894

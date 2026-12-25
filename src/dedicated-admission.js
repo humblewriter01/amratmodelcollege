@@ -41,11 +41,11 @@ export function dedicatedDocumentHeader({ headerKey, levelsKey, photo = '' }) {
     ? `<img src="${esc(photo)}" alt="" /><span class="dedicated-passport-caption">${esc(t('school.passport'))}</span>`
     : `<span class="dedicated-passport-empty">${esc(t('school.passport'))}</span>`;
   return `<header class="dedicated-header">
-    <picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+    <div class="crest-rc-wrap"><picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p class="crest-rc">RC.8157490</p></div>
     <div class="dedicated-heading">
       <div class="dedicated-title">AMRAT COLLEGE KANO</div>
       <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-      <p class="dedicated-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
+      <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
       <p class="dedicated-section-label" data-dedicated-header="${esc(headerKey)}">${esc(t(headerKey))}</p>
       <p class="dedicated-levels">${esc(t(levelsKey))}</p>
     </div>
@@ -720,11 +720,11 @@ export function createDedicatedAdmission(config) {
         <div class="dedicated-triangles" aria-hidden="true"></div>
         <div class="dedicated-sheet-inner">
           <header class="dedicated-header">
-            <picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+            <div class="crest-rc-wrap"><picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p class="crest-rc">RC.8157490</p></div>
             <div class="dedicated-heading">
               <div class="dedicated-title">AMRAT COLLEGE KANO</div>
               <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-              <p class="dedicated-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
+              <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
               <p class="dedicated-section-label" data-i18n="${headerKey}">${esc(t(headerKey))}</p>
               <p class="dedicated-levels" data-i18n="${levelsKey}">${esc(t(levelsKey))}</p>
             </div>

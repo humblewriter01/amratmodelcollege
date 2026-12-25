@@ -124,12 +124,15 @@ let draftStatusTimer = null;
 function describeStatus(status) {
   if (status.state === 'syncing') return 'Syncing to Google Sheets…';
   if (status.state === 'draft') return 'Draft saved on this device';
+  // No Sheets endpoint deployed yet: never show setup/configuration wording
+  // to visitors. Queued work reads as "Saved on this device", and an idle
+  // dashboard/pill shows nothing at all (see paintStatus).
+  if (!status.configured) return status.queued > 0 ? 'Saved on this device' : '';
   if (status.queued > 0) {
     return status.lastError
       ? `Sync failed — ${status.queued} waiting to sync`
       : `${status.queued} waiting to sync to Google Sheets`;
   }
-  if (!status.configured) return 'Google Sheets sync not configured';
   if (status.state === 'auth-required') return 'Admin sign-in required to sync';
   if (status.lastSyncAt) return `Synced to Google Sheets ✓`;
   return 'Google Sheets sync ready';
@@ -144,6 +147,7 @@ function paintStatus(status) {
   if (pillEls) {
     pillEls.message.textContent = message;
     pillEls.root.dataset.state = status.state;
+    pillEls.root.style.display = message ? '' : 'none';
     pillEls.retry.hidden = !(status.queued > 0 || status.lastError);
     pillEls.root.classList.toggle('sync-pill-error', !!status.lastError && status.queued > 0);
   }
