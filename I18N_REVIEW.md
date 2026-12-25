@@ -30,10 +30,14 @@ Branch: `arena/69991641-amratmodelcollege` (follow-up to the merged EN/HA toggle
 Kept identical in EN and HA: proper nouns & acronyms (`AMCOHSAT`, `Madobi`,
 `Zuwo`, `Kiru`, `CHEW & J-CHEW`, `WAEC/NECO`, `RC. 8157490`, ₦5,000,
 emails, phone numbers), official programme/course titles and credentials
-in `src/data.js`, class/session/subject **stored values**, the printable
-admission slip and report sheet, and the legal applicant statement. Hausa
-display descriptions, durations, modes and entry text in `src/data.js` are
-drafts for native-speaker review.
+in `src/data.js`, class/session/subject **stored values**, legacy/college
+printable admission slips and the report sheet, and the legal applicant
+statement. The shared Amrat Model College Kano school form and the dedicated
+SSS/Islamiyya forms localize their field and official-use labels (listed below),
+while proper nouns, stored values, addresses, phone numbers and fees remain
+unchanged. Hausa display
+descriptions, durations, modes and entry text in `src/data.js` are drafts for
+native-speaker review.
 Language switching changes display labels only — stored form values
 (course ids, mode values, gender, class names, enquiry topics) never change.
 
@@ -131,6 +135,69 @@ keys in `src/i18n.js` follow the same rule: **any HA value not marked
 are grouped by prefix in the dictionary so a reviewer can work through
 `src/i18n.js` top-to-bottom; EN and HA key sets are identical.
 
+## Shared Amrat Model College Kano school form (2026-12-25)
+
+These are first-draft Hausa labels for the new school-only panel and its
+printable/PDF counterpart. They are **not native-speaker verified**. Proper
+names, the official address/phone numbers, class values, session values and
+`₦1000` remain unchanged in both languages.
+
+| Key(s) | Hausa draft(s) | Status / confidence |
+|---|---|---|
+| `school.panelTitle` / `school.panelSubtitle` / `school.changeCategory` | Neman Shiga na Makaranta / Pre-Nursery, Nursery, Primary & JSS / Canza Rukuni | Draft–Med |
+| `school.pageSubtitle` | Fom ɗin neman shiga don Pre-Nursery, Nursery, Primary da JSS — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano · Kuɗi ₦1000 | Draft–Low (long official sentence) |
+| `school.section` / `school.formNo` / `school.admissionForm` / `school.fee` / `school.passport` | SASHA / Lambar Fom: / FOM ɗIN NEMAN SHIGA / Kuɗi / HOTON FASFO | Draft–Med |
+| `school.studentInfo` / `school.parentInfo` / `school.admissionInfo` | BAYANAN DALIBI / BAYANAN UBA / MAJI KULA / BAYANAN NEMAN SHIGA | Draft–Low (guardian wording) |
+| `school.name` / `school.address` / `school.dob` / `school.gender` | SUNA / ADIRESHI / RANAR HAIHUWA / JINSI | Draft–Med |
+| `school.phoneNo` / `school.occupation` | LAMBAR WAYA / SANA'A | Draft–Med |
+| `school.previousSchool` / `school.classToBeAdmitted` / `school.session` | MAKARANTAR DA AKA HALARTA / AJI DA AKA SHIGA / ZAMAN | Draft–Low |
+| `school.officialUse` | DON AIKAN OFISIN KAWAI | Draft–Low |
+| `school.admitted` / `school.notAdmitted` / `school.classAdmitted` | AN SHIGA / BA AN SHIGA / AJI DA AKA SHIGA | Draft–Low (official-use wording) |
+| `school.checkedBy` / `school.sign` / `school.date` | WANDA YA DUBA / SA HANNU / Kwanan Wata | Draft–Med |
+| `school.printPdf` / `school.viewAdmin` | Buga / Adana PDF / Duba a Ofishin Gudanarwa | Draft–Med |
+| `school.successNote` | Buga wannan fom ku kawo hoton fasfo na baya-bayan nan zuwa ofishin makaranta a Zuwo, Kiru L.G.A. Kuɗi: ₦1000. | Draft–Low |
+| `school.fixErrors` / `school.requiredError` | Da fadir abubuwan da suka faru: / Da fadir du kan abubuwan da ake buƙata. | Draft–Med |
+| `school.invalidPhone` / `school.invalidDob` | Shigar lambar waya daidai. / Ranar haihuwa ba ta kamata ta kasance gaba. | Draft–Med |
+| `school.photoAttached` / `school.photoError` / `school.legacyNote` | An haɗa hoton fasfo. / Hoton da aka zaɓa ba a iya karantawa ba. / Zaɓen SSS zai buɗe fom ɗin aikace na yanzu. | Draft–Med / Draft–Low |
+
+Related admission-copy updates: `home.step1Text` → “Zaɓi rukuni ku kammala
+fom ɗin neman shiga ta intanet.”; `adm.sideNote` → “Fom ɗin neman shiga ta
+intanet”; `applyModal.sub` → “Zaɓi rukuni don buɗe fom ɗin neman shiga tare da
+an riga an zaɓe shi.”; `applyModal.nurseryDesc` → “Pre-Nursery, Nursery 1 &
+Nursery 2 · Harabar Zuwo, Kiru”; `applyModal.islamiyyaDesc` keeps the official
+Qur'an/Hadith/Huruff/Hisnul Muslim names unchanged. These remain drafts for the
+same review.
+
+### Apply selector section headings (2026-12-25)
+
+| Key | Hausa draft | Status / confidence |
+|---|---|---|
+| `applyModal.sectionASchool` | Sashi A — Ilimin Makaranta: Pre-Nursery, Nursery, Primary & Secondary | Draft–Med |
+| `applyModal.sectionBCollege` | Sashi B — Kwaleji & Kimiyyar Lafiya | Draft–Med |
+
+### Dedicated SSS and Islamiyya admission forms (2026-12-25)
+
+These labels belong to the new `src/sss-admission.js` and
+`src/islamiyya-admission.js` panels and their separate printable templates.
+They are first drafts and need native-speaker review. Stored class/stage,
+mode, gender, session and subject values do not change with the language;
+SSS display labels are `SSS1`–`SSS3` while stored values remain `SSS 1`–`SSS 3`.
+
+| Key(s) | Hausa draft(s) | Status / confidence |
+|---|---|---|
+| `dedicated.feeOffice` / `dedicated.email` / `dedicated.schedule` | Tabbatar a Ofishin Makaranta / EMAIL / JADAWALI | Draft–Med |
+| `sss.panelTitle` / `sss.panelSubtitle` | Neman Shiga na Sakafi / SSS 1–3 · Harabar Zuwo, Kiru | Draft–Med |
+| `sss.pageSubtitle` | Fom ɗin neman shiga don Makarantar Sakafi (SSS 1–3) — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano | Draft–Low (long official sentence) |
+| `sss.documentHeader` / `sss.levels` | MAKARANTAR SAKAFI (SSS 1–3) / SSS1 · SSS2 · SSS3 · Harabar Zuwo, Kiru | Draft–Med |
+| `sss.classLabel` / `sss.scheduleLabel` / `sss.modeLabel` | AJI DA AKA SHIGA (SSS) / JADAWALI / Cikakkiyar Ranar Makaranta (Litinin – Juma’a) | Draft–Med / Draft–Low |
+| `sss.successNote` | Buga wannan fom ku kawo hoton fasfo na baya-bayan nan zuwa ofishin makaranta a Zuwo, Kiru L.G.A. Ana tabbatar da kuɗaɗe a ofishin makaranta. | Draft–Low |
+| `islamiyya.panelTitle` / `islamiyya.panelSubtitle` | Neman Shiga na Islamiyya / Qur'an · Hadith · Huruff · Hisnul Muslim | Draft–Med (subject names kept) |
+| `islamiyya.pageSubtitle` | Fom ɗin neman shiga don Sashen Islamiyya — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano | Draft–Low (long official sentence) |
+| `islamiyya.documentHeader` / `islamiyya.levels` | SASHEN ISLAMIYYA / Qur'an · Hadith · Huruff · Hisnul Muslim | Draft–Med (subject names kept) |
+| `islamiyya.stageLabel` / `islamiyya.scheduleLabel` / `islamiyya.modeLabel` | MATAKI / AJI DA AKA SHIGA / JADAWALI / Ajujuwa na Islamiyya (Qur'an & Islamic Studies) | Draft–Low |
+| `islamiyya.subjectsTitle` / `islamiyya.subjectsHint` | SHIRYE-SHIRYEN / DARUSSAN ISLAMIYYA / Qur'an · Hadith · Huruff · Hisnul Muslim — maki ba lallai ba ne | Draft–Low |
+| `islamiyya.successNote` / `islamiyya.stageAdmitted` | Buga wannan fom ku kawo hoton fasfo… / MATAKI DA AKA SHIGA | Draft–Low |
+
 ## Intentionally kept in English (both languages)
 
 | String group | Reason |
@@ -140,7 +207,7 @@ are grouped by prefix in the dictionary so a reviewer can work through
 | `CHEW & J-CHEW`, `MLT`, `WAEC/NECO`, grades (`A1`…`F9`), `C.A./Exam` marks | Credentials / exam terminology |
 | Class names (`Nursery 1`…`SSS 3`), session years, WAEC subject names, stored mode/gender/topic values | Stored data values — changing them would corrupt records/comparisons |
 | Category names in selects/picker titles (`Nursery`, `Primary`, `Secondary`, `Islamiyya`, `Health Sciences`) and Islamiyya subject names | Proper section/subject names |
-| Printable admission slip (`slipHTML`) and report sheet (`reportHTML`) | Official documents — remain English until an officially approved Hausa version exists |
+| Legacy/college printable admission slip (`slipHTML`) and report sheet (`reportHTML`) | Official documents — remain English until an officially approved Hausa version exists; the new shared school form labels are localized separately below |
 | Legal applicant statement (`DIPLOMA_STATEMENT` / `SCHOOL_STATEMENT`) | Legal wording — do not guess-translate |
 | Wizard validation messages, `SITTING n`, `Session`, `Email`, `Guardian`, `O-Level`, `Course of Choice`, `Study Mode` labels | Admin/legal terms pending verified glossary |
 | Admin view chrome, photo `alt` texts, hero Prev/Next aria-labels | Internal staff UI / accessibility text kept EN |
@@ -178,6 +245,20 @@ are grouped by prefix in the dictionary so a reviewer can work through
   strings were length-audited against EN (hero +0–12%, longest token 16
   chars) and all containers wrap normally — please do a final visual
   pass at 375px and 1280px on the preview before merging.
+
+## Dedicated admission verification (2026-12-25)
+
+- `npm run build` passes with Vite 5.4.21; EN/HA dictionary key parity holds.
+- Chromium verified SSS 1–3 and Islamiyya routing, display-versus-stored SSS
+  values, legacy `SSS1` draft compatibility, draft restore after reload, and
+  school-to-SSS transition data carry.
+- Dedicated success, admin slip viewing, print/PDF output and A4 PDF generation
+  passed for both sections; each generated PDF has one page.
+- 360px EN/HA layout checks found no horizontal overflow. External HTTPS
+  requests were stubbed; application console/page error lists were empty.
+- The shared `src/school-admission.js` and `src/data.js` hashes remained
+  unchanged. A repeated College template fixture remained byte-identical to
+  its pre-change output.
 
 ## Before merging to `main`
 

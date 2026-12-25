@@ -419,17 +419,39 @@ export const CLASSES = [
   'JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3',
 ];
 
+/* Admission-only classes for the shared Amrat Model College Kano form.
+   Nursery 1/2 remain available as stored-value compatibility options. JSS
+   labels are printed without a space while their existing stored values keep
+   the space. CLASSES is deliberately unchanged because it also drives the
+   result checker. */
+export const OFFICIAL_SCHOOL_CLASSES = [
+  { value: 'Pre-Nursery', label: 'Pre-Nursery', category: 'nursery' },
+  { value: 'Nursery', label: 'Nursery', category: 'nursery' },
+  { value: 'Nursery 1', label: 'Nursery 1', category: 'nursery', legacy: true },
+  { value: 'Nursery 2', label: 'Nursery 2', category: 'nursery', legacy: true },
+  { value: 'Primary 1', label: 'Primary 1', category: 'primary' },
+  { value: 'Primary 2', label: 'Primary 2', category: 'primary' },
+  { value: 'Primary 3', label: 'Primary 3', category: 'primary' },
+  { value: 'Primary 4', label: 'Primary 4', category: 'primary' },
+  { value: 'Primary 5', label: 'Primary 5', category: 'primary' },
+  { value: 'Primary 6', label: 'Primary 6', category: 'primary' },
+  { value: 'JSS 1', label: 'JSS1', category: 'secondary', aliases: ['JSS1'] },
+  { value: 'JSS 2', label: 'JSS2', category: 'secondary', aliases: ['JSS2'] },
+  { value: 'JSS 3', label: 'JSS3', category: 'secondary', aliases: ['JSS3'] },
+];
+
 /* Admission categories shown in the "Apply" category picker:
    Nursery, Primary, Secondary, Islamiyya and Health Sciences.
-   Health Sciences reuses the COURSES ids in #f_course; school categories use CLASSES values. */
+   Health Sciences reuses the COURSES ids in #f_course; school categories use
+   CLASSES values plus the admission-only early-years options above. */
 export const ADMISSION_CATEGORIES = [
   {
     id: 'nursery',
     label: 'Nursery',
     kind: 'school',
-    tagline: 'Nursery 1–2',
-    desc: 'Early years classes (Nursery 1 & Nursery 2) at our Zuwo, Kiru L.G.A. school campus.',
-    classes: CLASSES.filter((c) => c.startsWith('Nursery')),
+    tagline: 'Pre-Nursery, Nursery 1–2',
+    desc: 'Early years classes (Pre-Nursery, Nursery & Nursery 1–2) at our Zuwo, Kiru L.G.A. school campus.',
+    classes: ['Pre-Nursery', 'Nursery', ...CLASSES.filter((c) => c.startsWith('Nursery'))],
     defaultClass: 'Nursery 1',
     subjects: GENERAL_SUBJECTS,
   },
