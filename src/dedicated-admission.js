@@ -43,7 +43,7 @@ export function dedicatedDocumentHeader({ headerKey, levelsKey, photo = '' }) {
     <div class="dedicated-heading">
       <div class="dedicated-title">AMRAT COLLEGE KANO</div>
       <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-      <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
+      <p class="dedicated-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
       <p class="dedicated-section-label" data-dedicated-header="${esc(headerKey)}">${esc(t(headerKey))}</p>
       <p class="dedicated-levels">${esc(t(levelsKey))}</p>
     </div>
@@ -690,7 +690,7 @@ export function createDedicatedAdmission(config) {
             <div class="dedicated-heading">
               <div class="dedicated-title">AMRAT COLLEGE KANO</div>
               <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-              <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
+              <p class="dedicated-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
               <p class="dedicated-section-label" data-i18n="${headerKey}">${esc(t(headerKey))}</p>
               <p class="dedicated-levels" data-i18n="${levelsKey}">${esc(t(levelsKey))}</p>
             </div>

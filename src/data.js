@@ -4,7 +4,7 @@ export const SCHOOL = {
   name: 'Amrat College',
   short: 'Amrat College, Kano',
   motto: 'Health is Wealth',
-  rc: 'RC. 8157490',
+  rc: 'RC.8157490',
   email: 'Amcohsat24@gmail.com',
   phones: ['07061966143', '07030582894'],
   collegeAddress: 'Madobi L.G.A., Adjacent Musubahu Petrol Station, Kano State',

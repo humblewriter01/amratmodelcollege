@@ -327,7 +327,7 @@ export function schoolSlipHTML(app) {
         <div class="school-heading">
           <div class="school-title">AMRAT COLLEGE KANO</div>
           <p class="school-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
-          <p class="school-address">G.S.M 07061966143, 09073269724</p>
+          <p class="school-address">G.S.M 07061966143, 09073269724 · RC.8157490</p>
           <p class="school-section-label">${esc(t('school.section'))}</p>
           <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND JSS1, JSS2, JSS3</p>
         </div>
