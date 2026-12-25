@@ -1,10 +1,10 @@
 import './style.css';
-import { COURSES } from './data.js';
+import { COURSES, COURSE_GROUPS, courseOptionLabel, courseForLanguage } from './data.js';
 import { SLIDES } from './slides.js';
 import { esc, toast } from './print.js';
 import { initWizard } from './wizard.js';
 import { initResults } from './results.js';
-import { initI18n, t, heroSlideText, onLanguageChange } from './i18n.js';
+import { initI18n, t, heroSlideText, onLanguageChange, getLang } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,27 +43,71 @@ function show(route) {
 window.addEventListener('hashchange', () => show(currentRoute()));
 
 /* ---------- course cards ---------- */
-function courseCard(c) {
+function courseDetails(option) {
   return `
-  <article class="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift">
-    <div class="flex items-start justify-between gap-3">
-      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-med-light text-med transition group-hover:bg-med group-hover:text-white">${c.icon}</span>
-      <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(c.tag)}</span>
-    </div>
-    <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(c.title)}</h3>
-    <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(c.desc)}</p>
     <dl class="mt-4 space-y-1.5 border-t border-dashed border-slate-200 pt-3.5 text-[13px]">
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.duration'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.duration)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.studyMode'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.mode)}</dd></div>
-      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.entryRequirement'))}</dt><dd class="text-right font-medium text-slate-600">${esc(c.entry)}</dd></div>
-    </dl>
-    <button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${c.id}">${esc(t('courses.selectApply'))}</button>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.duration'))}</dt><dd class="text-right font-medium text-slate-600">${esc(option.duration)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.studyMode'))}</dt><dd class="text-right font-medium text-slate-600">${esc(option.mode)}</dd></div>
+      <div class="flex justify-between gap-2"><dt class="font-semibold text-slate-500">${esc(t('courses.entryRequirement'))}</dt><dd class="text-right font-medium text-slate-600">${esc(option.entry)}</dd></div>
+    </dl>`;
+}
+function courseApplyButton(option) {
+  return `<button type="button" class="btn btn-green mt-5 w-full" data-apply-course="${esc(option.id)}">${esc(t('courses.selectApply'))}</button>`;
+}
+function courseCard(group) {
+  const lang = getLang();
+  group = courseForLanguage(group, lang);
+  const options = COURSES.filter((course) => course.programId === group.id)
+    .map((option) => courseForLanguage(option, lang));
+  const header = `
+    <div class="flex items-start justify-between gap-3">
+      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-med-light text-med transition group-hover:bg-med group-hover:text-white">${group.icon}</span>
+      <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(group.tag)}</span>
+    </div>`;
+  const titleAndDescription = `
+    <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(group.title)}</h3>
+    <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(group.desc)}</p>`;
+
+  if (options.length === 1) {
+    const option = options[0];
+    return `
+  <article class="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift" data-program-id="${esc(group.id)}">
+    ${header}
+    ${titleAndDescription}
+    ${courseDetails(option)}
+    ${courseApplyButton(option)}
+  </article>`;
+  }
+
+  return `
+  <article class="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-med/40 hover:shadow-lift" data-program-id="${esc(group.id)}">
+    ${header}
+    ${titleAndDescription}
+    <div class="mt-4 space-y-3">
+      ${options.map((option) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+          <p class="font-display text-sm font-bold text-navy">${esc(courseOptionLabel(option))}</p>
+          ${courseDetails(option)}
+          ${courseApplyButton(option)}
+        </div>`).join('')}
+    </div>
   </article>`;
 }
+function renderFooterPrograms() {
+  const list = $('#footerProgramList');
+  if (!list) return;
+  const lang = getLang();
+  list.innerHTML = COURSE_GROUPS.map((group) => {
+    const options = COURSES.filter((course) => course.programId === group.id)
+      .map((option) => courseForLanguage(option, lang));
+    return `<li>${esc(options.map((option) => courseOptionLabel(option)).join(' / '))}</li>`;
+  }).join('');
+}
 function renderCourses() {
-  const html = COURSES.map(courseCard).join('');
+  const html = COURSE_GROUPS.map(courseCard).join('');
   $('#homePrograms').innerHTML = html;
   $('#programsGrid').innerHTML = html;
+  renderFooterPrograms();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-apply-course]');
