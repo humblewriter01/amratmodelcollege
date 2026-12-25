@@ -29,10 +29,10 @@ export function reportHTML(r) {
   return `
   <div class="doc report-frame" style="max-width:860px;margin:0 auto">
     <div style="display:flex;gap:14px;align-items:center;position:relative;z-index:1">
-      <picture><source srcset="/images/logo.webp" type="image/webp" /><img src="/images/logo.jpg" alt="" width="720" height="771" style="height:88px;width:auto" /></picture>
+      <picture><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:88px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
       <div style="flex:1;text-align:center">
-        <div style="font-weight:900;font-size:18.5px;line-height:1.2">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY, KANO</div>
-        <div style="font-weight:900;font-size:14.5px">(NURSERY, PRIMARY AND SECONDARY SCHOOL AMCOHSAT)</div>
+        <div style="font-weight:900;font-size:18.5px;line-height:1.2">AMRAT COLLEGE, KANO</div>
+        <div style="font-weight:900;font-size:14.5px">(NURSERY, PRIMARY AND SECONDARY SCHOOL)</div>
         <div style="font-size:12px;margin-top:3px">ADDRESS: ZUWO, KIRU L.G.A, KANO STATE</div>
         <div style="font-size:12px;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143 · RC.8157490</div>
@@ -77,7 +77,7 @@ export function reportHTML(r) {
         <span>CLASS TEACHER'S SIGNATURE: ______________________</span>
         <span>HEAD TEACHER'S SIGN: ______________________</span>
       </div>
-      <p style="font-size:10.5px;color:#666;text-align:center;margin-top:12px;border-top:1px solid #ccc;padding-top:8px">Amrat College of Health Sciences and Technology (Nursery, Primary &amp; Secondary School AMCOHSAT), Zuwo, Kiru L.G.A, Kano State · RC.8157490 · Health is Wealth</p>
+      <p style="font-size:10.5px;color:#666;text-align:center;margin-top:12px;border-top:1px solid #ccc;padding-top:8px">Amrat College — Nursery, Primary &amp; Secondary School, Zuwo, Kiru L.G.A, Kano State · RC.8157490 · Health is Wealth</p>
     </div>
   </div>`;
 }

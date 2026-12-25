@@ -1,4 +1,4 @@
-import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage } from './data.js';
+import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef } from './data.js';
 import { printHTML, esc, toast } from './print.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
 import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
@@ -44,8 +44,8 @@ export function loadApps() {
     if (raw) return JSON.parse(raw);
   } catch (_) {}
   const seed = [
-    demoApp('AMCOHSAT/2026/0001', 'Chiamaka Ngozi Eze', 'Diploma in Medical Science Laboratory Technician', 'Full Time (Monday – Friday)', '2026/2027'),
-    demoApp('AMCOHSAT/2026/0002', 'Yusuf Abdullahi Garba', 'Diploma in Community Health', 'Part Time (Friday – Sunday)', '2026/2027'),
+    demoApp('AMRAT/2026/0001', 'Chiamaka Ngozi Eze', 'Diploma in Medical Science Laboratory Technician', 'Full Time (Monday – Friday)', '2026/2027'),
+    demoApp('AMRAT/2026/0002', 'Yusuf Abdullahi Garba', 'Diploma in Community Health', 'Part Time (Friday – Sunday)', '2026/2027'),
   ];
   try { localStorage.setItem(LS_APPS, JSON.stringify(seed)); } catch (_) {}
   return seed;
@@ -470,13 +470,14 @@ export function slipHTML(app) {
   const row = (k, v) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
   const schools = (app.schools || []).filter((s) => s.name || s.dates || s.cert);
   const sittings = (app.sittings || []).filter((s) => s.rows.some((r) => r.subject.trim()));
+  const displayRef = formatApplicationRef(app.ref);
 
   const headAndTables = `
     <div style="display:flex;gap:14px;align-items:flex-start">
-      <picture><source srcset="/images/logo.webp" type="image/webp" /><img src="/images/logo.jpg" alt="" width="720" height="771" style="height:96px;width:auto" /></picture>
+      <picture><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:96px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
       <div style="flex:1;text-align:center">
-        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY</div>
-        <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">(AMCOHSAT, KANO)</div>
+        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE</div>
+        <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">KANO</div>
         <div style="font-size:12px;margin-top:3px">${school ? 'SCHOOL ADDRESS: ZUWO, KIRU L.G.A., KANO STATE' : 'ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE'}</div>
         <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894 &nbsp;·&nbsp; RC.8157490</div>
@@ -496,9 +497,9 @@ export function slipHTML(app) {
     return `
   <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
     ${headAndTables}
-    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMCOHSAT SCHOOLS)</div>
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMRAT COLLEGE SCHOOL)</div>
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px;gap:8px;flex-wrap:wrap">
-      <span>FEES: CONFIRM AT SCHOOL OFFICE</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
+      <span>FEES: CONFIRM AT SCHOOL OFFICE</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
     </div>
     <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">SECTION:</strong> <strong>${esc(cat.label)}</strong>
       &nbsp;·&nbsp; <strong style="color:#9333a6">CLASS APPLIED FOR:</strong> <strong>${esc(app.course || '—')}</strong></p>
@@ -537,7 +538,7 @@ export function slipHTML(app) {
       <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
       <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
     </div>
-    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(app.ref)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
+    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
   }
 
@@ -546,7 +547,7 @@ export function slipHTML(app) {
     ${headAndTables}
     <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
     <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
-      <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(app.ref)}</span>
+      <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
     </div>
     <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
       &nbsp;·&nbsp; <strong>Study Mode:</strong> ${esc(app.mode)}</p>
@@ -590,7 +591,7 @@ export function slipHTML(app) {
       <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
       <p style="font-size:12.5px;margin:10px 0 2px">Name: ______________________________ &nbsp;&nbsp; Sign.: ______________________________ &nbsp;&nbsp; Date: ______________</p>
     </div>
-    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(app.ref)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
+    <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
 }
 
@@ -641,7 +642,7 @@ function renderAdmin() {
             <div class="min-w-0 flex-1">
               <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
               <p class="truncate text-sm text-slate-500">${esc(label)} · ${esc(app.mode)}</p>
-              <p class="mt-0.5 text-xs text-slate-500">${esc(app.ref)} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
+              <p class="mt-0.5 text-xs text-slate-500">${esc(formatApplicationRef(app.ref))} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-view="${esc(app.ref)}">View Slip</button>
@@ -663,7 +664,7 @@ function submitApp(e) {
   }
   const d = gather();
   const apps = loadApps();
-  const ref = `AMCOHSAT/${(d.session || '2026').slice(0, 4)}/${String(apps.length + 1).padStart(4, '0')}`;
+  const ref = `AMRAT/${(d.session || '2026').slice(0, 4)}/${String(apps.length + 1).padStart(4, '0')}`;
   const app = { ...d, ref, submittedAt: new Date().toISOString() };
   apps.unshift(app);
   try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); } catch (_) { toast('Application kept this session only (storage full).', false); }

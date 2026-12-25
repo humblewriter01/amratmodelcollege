@@ -1,10 +1,10 @@
-# AMCOHSAT Kano — Official Web Portal
+# Amrat College — Kano Official Web Portal
 
-**Amrat College of Health Sciences and Technology (AMCOHSAT, Kano)** — RC. 8157490 · *"Health is Wealth"*
+**Amrat College, Kano** — RC. 8157490 · *"Health is Wealth"*
 
 A modern, mobile-first, tab-routed web application covering both arms of the institution:
 
-- **College of Health Sciences & Technology** (Madobi L.G.A., adjacent Musubahu Petrol Station)
+- **Amrat College — Health Sciences & Technology** (Madobi L.G.A., adjacent Musubahu Petrol Station)
 - **Nursery, Primary & Secondary School + Islamiyya** (Zuwo, Kiru L.G.A.)
 
 ## Features
@@ -15,7 +15,7 @@ A modern, mobile-first, tab-routed web application covering both arms of the ins
 - **Result Checker** — Nursery/Primary/Secondary & Islamiyya report sheet with automatic totals/grades and print-to-PDF. Demo: Student ID `AMCS/2026/001` (Fatima Auwal Bello, JSS 2) or tap **Load Demo Result**
 - **Campuses & Contact** — both addresses, click-to-call, WhatsApp enquiry, email and a contact form
 
-Brand colours from the official crest: Deep Navy `#000B5C`, Medical Green `#0D8A43`, Accent Orange `#E86F1A`.
+Brand colours from the official Amrat College logo: Deep Navy `#000B5C`, Medical Green `#0D8A43`, Accent Orange `#E86F1A`.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ Stack: Vite + Tailwind CSS + vanilla JavaScript (hash-tab routing, no framework)
 Configured for **Cloudflare Workers** (static assets) via `wrangler.jsonc`:
 
 - Build command: `npm run build` (outputs `dist/`)
-- Deploy command: `npx wrangler deploy` (configured with `assets.directory: "./dist"` and `name: "amratmodelcollege"`)
+- Deploy command: `npx wrangler deploy` (configured with `assets.directory: "./dist"` and `name: "amrat-college"`)
 
 A `vercel.json` is also included for Vite deployments on Vercel (`npm run build`, `dist` output).
 

@@ -1,4 +1,4 @@
-import { ADMISSION_CATEGORIES, ISLAMIYYA_SUBJECTS } from './data.js';
+import { ADMISSION_CATEGORIES, ISLAMIYYA_SUBJECTS, formatApplicationRef } from './data.js';
 import { createDedicatedAdmission, dedicatedDocumentHeader, dedicatedField, dedicatedSection, dedicatedOfficialUse } from './dedicated-admission.js';
 import { esc } from './print.js';
 import { t } from './i18n.js';
@@ -40,7 +40,7 @@ export function islamiyyaSlipHTML(app) {
   const applicant = app.applicant || {};
   const guardian = app.guardian || {};
   const option = optionFor(app.course);
-  const formNumber = app.formNumber || app.ref || '';
+  const formNumber = formatApplicationRef(app.formNumber || app.ref || '');
   const schedule = app.mode === ISLAMIYYA_MODE ? t('islamiyya.modeLabel') : app.mode;
 
   return `<div class="doc dedicated-doc islamiyya-doc" data-dedicated-template="islamiyya" data-stored-stage="${esc(app.course || '')}">
@@ -84,7 +84,7 @@ export function islamiyyaSlipHTML(app) {
       </section>
 
       ${dedicatedOfficialUse('islamiyya.stageAdmitted')}
-      <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(app.ref || '')}</p>
+      <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(formatApplicationRef(app.ref || ''))}</p>
     </div>
     <div class="dedicated-triangles dedicated-triangles-bottom" aria-hidden="true"></div>
   </div>`;

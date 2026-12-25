@@ -1,4 +1,4 @@
-import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory } from './data.js';
+import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
 import { esc, printHTML, toast } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
@@ -116,9 +116,22 @@ function nextFormNumber(session = value('#schoolSession') || '2026/2027') {
   return `AMRAT/${year}/${String(count + 1).padStart(4, '0')}`;
 }
 
-function updateFormNumber() {
+function setFormNumberInput(raw) {
   const input = $('#schoolFormNo');
-  if (input) input.value = nextFormNumber();
+  if (!input) return;
+  const stored = String(raw ?? '');
+  input.value = formatApplicationRef(stored);
+  if (input.value === stored) delete input.dataset.storedFormNumber;
+  else input.dataset.storedFormNumber = stored;
+}
+
+function storedFormNumberValue() {
+  const input = $('#schoolFormNo');
+  return input?.dataset.storedFormNumber || value('#schoolFormNo');
+}
+
+function updateFormNumber() {
+  setFormNumberInput(nextFormNumber());
 }
 
 function clearFormErrors() {
@@ -168,7 +181,7 @@ function populateDraft(draft, option) {
   setValue('#schoolParentOccupation', guardian.occupation);
   const previousSchool = draft.previousSchool || draft.schools?.find((school) => school.name)?.name || '';
   setValue('#schoolPreviousSchool', previousSchool);
-  setValue('#schoolFormNo', draft.formNumber || nextFormNumber(draft.session));
+  setFormNumberInput(draft.formNumber || nextFormNumber(draft.session));
   setPhoto(draft.photo || '');
   clearFormErrors();
 }
@@ -183,7 +196,7 @@ function buildDraft() {
     session: value('#schoolSession'),
     mode: SCHOOL_MODE,
     photo: schoolPhoto,
-    formNumber: value('#schoolFormNo'),
+    formNumber: storedFormNumberValue(),
     applicant: {
       fullname: value('#schoolStudentName'),
       gender: value('#schoolStudentGender'),
@@ -301,18 +314,18 @@ export function schoolSlipHTML(app) {
   const guardian = app.guardian || {};
   const option = officialSchoolClass(app.course);
   const previousSchool = app.previousSchool || app.schools?.find((school) => school.name)?.name || '';
-  const formNumber = app.formNumber || app.ref || '';
+  const formNumber = formatApplicationRef(app.formNumber || app.ref || '');
   const passport = app.photo
     ? `<img src="${esc(app.photo)}" alt="" /><span class="school-passport-caption">${esc(t('school.passport'))}</span>`
     : `<span class="school-passport-empty">${esc(t('school.passport'))}</span>`;
 
-  return `<div class="doc school-doc" data-school-template="amrat-model-college">
+  return `<div class="doc school-doc" data-school-template="amrat-college">
     <div class="school-triangles" aria-hidden="true"></div>
     <div class="school-doc-body">
       <header class="school-header">
-        <picture class="school-crest"><source srcset="/images/amrat-model-crest.webp" type="image/webp" /><img src="/images/amrat-model-crest.jpg" alt="Amrat Model College Kano crest" width="176" height="196" /></picture>
+        <picture class="school-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
         <div class="school-heading">
-          <div class="school-title">AMRAT MODEL COLLEGE KANO</div>
+          <div class="school-title">AMRAT COLLEGE KANO</div>
           <p class="school-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
           <p class="school-address">G.S.M 07061966143, 09073269724</p>
           <p class="school-section-label">${esc(t('school.section'))}</p>
@@ -426,7 +439,7 @@ function validateSchoolForm() {
 
 function renderSchoolSuccess(app) {
   const ref = $('#schoolSuccessRef');
-  if (ref) ref.textContent = app.ref;
+  if (ref) ref.textContent = formatApplicationRef(app.ref);
   const note = $('#schoolSuccessNote');
   if (note) note.textContent = t('school.successNote');
   const preview = $('#schoolSlipPreview');
@@ -452,7 +465,7 @@ function submitSchoolForm(event) {
   const session = value('#schoolSession');
   const year = session.slice(0, 4) || '2026';
   const number = String(apps.length + 1).padStart(4, '0');
-  const ref = `AMCOHSAT/${year}/${number}`;
+  const ref = `AMRAT/${year}/${number}`;
   const formNumber = `AMRAT/${year}/${number}`;
   const app = {
     ...buildDraft(),
@@ -464,7 +477,7 @@ function submitSchoolForm(event) {
   try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); }
   catch (_) { toast('Application kept this session only (storage full).', false); }
   try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
-  setValue('#schoolFormNo', formNumber);
+  setFormNumberInput(formNumber);
   showSchoolSuccess(app);
   toast(`Application submitted — Ref: ${ref}`);
 }

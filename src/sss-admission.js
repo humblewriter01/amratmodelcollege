@@ -1,3 +1,4 @@
+import { formatApplicationRef } from './data.js';
 import { createDedicatedAdmission, dedicatedDocumentHeader, dedicatedField, dedicatedSection, dedicatedOfficialUse } from './dedicated-admission.js';
 import { esc } from './print.js';
 import { t } from './i18n.js';
@@ -34,7 +35,7 @@ export function sssSlipHTML(app) {
   const previousSchool = school.name || '';
   const attendance = school.dates || '';
   const certificate = school.cert || '';
-  const formNumber = app.formNumber || app.ref || '';
+  const formNumber = formatApplicationRef(app.formNumber || app.ref || '');
   const schedule = app.mode === SSS_MODE ? t('sss.modeLabel') : app.mode;
 
   return `<div class="doc dedicated-doc sss-doc" data-dedicated-template="sss" data-stored-course="${esc(app.course || '')}">
@@ -73,7 +74,7 @@ export function sssSlipHTML(app) {
       ].join(''))}
 
       ${dedicatedOfficialUse()}
-      <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(app.ref || '')}</p>
+      <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(formatApplicationRef(app.ref || ''))}</p>
     </div>
     <div class="dedicated-triangles dedicated-triangles-bottom" aria-hidden="true"></div>
   </div>`;

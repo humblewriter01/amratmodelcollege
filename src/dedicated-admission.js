@@ -1,3 +1,4 @@
+import { formatApplicationRef } from './data.js';
 import { esc, printHTML, toast } from './print.js';
 import { t, onLanguageChange, applyLanguage, getLang } from './i18n.js';
 
@@ -38,9 +39,9 @@ export function dedicatedDocumentHeader({ headerKey, levelsKey, photo = '' }) {
     ? `<img src="${esc(photo)}" alt="" /><span class="dedicated-passport-caption">${esc(t('school.passport'))}</span>`
     : `<span class="dedicated-passport-empty">${esc(t('school.passport'))}</span>`;
   return `<header class="dedicated-header">
-    <picture class="dedicated-crest"><source srcset="/images/amrat-model-crest.webp" type="image/webp" /><img src="/images/amrat-model-crest.jpg" alt="Amrat Model College Kano crest" width="176" height="196" /></picture>
+    <picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
     <div class="dedicated-heading">
-      <div class="dedicated-title">AMRAT MODEL COLLEGE KANO</div>
+      <div class="dedicated-title">AMRAT COLLEGE KANO</div>
       <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
       <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
       <p class="dedicated-section-label" data-dedicated-header="${esc(headerKey)}">${esc(t(headerKey))}</p>
@@ -116,9 +117,23 @@ export function createDedicatedAdmission(config) {
     return `AMRAT/${year}/${String(count + 1).padStart(4, '0')}`;
   }
 
+  function setFormNumberInput(raw) {
+    const input = document.getElementById(`${id}FormNo`);
+    if (!input) return;
+    const stored = String(raw ?? '');
+    input.value = formatApplicationRef(stored);
+    if (input.value === stored) delete input.dataset.storedFormNumber;
+    else input.dataset.storedFormNumber = stored;
+  }
+
+  function storedFormNumberValue() {
+    const input = document.getElementById(`${id}FormNo`);
+    return input?.dataset.storedFormNumber || value(`#${id}FormNo`);
+  }
+
   function updateFormNumber() {
     const input = document.getElementById(`${id}FormNo`);
-    if (input && !currentApp) input.value = nextFormNumber();
+    if (input && !currentApp) setFormNumberInput(nextFormNumber());
   }
 
   function clearErrors() {
@@ -395,7 +410,7 @@ export function createDedicatedAdmission(config) {
       session: value(`#${id}Session`) || base.session || '2026/2027',
       mode,
       photo,
-      formNumber: value(`#${id}FormNo`) || base.formNumber || nextFormNumber(value(`#${id}Session`)),
+      formNumber: storedFormNumberValue() || base.formNumber || nextFormNumber(value(`#${id}Session`)),
       applicant: {
         ...(base.applicant || {}),
         fullname: value(`#${id}StudentName`),
@@ -453,7 +468,7 @@ export function createDedicatedAdmission(config) {
     formEl.reset();
     setValue(`#${id}Class`, option.value);
     setValue(`#${id}Session`, draft.session || '2026/2027');
-    setValue(`#${id}FormNo`, draft.formNumber || nextFormNumber(draft.session));
+    setFormNumberInput(draft.formNumber || nextFormNumber(draft.session));
     const applicant = draft.applicant || {};
     const guardian = draft.guardian || {};
     const fields = {
@@ -488,7 +503,7 @@ export function createDedicatedAdmission(config) {
     clearErrors();
     setValue(`#${id}Class`, option.value);
     setValue(`#${id}Session`, '2026/2027');
-    setValue(`#${id}FormNo`, nextFormNumber('2026/2027'));
+    setFormNumberInput(nextFormNumber('2026/2027'));
     if (subjects.length) renderSubjectRows(subjects.map((subject) => ({ subject, grade: '' })));
     storedCourse = option.value;
     updateModeLabel();
@@ -595,7 +610,7 @@ export function createDedicatedAdmission(config) {
 
   function renderSuccess(app) {
     const ref = document.getElementById(`${id}SuccessRef`);
-    if (ref) ref.textContent = app.ref;
+    if (ref) ref.textContent = formatApplicationRef(app.ref);
     const note = document.getElementById(`${id}SuccessNote`);
     if (note) note.textContent = t(successNoteKey);
     const preview = document.getElementById(`${id}SlipPreview`);
@@ -622,7 +637,7 @@ export function createDedicatedAdmission(config) {
     const session = value(`#${id}Session`) || '2026/2027';
     const year = session.slice(0, 4) || '2026';
     const number = String(apps.length + 1).padStart(4, '0');
-    const ref = `AMCOHSAT/${year}/${number}`;
+    const ref = `AMRAT/${year}/${number}`;
     const formNumber = `AMRAT/${year}/${number}`;
     const app = { ...buildDraft(), ref, formNumber, submittedAt: new Date().toISOString() };
     apps.unshift(app);
@@ -631,7 +646,7 @@ export function createDedicatedAdmission(config) {
     try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
     draftDirty = false;
     clearTimeout(draftTimer);
-    setValue(`#${id}FormNo`, formNumber);
+    setFormNumberInput(formNumber);
     syncLegacyFromRecord(app);
     showSuccess(app);
     toast(`Application submitted — Ref: ${ref}`);
@@ -671,9 +686,9 @@ export function createDedicatedAdmission(config) {
         <div class="dedicated-triangles" aria-hidden="true"></div>
         <div class="dedicated-sheet-inner">
           <header class="dedicated-header">
-            <picture class="dedicated-crest"><source srcset="/images/amrat-model-crest.webp" type="image/webp" /><img src="/images/amrat-model-crest.jpg" alt="Amrat Model College Kano crest" width="176" height="196" decoding="async" /></picture>
+            <picture class="dedicated-crest"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
             <div class="dedicated-heading">
-              <div class="dedicated-title">AMRAT MODEL COLLEGE KANO</div>
+              <div class="dedicated-title">AMRAT COLLEGE KANO</div>
               <p class="dedicated-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
               <p class="dedicated-address">G.S.M 07061966143, 09073269724</p>
               <p class="dedicated-section-label" data-i18n="${headerKey}">${esc(t(headerKey))}</p>

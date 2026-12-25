@@ -1,8 +1,8 @@
-/* Central data for AMCOHSAT portal */
+/* Central data for Amrat College portal */
 
 export const SCHOOL = {
-  name: 'Amrat College of Health Sciences and Technology',
-  short: 'AMCOHSAT, Kano',
+  name: 'Amrat College',
+  short: 'Amrat College, Kano',
   motto: 'Health is Wealth',
   rc: 'RC. 8157490',
   email: 'Amcohsat24@gmail.com',
@@ -11,6 +11,11 @@ export const SCHOOL = {
   schoolAddress: 'Zuwo, Kiru L.G.A., Kano State',
   fee: '₦5,000',
 };
+
+/* Format legacy reference prefixes for display without modifying stored
+   records. New applications already use AMRAT when they are created. */
+export const formatApplicationRef = (value) =>
+  typeof value === 'string' ? value.replace(/^AMCOHSAT\//, 'AMRAT/') : value;
 
 const ico = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-7 w-7">${p}</svg>`;
 
@@ -419,7 +424,7 @@ export const CLASSES = [
   'JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3',
 ];
 
-/* Admission-only classes for the shared Amrat Model College Kano form.
+/* Admission-only classes for the shared Amrat College form.
    Nursery 1/2 remain available as stored-value compatibility options. JSS
    labels are printed without a space while their existing stored values keep
    the space. CLASSES is deliberately unchanged because it also drives the
