@@ -1,5 +1,5 @@
 import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
-import { esc, printHTML, toast } from './print.js';
+import { esc, printHTML, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -364,7 +364,7 @@ export function schoolSlipHTML(app) {
         <h2>${esc(t('school.officialUse'))}</h2>
         <p class="school-official-line">${esc(t('school.admitted'))}: __________ &nbsp; ${esc(t('school.notAdmitted'))}: __________ &nbsp; ${esc(t('school.classAdmitted'))}: __________</p>
         <p class="school-official-line">${esc(t('school.checkedBy'))}: ________________________________________</p>
-        <p class="school-official-line">${esc(t('school.sign'))}: ____________________ &nbsp; ${esc(t('school.date'))}: ____________________</p>
+        <p class="school-official-line signature-slot"><span>${esc(t('school.sign'))}:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">${esc(t('school.date'))}: ____________________</span></p>
       </div>
     </div>
     <div class="school-triangles school-triangles-bottom" aria-hidden="true"></div>

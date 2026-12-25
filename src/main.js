@@ -65,11 +65,7 @@ function courseCard(group) {
       <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(group.tag)}</span>
     </div>`;
   const titleAndDescription = `
-    <picture class="mt-4 block w-fit rounded-lg bg-white p-1 shadow-sm">
-      <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
-      <img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" loading="lazy" decoding="async" class="h-10 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" />
-    </picture>
-    <h3 class="mt-3 font-display text-[17px] font-bold leading-snug text-navy">${esc(group.title)}</h3>
+    <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(group.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(group.desc)}</p>`;
 
   if (options.length === 1) {
@@ -263,7 +259,7 @@ function renderActiveSlide(container, slide) {
   container.innerHTML = `
     <div class="slide active absolute inset-0 bg-navy" data-slide="${esc(slide.id)}" aria-hidden="false">
       <picture class="block"><source srcset="${esc(slide.image)}" type="image/webp" /><img src="${esc(imgJpg)}" data-fallback="${esc(fb)}"
-           onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fallback;}else{this.style.visibility='hidden';}"
+           onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src=this.dataset.fallback;}else{this.style.visibility='hidden';}"
            alt="${esc(slide.alt)}" class="hero-photo h-full w-full object-cover"
            style="${vars}"
            loading="eager" width="${slide.imgW || 1280}" height="${slide.imgH || 800}" fetchpriority="high" decoding="async" /></picture>

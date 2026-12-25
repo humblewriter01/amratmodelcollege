@@ -8,6 +8,12 @@ export function printHTML(html) {
 export const esc = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* A transparent, print-safe signature used by digital and printable forms. */
+export function signatureImageHTML(className = '', alt = 'Amrat College signature') {
+  const extraClass = className ? ` ${esc(className)}` : '';
+  return `<picture class="signature-picture${extraClass}"><source srcset="/amrat-signature.webp" type="image/webp" /><img src="/amrat-signature.png" alt="${esc(alt)}" width="747" height="439" decoding="async" class="signature-image" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/amrat-signature.png';}else{this.style.visibility='hidden';}" /></picture>`;
+}
+
 export function toast(msg, ok = true) {
   const t = document.getElementById('toast');
   t.className =

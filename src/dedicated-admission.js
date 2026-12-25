@@ -1,5 +1,5 @@
 import { formatApplicationRef } from './data.js';
-import { esc, printHTML, toast } from './print.js';
+import { esc, printHTML, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange, applyLanguage, getLang } from './i18n.js';
 
 /* Internal engine for the dedicated SSS and Islamiyya admission panels.
@@ -70,7 +70,7 @@ export function dedicatedOfficialUse(classLabelKey = 'school.classAdmitted') {
     <h2>${esc(t('school.officialUse'))}</h2>
     <p>${esc(t('school.admitted'))}: __________ &nbsp; ${esc(t('school.notAdmitted'))}: __________ &nbsp; ${esc(t(classLabelKey))}: __________</p>
     <p>${esc(t('school.checkedBy'))}: ________________________________________</p>
-    <p>${esc(t('school.sign'))}: ____________________ &nbsp; ${esc(t('school.date'))}: ____________________</p>
+    <p class="signature-slot"><span>${esc(t('school.sign'))}:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">${esc(t('school.date'))}: ____________________</span></p>
   </div>`;
 }
 
@@ -751,7 +751,7 @@ export function createDedicatedAdmission(config) {
             <h3 data-i18n="school.officialUse">FOR OFFICIAL USE ONLY</h3>
             <p class="dedicated-official-line"><span data-i18n="school.admitted">ADMITTED</span>: __________ &nbsp; <span data-i18n="school.notAdmitted">NOT ADMITTED</span>: __________ &nbsp; <span data-i18n="${config.officialClassLabelKey || 'school.classAdmitted'}">${esc(t(config.officialClassLabelKey || 'school.classAdmitted'))}</span>: __________</p>
             <p class="dedicated-official-line"><span data-i18n="school.checkedBy">CHECKED BY</span>: ________________________________________</p>
-            <p class="dedicated-official-line"><span data-i18n="school.sign">SIGN</span>: ____________________ &nbsp; <span data-i18n="school.date">DATE</span>: ____________________</p>
+            <p class="dedicated-official-line signature-slot"><span><span data-i18n="school.sign">SIGN</span>:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date"><span data-i18n="school.date">DATE</span>: ____________________</span></p>
           </div>
         </div>
         <div class="dedicated-triangles dedicated-triangles-bottom" aria-hidden="true"></div>

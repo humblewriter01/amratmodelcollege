@@ -96,10 +96,6 @@
       <!-- Hero slideshow (split layout: solid navy text panel, clear photo frame) -->
       <div id="hero" class="relative overflow-hidden bg-navy">
         <div id="heroSlides" class="relative"><!-- Slides rendered from src/slides.js --></div>
-        <picture class="absolute right-4 top-4 z-10 rounded-xl bg-white/90 p-1.5 shadow-card backdrop-blur sm:right-6 sm:top-6">
-          <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
-          <img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" class="h-14 w-auto rounded object-contain sm:h-16" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" />
-        </picture>
         <button id="heroPrev" type="button" aria-label="Previous slide" class="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 rounded-full border border-slate-200 bg-white/90 p-2.5 text-navy shadow-card backdrop-blur transition hover:bg-accent hover:text-white sm:block">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg>
         </button>
@@ -138,12 +134,8 @@
         <div class="mt-8 grid gap-6 md:grid-cols-2">
           <article class="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift">
             <div class="relative h-52 overflow-hidden">
-              <picture class="contents"><source srcset="/images/lab.webp" type="image/webp" /><img src="/images/lab.jpg" alt="Amrat College Health Sciences students" width="1100" height="640" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src='/images/pupils.jpg';}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></picture>
+              <picture class="contents"><source srcset="/images/lab.webp" type="image/webp" /><img src="/images/lab.jpg" alt="Amrat College Health Sciences students" width="1100" height="640" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/pupils.jpg';}else{this.style.visibility='hidden';}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></picture>
               <span class="absolute left-4 top-4 rounded-full bg-med px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="home.madobiBadge">MADOBI CAMPUS</span>
-              <picture class="absolute right-4 top-4 rounded-lg bg-white/90 p-1 shadow-sm backdrop-blur">
-                <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
-                <img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" loading="lazy" decoding="async" class="h-10 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" />
-              </picture>
             </div>
             <div class="p-6">
               <h3 class="font-display text-xl font-bold text-navy">Amrat College — Health Sciences &amp; Technology</h3>
@@ -158,12 +150,8 @@
           </article>
           <article class="group overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-lift">
             <div class="relative h-52 overflow-hidden">
-              <picture class="contents"><source srcset="/images/pupils.webp" type="image/webp" /><img src="/images/pupils.jpg" alt="Nursery, Primary and Secondary pupils" width="1100" height="651" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src='/images/lab.jpg';}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></picture>
+              <picture class="contents"><source srcset="/images/pupils.webp" type="image/webp" /><img src="/images/pupils.jpg" alt="Nursery, Primary and Secondary pupils" width="1100" height="651" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/lab.jpg';}else{this.style.visibility='hidden';}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" /></picture>
               <span class="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-[11px] font-bold tracking-wide text-white" data-i18n="home.zuwoBadge">ZUWO, KIRU CAMPUS</span>
-              <picture class="absolute right-4 top-4 rounded-lg bg-white/90 p-1 shadow-sm backdrop-blur">
-                <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
-                <img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" loading="lazy" decoding="async" class="h-10 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" />
-              </picture>
             </div>
             <div class="p-6">
               <h3 class="font-display text-xl font-bold text-navy">Nursery, Primary &amp; Secondary School + Islamiyya</h3>
@@ -352,7 +340,7 @@
                   <h3 data-i18n="school.officialUse">FOR OFFICIAL USE ONLY</h3>
                   <p class="school-official-line"><span data-i18n="school.admitted">ADMITTED</span>: __________ &nbsp; <span data-i18n="school.notAdmitted">NOT ADMITTED</span>: __________ &nbsp; <span data-i18n="school.classAdmitted">CLASS ADMITTED</span>: __________</p>
                   <p class="school-official-line"><span data-i18n="school.checkedBy">CHECKED BY</span>: ________________________________________</p>
-                  <p class="school-official-line"><span data-i18n="school.sign">SIGN</span>: ____________________ &nbsp; <span data-i18n="school.date">DATE</span>: ____________________</p>
+                  <p class="school-official-line signature-slot"><span><span data-i18n="school.sign">SIGN</span>:</span><picture class="signature-picture"><source srcset="/amrat-signature.webp" type="image/webp" /><img src="/amrat-signature.png" alt="Amrat College official signature" width="747" height="439" decoding="async" class="signature-image signature-image-form" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/amrat-signature.png';}else{this.style.visibility='hidden';}" /></picture><span class="signature-slot-date"><span data-i18n="school.date">DATE</span>: ____________________</span></p>
                 </div>
               </div>
               <div class="school-triangles school-triangles-bottom" aria-hidden="true"></div>
@@ -658,7 +646,7 @@
       <div class="mx-auto max-w-7xl px-4 py-10">
         <div class="grid gap-6 md:grid-cols-2">
           <article class="overflow-hidden rounded-2xl bg-white shadow-card">
-            <picture class="contents"><source srcset="/images/lab.webp" type="image/webp" /><img src="/images/lab.jpg" alt="Amrat College campus" width="1100" height="640" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src='/images/pupils.jpg';}" class="h-44 w-full object-cover" /></picture>
+            <picture class="contents"><source srcset="/images/lab.webp" type="image/webp" /><img src="/images/lab.jpg" alt="Amrat College campus" width="1100" height="640" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/pupils.jpg';}else{this.style.visibility='hidden';}" class="h-44 w-full object-cover" /></picture>
             <div class="p-6">
               <picture class="mb-3 block w-fit rounded-lg bg-white p-1 shadow-sm">
                 <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
@@ -672,7 +660,7 @@
             </div>
           </article>
           <article class="overflow-hidden rounded-2xl bg-white shadow-card">
-            <picture class="contents"><source srcset="/images/pupils.webp" type="image/webp" /><img src="/images/pupils.jpg" alt="School campus" width="1100" height="651" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src='/images/lab.jpg';}" class="h-44 w-full object-cover" /></picture>
+            <picture class="contents"><source srcset="/images/pupils.webp" type="image/webp" /><img src="/images/pupils.jpg" alt="School campus" width="1100" height="651" loading="lazy" decoding="async" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/lab.jpg';}else{this.style.visibility='hidden';}" class="h-44 w-full object-cover" /></picture>
             <div class="p-6">
               <picture class="mb-3 block w-fit rounded-lg bg-white p-1 shadow-sm">
                 <source srcset="/images/amrat-college-logo.webp" type="image/webp" />

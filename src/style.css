@@ -367,6 +367,26 @@ body { -webkit-font-smoothing: antialiased; }
   .dedicated-doc .dedicated-title, .dedicated-doc .dedicated-section-label, .dedicated-doc .dedicated-doc-section-title { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
+/* Transparent signature slots for digital and printable documents. */
+.signature-picture { display: inline-block; max-width: 100%; vertical-align: middle; }
+.signature-image { display: block; width: 160px; max-width: 100%; height: auto; object-fit: contain; }
+.signature-slot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.signature-slot > .signature-picture { flex: 0 1 150px; }
+.signature-slot .signature-image { width: 150px; }
+.signature-slot-date { white-space: nowrap; }
+.signature-image-form { width: 125px; }
+.report-signature-row { display: flex; flex-wrap: wrap; gap: 10px 30px; margin-top: 14px; font-size: 12.5px; }
+.report-signature-row > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.report-signature-row .signature-image { width: 145px; }
+
+@media (max-width: 639.98px) {
+  .signature-image-form, .signature-slot .signature-image, .report-signature-row .signature-image { width: 115px; }
+}
+
+@media print {
+  .signature-image { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 .report-frame { border: 3px solid #111; outline: 1px solid #111; outline-offset: 4px; padding: 18px 20px; position: relative; }
 .report-frame::before {
   content: ''; position: absolute; inset: 0; margin: auto; width: 340px; height: 340px; opacity: .07;

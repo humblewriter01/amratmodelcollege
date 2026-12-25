@@ -1,5 +1,5 @@
 import { DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, gradeOf, ordinal } from './data.js';
-import { printHTML, esc, toast } from './print.js';
+import { printHTML, esc, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -73,9 +73,9 @@ export function reportHTML(r) {
         ${row("CLASS TEACHER'S COMMENT:", r.classComment)}${row("HEAD TEACHER'S COMMENT:", r.headComment)}
         ${row('NEXT TERM BEGINS ON:', r.nextTerm)}${row('DATE:', r.date)}
       </tbody></table>
-      <div style="display:flex;gap:30px;margin-top:14px;font-size:12.5px">
-        <span>CLASS TEACHER'S SIGNATURE: ______________________</span>
-        <span>HEAD TEACHER'S SIGN: ______________________</span>
+      <div class="report-signature-row">
+        <span>CLASS TEACHER'S SIGNATURE: ${signatureImageHTML('signature-image-report', 'Class teacher signature')}</span>
+        <span>HEAD TEACHER'S SIGN: ${signatureImageHTML('signature-image-report', 'Head teacher signature')}</span>
       </div>
       <p style="font-size:10.5px;color:#666;text-align:center;margin-top:12px;border-top:1px solid #ccc;padding-top:8px">Amrat College — Nursery, Primary &amp; Secondary School, Zuwo, Kiru L.G.A, Kano State · RC.8157490 · Health is Wealth</p>
     </div>
