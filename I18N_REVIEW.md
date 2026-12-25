@@ -29,11 +29,18 @@ Branch: `arena/69991641-amratmodelcollege` (follow-up to the merged EN/HA toggle
 
 Kept identical in EN and HA: proper nouns & acronyms (`AMCOHSAT`, `Madobi`,
 `Zuwo`, `Kiru`, `CHEW & J-CHEW`, `WAEC/NECO`, `RC. 8157490`, ₦5,000,
-emails, phone numbers), official programme/course titles and descriptions
+emails, phone numbers), official programme/course titles and credentials
 in `src/data.js`, class/session/subject **stored values**, the printable
-admission slip and report sheet, and the legal applicant statement.
+admission slip and report sheet, and the legal applicant statement. Hausa
+display descriptions, durations, modes and entry text in `src/data.js` are
+drafts for native-speaker review.
 Language switching changes display labels only — stored form values
 (course ids, mode values, gender, class names, enquiry topics) never change.
+
+Course data contains 12 official course groups and 14 selectable track
+options. Existing option ids remain stable; old full course titles are
+aliases for compatibility with previously stored records, not replacement
+form values.
 
 ## Core phrases provided in the brief
 
@@ -67,8 +74,8 @@ Language switching changes display labels only — stored form values
 
 | Key | English source | Hausa draft | Status / confidence |
 |---|---|---|---|
-| `stats.s1Title` | Accredited Diplomas | Diplomas Masu Izini | Draft–Low (accreditation term) |
-| `stats.s1Sub` | 6 Health Sciences programmes | Shirye-shirye 6 na lafiya | Draft–Low |
+| `stats.s1Title` | Accredited Health Programmes | Shirye-shiryen Lafiya Masu Izini | Draft–Low (accreditation term) |
+| `stats.s1Sub` | 12 courses · 14 track options | Shirye-shirye 12 · Zaɓuɓɓuka 14 | Draft–Low |
 | `stats.s2Title` / `stats.s2Sub` | Full & Part-Time / Mon–Fri · Fri–Sun study options | Cikakken Lokaci & Bangare / Litinin–Juma’a · Juma’a–Lahadi… | Draft–Low (weekday names Draft–Med) |
 | `stats.s3Sub` | Plus Islamiyya section | Tare da sashen Islamiyya | Draft–Med |
 | `stats.s4Sub` | Fully registered institution | Cikakkiyar cibiya mai rijista | Draft–Low |
@@ -87,7 +94,7 @@ only wording below is keyed by slide id in `src/i18n.js` (`hero.<id>.*`).
 | Slide | English source (summary) | Hausa draft (summary) | Status / confidence |
 |---|---|---|---|
 | `welcome` | Welcome to AMCOHSAT Kano / motto line | Marhaba zuwa AMCOHSAT Kano / …ma’aikatan lafiya… Takenmu: “Lafiya ita ce Arziki.” | Draft–Med (motto Provided) |
-| `diploma` | Health Sciences Labs & Diplomas + course list | Badge/title **Kept EN**; frame: “Horarwa a aikace a CHEW/J-CHEW, Medical Lab Technician, …” | Kept EN (clinical terms) + Draft–Low frame |
+| `diploma` | Health Sciences Labs & Programmes + 12 courses / 14 track options | Badge/title **Kept EN**; HA frame uses `Shirye-shirye 12` and `Zaɓuɓɓuka 14` | Kept EN (clinical terms) + Draft–Low frame |
 | `nursery-primary` | Nursery & Primary Classes… | Ajujuwa na Nursery & Primary… | Draft–Low |
 | `secondary` | Secondary School (JSS & SSS)… | Makarantar Secondary (JSS & SSS)… | Draft–Low |
 | `islamiyya` | Islamiyya Studies… Qur’an, Hadith… | Karatu na Islamiyya… (subject names kept) | Draft–Low |
@@ -122,15 +129,14 @@ Remaining `wizard.*` / `contact.*` / `results.*` / `home.*` / `toast.*`
 keys in `src/i18n.js` follow the same rule: **any HA value not marked
 “Provided” above is Draft and needs native-speaker verification.** Keys
 are grouped by prefix in the dictionary so a reviewer can work through
-`src/i18n.js` top-to-bottom; EN and HA key sets are identical (224 flat
-keys each, plus 8 hero slides).
+`src/i18n.js` top-to-bottom; EN and HA key sets are identical.
 
 ## Intentionally kept in English (both languages)
 
 | String group | Reason |
 |---|---|
 | `AMCOHSAT`, institution/college/school proper names, `Madobi`, `Zuwo`, `Kiru`, addresses, emails, phones, `RC. 8157490`, `₦5,000` | Proper nouns / contact details |
-| Course titles, tags, descriptions, durations, entry text (`src/data.js` COURSES) | Academic/clinical programme names — no guessing without a verified glossary |
+| Course titles, tags and credentials (`src/data.js` COURSES) | Official academic names/credentials — kept English; HA display copy is reviewed separately |
 | `CHEW & J-CHEW`, `MLT`, `WAEC/NECO`, grades (`A1`…`F9`), `C.A./Exam` marks | Credentials / exam terminology |
 | Class names (`Nursery 1`…`SSS 3`), session years, WAEC subject names, stored mode/gender/topic values | Stored data values — changing them would corrupt records/comparisons |
 | Category names in selects/picker titles (`Nursery`, `Primary`, `Secondary`, `Islamiyya`, `Health Sciences`) and Islamiyya subject names | Proper section/subject names |
@@ -142,9 +148,9 @@ keys each, plus 8 hero slides).
 ## Checks performed (2026-12-23, this branch)
 
 - `npm run build` passes (Vite/Rollup).
-- Key parity: EN and HA dictionaries have identical key sets (224 flat keys
-  + all 8 hero slides); every `data-i18n*` key in `index.html` (187 static
-  elements) and every `t()` key in JS resolves in both languages.
+- Key parity: EN and HA dictionaries have identical key sets; every
+  `data-i18n*` key in `index.html` and every `t()` key in JS resolves in both
+  languages.
 - EN fidelity: with language = EN, every static element's text/placeholder
   is byte-for-byte the pre-i18n English (verified against original markup).
 - Functional (real Vite bundle executed in a DOM): EN↔HA switch updates the

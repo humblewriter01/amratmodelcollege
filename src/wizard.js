@@ -1,6 +1,6 @@
-import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory } from './data.js';
+import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage } from './data.js';
 import { printHTML, esc, toast } from './print.js';
-import { t, tf, onLanguageChange } from './i18n.js';
+import { t, tf, onLanguageChange, getLang } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -66,9 +66,9 @@ function appCat(app) {
   return findAdmissionCategory(app && app.category ? app.category : 'diploma');
 }
 function isSchoolCat(catId) { return findAdmissionCategory(catId).kind !== 'diploma'; }
-function courseFullTitle(c) { return c ? `${c.title}${c.tag ? ` (${c.tag})` : ''}` : ''; }
+function courseFullTitle(c, lang = getLang()) { return c ? courseOptionLabel(courseForLanguage(c, lang)) : ''; }
 function fullCourseName(courseVal, catId) {
-  const c = COURSES.find((x) => x.id === courseVal);
+  const c = findCourseOption(courseVal);
   if (c) return courseFullTitle(c);
   const cat = findAdmissionCategory(catId);
   if (cat.kind !== 'diploma' && courseVal) return `${cat.label} — ${courseVal}`;
@@ -187,7 +187,7 @@ function renderReview() {
   const d = gather();
   const cat = findAdmissionCategory(d.category);
   const school = cat.kind !== 'diploma';
-  const course = COURSES.find((c) => c.id === d.course);
+  const course = findCourseOption(d.course);
   const rows = [
     [t('review.category'), cat.label],
     [school ? t('review.classFor') : 'Course of Choice', school ? (d.course || '—') : (course ? courseFullTitle(course) : (d.course || '—'))],
@@ -292,11 +292,16 @@ function syncCategoryUI(catId, opts = {}) {
   if (school) {
     sel.innerHTML = `<option value="">${esc(t('wizard.selectClass'))}</option>` + cat.classes.map((cl) => `<option value="${esc(cl)}">${esc(cl)}</option>`).join('');
   } else {
-    sel.innerHTML = `<option value="">${esc(t('wizard.selectCourse'))}</option>` + COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.tag ? ` — ${esc(c.tag)}` : ''}</option>`).join('');
+    sel.innerHTML = `<option value="">${esc(t('wizard.selectCourse'))}</option>` + COURSES.map((c) => {
+      const option = courseForLanguage(c, getLang());
+      return `<option value="${esc(option.id)}">${esc(courseOptionLabel(option))} — ${esc(option.duration)}</option>`;
+    }).join('');
   }
   const wanted = opts.courseValue !== undefined ? opts.courseValue : prevCourse;
-  const hasWanted = !!wanted && [...sel.options].some((o) => o.value === wanted);
-  if (hasWanted) sel.value = wanted;
+  const matchedCourse = !school && wanted ? findCourseOption(wanted) : null;
+  const wantedValue = matchedCourse ? matchedCourse.id : wanted;
+  const hasWanted = !!wantedValue && [...sel.options].some((o) => o.value === wantedValue);
+  if (hasWanted) sel.value = wantedValue;
   else if (school) sel.value = cat.defaultClass;
   else if (opts.preselectDefault) sel.value = cat.defaultCourse || 'chew';
   else sel.value = '';
@@ -427,7 +432,7 @@ export function slipHTML(app) {
   const a = app.applicant, g = app.guardian;
   const cat = appCat(app);
   const school = cat.kind !== 'diploma';
-  const course = COURSES.find((c) => c.id === app.course);
+  const course = findCourseOption(app.course);
   const courseName = course ? courseFullTitle(course) : (app.course || '—');
   const fmtDate = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return d; } };
   const row = (k, v) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
@@ -592,8 +597,8 @@ function renderAdmin() {
     </div>
     <div class="space-y-3">
       ${apps.map((app) => {
-        const course = COURSES.find((c) => c.id === app.course);
-        const label = course ? course.title : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
+        const course = findCourseOption(app.course);
+        const label = course ? courseFullTitle(course) : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
         return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
           <div class="flex flex-wrap items-start gap-3">
             ${app.photo ? `<img src="${app.photo}" width="44" height="56" loading="lazy" decoding="async" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
@@ -717,7 +722,7 @@ export function initWizard() {
   // prefill course from program cards
   document.addEventListener('apply-course', (e) => {
     const id = e.detail;
-    if (COURSES.some((c) => c.id === id)) {
+    if (findCourseOption(id)) {
       openFormFreshView();
       syncCategoryUI('diploma', { courseValue: id, preselectDefault: true });
       $('#f_course').value = id;

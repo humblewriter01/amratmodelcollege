@@ -55,10 +55,10 @@ export const SLIDES = [
     alt: 'Health sciences students in lab coats working with a microscope in a laboratory',
     imgW: 1125, imgH: 750,
     credit: 'Pexels 9243716 (free license) — local copy slide-diploma.webp',
-    badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
+    badge: 'HEALTH SCIENCES LABS & PROGRAMMES',
     badgeClass: 'bg-accent-dark',
-    title: 'Health Sciences Labs & Diplomas',
-    text: 'Practical training in CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time & part-time.',
+    title: 'Health Sciences Labs & Programmes',
+    text: 'Explore 12 Health Sciences courses and 14 track options across ND, Diploma and Certificate programmes — full-time & part-time.',
     ctas: [
       { label: 'Apply', openApply: true, cls: applyCtaCls },
       { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },

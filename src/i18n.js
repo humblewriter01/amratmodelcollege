@@ -18,11 +18,12 @@
    Deliberately NOT translated (identical in en/ha, flagged in
    I18N_REVIEW.md): proper nouns & acronyms (AMCOHSAT, Madobi, Zuwo,
    CHEW & J-CHEW, WAEC/NECO, RC. 8157490, emails, phone numbers), official
-   programme/course titles & descriptions in src/data.js, class/session/
+   programme/course titles & credentials in src/data.js, class/session/
    subject names stored as form values, the printable admission slip and
-   report sheet, and the legal applicant statement. Stored form *values*
-   (course ids, mode values, gender, class names …) never change with
-   language — only display labels do.
+   report sheet, and the legal applicant statement. Hausa display descriptions,
+   durations, modes and entry text in src/data.js are drafts for review.
+   Stored form *values* (course ids, mode values, gender, class names …) never
+   change with language — only display labels do.
    ════════════════════════════════════════════════════════════════════════ */
 
 export const LANG_STORAGE_KEY = 'amcohsat_lang_v1';
@@ -60,9 +61,9 @@ const dictionaries = {
         text: 'Amrat College of Health Sciences and Technology — training healthcare professionals and nurturing young minds. Motto: <strong class="text-white">“Health is Wealth.”</strong>',
       },
       diploma: {
-        badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
-        title: 'Health Sciences Labs & Diplomas',
-        text: 'Practical training in CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education and Remedial Health Sciences — full-time & part-time.',
+        badge: 'HEALTH SCIENCES LABS & PROGRAMMES',
+        title: 'Health Sciences Labs & Programmes',
+        text: 'Explore 12 Health Sciences courses and 14 track options across ND, Diploma and Certificate programmes — full-time & part-time.',
       },
       'nursery-primary': {
         badge: 'NURSERY & PRIMARY',
@@ -96,17 +97,18 @@ const dictionaries = {
       },
     },
 
-    'stats.s1Title': 'Accredited Diplomas',
-    'stats.s1Sub': '6 Health Sciences programmes',
+    'stats.s1Title': 'Accredited Health Programmes',
+    'stats.s1Sub': '12 courses · 14 track options',
     'stats.s2Title': 'Full & Part-Time',
     'stats.s2Sub': 'Mon–Fri · Fri–Sun study options',
     'stats.s3Sub': 'Plus Islamiyya section',
     'stats.s4Sub': 'Fully registered institution',
 
     'home.showcaseTitle': 'One Institution, <span class="text-med">Two Campuses</span>',
-    'home.showcaseSub': "From a child's first classroom to professional health diplomas — AMCOHSAT covers the full journey.",
+    'home.showcaseSub': "From a child's first classroom to professional health qualifications — AMCOHSAT covers the full journey.",
     'home.madobiBadge': 'MADOBI CAMPUS',
-    'home.madobiDesc': 'Six diploma programmes in community health, laboratory science, pharmacy, public health and more — with practical, hands-on training.',
+    'home.madobiDesc': 'Twelve health sciences courses across ND, Diploma and Certificate programmes — with practical, hands-on training at Madobi.',
+    'home.madobiBullet1': 'ND, Diploma & Certificate health programmes',
     'home.madobiBullet2': 'Full-time (Mon–Fri) & Part-time (Fri–Sun)',
     'home.madobiBullet3': 'Application fee only ₦5,000 (non-refundable)',
     'home.explorePrograms': 'Explore Programs →',
@@ -122,15 +124,15 @@ const dictionaries = {
     'home.step2Title': 'Print Your Application Slip',
     'home.step2Text': 'Download or print your slip with its reference number and bring it, with your passport photos, to the college.',
     'home.step3Title': 'Pay Fee & Submit',
-    'home.step3Text': 'Diploma applicants pay ₦5,000 at Madobi office; school & Islamiyya fees are confirmed at Zuwo office.',
+    'home.step3Text': 'Health Sciences applicants pay ₦5,000 at Madobi office; school & Islamiyya fees are confirmed at Zuwo office.',
     'home.applyNow': 'Apply Now',
 
     'programs.title': 'Programs & Courses',
-    'programs.sub': 'Accredited diploma and remedial programmes at the College of Health Sciences & Technology, Madobi Campus.',
+    'programs.sub': 'Accredited ND, Diploma and Certificate programmes at the College of Health Sciences & Technology, Madobi Campus.',
     'programs.entryTitle': 'Entry Requirements',
-    'programs.entry1': '<strong class="text-navy">Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics; Science subjects for MLT & Pharmacy).',
-    'programs.entry2': '<strong class="text-navy">J-CHEW:</strong> 3 Credits in WAEC/NECO.',
-    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences:</strong> 2 Passes in WAEC/NECO.',
+    'programs.entry1': '<strong class="text-navy">ND &amp; Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics).',
+    'programs.entry2': '<strong class="text-navy">J-CHEW (ND):</strong> 3 Credits in WAEC/NECO.',
+    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences (Certificate):</strong> 2 Passes in WAEC/NECO.',
     'programs.modesTitle': 'Study Modes & Fees',
     'programs.modeFull': 'FULL TIME',
     'programs.modeFullSub': 'Monday – Friday, at Madobi Campus',
@@ -219,7 +221,7 @@ const dictionaries = {
     'wizard.gradeOption': 'Grade',
     'wizard.hintDiploma': 'College of Health Sciences & Technology · Madobi L.G.A. Campus',
     'wizard.hintSchoolTemplate': '{tagline} · AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
-    'wizard.subtitleDiploma': 'Application form for admission into Diploma and Remedial Studies programmes · Non-refundable fee ₦5,000',
+    'wizard.subtitleDiploma': 'Application form for Health Sciences ND, Diploma and Certificate programmes · Non-refundable fee ₦5,000',
     'wizard.subtitleSchoolTemplate': 'Application form for admission into {label} — AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
     'wizard.officeNoteDiploma': 'Attach 2 recent passport photographs when submitting at the college',
     'wizard.officeNoteSchool': 'Bring 2 recent passport photographs of the pupil to the school office at Zuwo, Kiru L.G.A.',
@@ -263,7 +265,7 @@ const dictionaries = {
     'contact.sub': 'Visit either campus, call us, or send an enquiry — we usually respond within one working day.',
     'contact.collegeBadge': 'COLLEGE CAMPUS',
     'contact.schoolBadge': 'SCHOOL CAMPUS',
-    'contact.collegeSummary': 'Diploma & Remedial programmes · Full-time (Mon–Fri) · Part-time (Fri–Sun)',
+    'contact.collegeSummary': 'ND, Diploma & Certificate programmes · Full-time (Mon–Fri) · Part-time (Fri–Sun)',
     'contact.schoolSummary': "Nursery to SSS, plus Islamiyya section (Qur'an, Hadith, Huruff, Hisnul Muslim)",
     'contact.callUs': 'CALL US',
     'contact.whatsappEnquiry': 'WHATSAPP ENQUIRY',
@@ -276,7 +278,7 @@ const dictionaries = {
     'contact.yourName': 'Your Name <span class="req">*</span>',
     'contact.yourNamePlaceholder': 'Full name',
     'contact.enquiryAbout': 'Enquiry About',
-    'contact.topic1': 'College Admission (Diploma / Remedial)',
+    'contact.topic1': 'College Admission (ND / Diploma / Certificate)',
     'contact.topic2': 'Nursery / Primary / Secondary Enrolment',
     'contact.topic3': 'Islamiyya Section',
     'contact.topic4': 'Fees & Payment',
@@ -304,7 +306,7 @@ const dictionaries = {
     'applyModal.nurseryDesc': 'Nursery 1 & Nursery 2 · Zuwo, Kiru Campus',
     'applyModal.primaryDesc': 'Primary 1 – Primary 6 · Zuwo, Kiru Campus',
     'applyModal.secondaryDesc': 'JSS 1–3 & SSS 1–3 · Zuwo, Kiru Campus',
-    'applyModal.diplomaDesc': '6 diploma programmes + Remedial · Madobi Campus · ₦5,000 fee',
+    'applyModal.diplomaDesc': '12 courses · 14 track options · ND, Diploma & Certificate · Madobi Campus · ₦5,000 fee',
     'applyModal.questions': 'Questions? Call',
     'applyModal.or': 'or',
 
@@ -345,9 +347,9 @@ const dictionaries = {
       },
       diploma: {
         /* Programme area kept in English — see I18N_REVIEW.md (no guessing clinical terms). */
-        badge: 'HEALTH SCIENCES LABS & DIPLOMAS',
-        title: 'Health Sciences Labs & Diplomas',
-        text: 'Horarwa a aikace a CHEW/J-CHEW, Medical Lab Technician, Pharmacy Technician, Public Health, Health Education da Remedial Health Sciences — cikakken lokaci & bangare.',
+        badge: 'HEALTH SCIENCES LABS & PROGRAMMES',
+        title: 'Health Sciences Labs & Programmes',
+        text: 'Bincika shirye-shirye 12 na kimiyyar lafiya da zaɓuɓɓuka 14 a ND, Diploma da Certificate — cikakken lokaci & bangare.',
       },
       'nursery-primary': {
         badge: 'NURSERY & PRIMARY',
@@ -382,17 +384,18 @@ const dictionaries = {
       },
     },
 
-    'stats.s1Title': 'Diplomas Masu Izini',
-    'stats.s1Sub': 'Shirye-shirye 6 na lafiya',
+    'stats.s1Title': 'Shirye-shiryen Lafiya Masu Izini',
+    'stats.s1Sub': 'Shirye-shirye 12 · Zaɓuɓɓuka 14',
     'stats.s2Title': 'Cikakken Lokaci & Bangare',
     'stats.s2Sub': 'Litinin–Juma’a · Juma’a–Lahadi zaɓuɓɓukan karatu',
     'stats.s3Sub': 'Tare da sashen Islamiyya',
     'stats.s4Sub': 'Cikakkiyar cibiya mai rijista',
 
     'home.showcaseTitle': 'Cibiya Ɗaya, <span class="text-med">Harabobi Biyu</span>',
-    'home.showcaseSub': 'Daga aji na farko na yaro zuwa diplomas na lafiya na ƙwararru — AMCOHSAT ta rufe cikakken tafiya.',
+    'home.showcaseSub': 'Daga aji na farko na yaro zuwa shirye-shiryen lafiya — AMCOHSAT ta rufe cikakken tafiya.',
     'home.madobiBadge': 'HARABAR MADOBI',
-    'home.madobiDesc': 'Shirye-shirye shida na diploma a lafiyar al’umma, kimiyyar dakin gwaji, pharmacy, public health da sauransu — tare da horarwa a aikace.',
+    'home.madobiDesc': 'Shirye-shirye 12 na kimiyyar lafiya a ND, Diploma da Certificate — tare da horarwa a aikace a Harabar Madobi.',
+    'home.madobiBullet1': 'Shirye-shiryen lafiya na ND, Diploma da Certificate',
     'home.madobiBullet2': 'Cikakken lokaci (Litinin–Juma’a) & bangare (Juma’a–Lahadi)',
     'home.madobiBullet3': 'Kuɗin aikace ₦5,000 kawai (ba a mayar da shi)',
     'home.explorePrograms': 'Bincika Shirye-shirye →',
@@ -408,15 +411,15 @@ const dictionaries = {
     'home.step2Title': 'Buga Takardar Aikacenku',
     'home.step2Text': 'Sauke ko buga takardarku tare da lambar rajista ku kawo, tare da hotunan fasfo, zuwa kwalejin.',
     'home.step3Title': 'Biya Kuɗi & Aika',
-    'home.step3Text': 'Masu neman Diploma suna biya ₦5,000 a ofishin Madobi; kuɗaɗen makaranta & Islamiyya ana tabbatar da su a ofishin Zuwo.',
+    'home.step3Text': 'Masu neman shirye-shiryen lafiya suna biya ₦5,000 a ofishin Madobi; kuɗaɗen makaranta & Islamiyya ana tabbatar da su a ofishin Zuwo.',
     'home.applyNow': 'Neman Shiga Yanzu',
 
     'programs.title': 'Shirye-shirye & Darussa',
-    'programs.sub': 'Shirye-shiryen diploma da remedial da aka amince da su a College of Health Sciences & Technology, Harabar Madobi.',
+    'programs.sub': 'Shirye-shiryen ND, Diploma da Certificate da aka amince da su a College of Health Sciences & Technology, Harabar Madobi.',
     'programs.entryTitle': 'Abubuwan Da Ake Buƙata Don Shiga',
-    'programs.entry1': '<strong class="text-navy">Shirye-shiryen Diploma:</strong> Credit 5 a WAEC/NECO (ciki har da English Language da Mathematics; darussan Science don MLT & Pharmacy).',
-    'programs.entry2': '<strong class="text-navy">J-CHEW:</strong> Credit 3 a WAEC/NECO.',
-    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences:</strong> Pass 2 a WAEC/NECO.',
+    'programs.entry1': '<strong class="text-navy">Shirye-shiryen ND &amp; Diploma:</strong> Credit 5 a WAEC/NECO (ciki har da English Language da Mathematics).',
+    'programs.entry2': '<strong class="text-navy">J-CHEW (ND):</strong> Credit 3 a WAEC/NECO.',
+    'programs.entry3': '<strong class="text-navy">Remedial Health Sciences (Certificate):</strong> Pass 2 a WAEC/NECO.',
     'programs.modesTitle': 'Hanyoyin Karatu & Kuɗaɗen Karatu',
     'programs.modeFull': 'CIKAKKEN LOKACI',
     'programs.modeFullSub': 'Litinin – Juma’a, a Harabar Madobi',
@@ -505,7 +508,7 @@ const dictionaries = {
     'wizard.gradeOption': 'Maki',
     'wizard.hintDiploma': 'College of Health Sciences & Technology · Harabar Madobi L.G.A.',
     'wizard.hintSchoolTemplate': '{tagline} · Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
-    'wizard.subtitleDiploma': 'Fom ɗin neman shiga don shirye-shiryen Diploma da Remedial · Kuɗin da ba a mayarwa ₦5,000',
+    'wizard.subtitleDiploma': 'Fom ɗin neman shiga don shirye-shiryen ND, Diploma da Certificate · Kuɗin da ba a mayarwa ₦5,000',
     'wizard.subtitleSchoolTemplate': 'Fom ɗin neman shiga don {label} — Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
     'wizard.officeNoteDiploma': 'Haɗa hotunan fasfo 2 na baya-bayan nan yayin aikawa a kwalejin',
     'wizard.officeNoteSchool': 'Kawo hotunan fasfo 2 na ɗalibin zuwa ofishin makaranta a Zuwo, Kiru L.G.A.',
@@ -549,7 +552,7 @@ const dictionaries = {
     'contact.sub': 'Ziyarci kowace haraba, kira mu, ko aiko mana da saƙo — yawanci muna amsawa cikin ranar aiki ɗaya.',
     'contact.collegeBadge': 'HARABAR KWALEJI',
     'contact.schoolBadge': 'HARABAR MAKARANTA',
-    'contact.collegeSummary': 'Shirye-shiryen Diploma & Remedial · Cikakken lokaci (Litinin–Juma’a) · Bangare (Juma’a–Lahadi)',
+    'contact.collegeSummary': 'Shirye-shiryen ND, Diploma & Certificate · Cikakken lokaci (Litinin–Juma’a) · Bangare (Juma’a–Lahadi)',
     'contact.schoolSummary': 'Nursery zuwa SSS, tare da sashen Islamiyya (Qur’an, Hadith, Huruff, Hisnul Muslim)',
     'contact.callUs': 'KIRA MU',
     'contact.whatsappEnquiry': 'TAMBAYA TA WHATSAPP',
@@ -562,7 +565,7 @@ const dictionaries = {
     'contact.yourName': 'Sunanku <span class="req">*</span>',
     'contact.yourNamePlaceholder': 'Cikakken suna',
     'contact.enquiryAbout': 'Tambaya Dangane Da',
-    'contact.topic1': 'Shigar Kwaleji (Diploma / Remedial)',
+    'contact.topic1': 'Shigar Kwaleji (ND / Diploma / Certificate)',
     'contact.topic2': 'Rajistar Nursery / Primary / Secondary',
     'contact.topic3': 'Sashen Islamiyya',
     'contact.topic4': 'Kuɗaɗe & Biya',
@@ -590,7 +593,7 @@ const dictionaries = {
     'applyModal.nurseryDesc': 'Nursery 1 & Nursery 2 · Harabar Zuwo, Kiru',
     'applyModal.primaryDesc': 'Primary 1 – Primary 6 · Harabar Zuwo, Kiru',
     'applyModal.secondaryDesc': 'JSS 1–3 & SSS 1–3 · Harabar Zuwo, Kiru',
-    'applyModal.diplomaDesc': 'Shirye-shiryen diploma 6 + Remedial · Harabar Madobi · kuɗin ₦5,000',
+    'applyModal.diplomaDesc': 'Shirye-shirye 12 · Zaɓuɓɓuka 14 · ND, Diploma & Certificate · Harabar Madobi · kuɗin ₦5,000',
     'applyModal.questions': 'Tambayoyi? Ku kira',
     'applyModal.or': 'ko',
 
