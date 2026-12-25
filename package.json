@@ -1,9 +1,9 @@
 {
-  "name": "amcohsat-kano",
+  "name": "amrat-college",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Amrat College of Health Sciences and Technology (AMCOHSAT, Kano) — official web portal",
+  "description": "Amrat College, Kano — official web portal",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",

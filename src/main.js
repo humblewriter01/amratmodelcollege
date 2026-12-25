@@ -65,7 +65,11 @@ function courseCard(group) {
       <span class="rounded-full bg-navy px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white">${esc(group.tag)}</span>
     </div>`;
   const titleAndDescription = `
-    <h3 class="mt-4 font-display text-[17px] font-bold leading-snug text-navy">${esc(group.title)}</h3>
+    <picture class="mt-4 block w-fit rounded-lg bg-white p-1 shadow-sm">
+      <source srcset="/images/amrat-college-logo.webp" type="image/webp" />
+      <img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" loading="lazy" decoding="async" class="h-10 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" />
+    </picture>
+    <h3 class="mt-3 font-display text-[17px] font-bold leading-snug text-navy">${esc(group.title)}</h3>
     <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">${esc(group.desc)}</p>`;
 
   if (options.length === 1) {

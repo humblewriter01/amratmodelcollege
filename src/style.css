@@ -196,7 +196,7 @@ body { -webkit-font-smoothing: antialiased; }
 .doc th, .doc td { border: 1px solid #333; padding: 5px 8px; font-size: 12.5px; }
 .doc th { background: #eef1f8; text-align: left; }
 
-/* ---------- shared Amrat Model College Kano school form ---------- */
+/* ---------- shared Amrat College school form ---------- */
 .school-form-sheet, .school-doc { background: #fff; color: #17324d; font-family: Arial, Helvetica, sans-serif; }
 .school-form-sheet { border: 2px solid #0b8fa8; }
 .school-doc { max-width: 820px; margin: 0 auto; border: 2px solid #0b8fa8; }
@@ -370,7 +370,7 @@ body { -webkit-font-smoothing: antialiased; }
 .report-frame { border: 3px solid #111; outline: 1px solid #111; outline-offset: 4px; padding: 18px 20px; position: relative; }
 .report-frame::before {
   content: ''; position: absolute; inset: 0; margin: auto; width: 340px; height: 340px; opacity: .07;
-  background: url('/images/logo.jpg') center/contain no-repeat; pointer-events: none;
+  background: url('/images/amrat-college-logo.png') center/contain no-repeat; pointer-events: none;
 }
 #printRoot { display: none; }
 

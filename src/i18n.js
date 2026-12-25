@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════════
-   EN / HA i18n for the AMCOHSAT portal.
+   EN / HA i18n for the Amrat College portal.
 
    Source of truth for UI strings. Static markup in index.html opts in with
    data-i18n / data-i18n-html / data-i18n-placeholder / data-i18n-aria-label;
@@ -16,12 +16,12 @@
    needs native-speaker (Kano) verification before official use.
 
    Deliberately NOT translated (identical in en/ha, flagged in
-   I18N_REVIEW.md): proper nouns & acronyms (AMCOHSAT, Madobi, Zuwo,
+   I18N_REVIEW.md): proper nouns & acronyms (Amrat College, Madobi, Zuwo,
    CHEW & J-CHEW, WAEC/NECO, RC. 8157490, emails, phone numbers), official
    programme/course titles & credentials in src/data.js, class/session/
    subject names stored as form values, legacy/college printable admission
    slips and the report sheet, and the legal applicant statement. The shared
-   Amrat Model College Kano school form and the dedicated SSS/Islamiyya forms
+   Amrat College school form and the dedicated SSS/Islamiyya forms
    localize their field and official-use labels while proper nouns, stored
    values, addresses, phone numbers and fees stay unchanged. Hausa display descriptions, durations,
    modes and entry text in src/data.js are drafts for review.
@@ -49,19 +49,19 @@ const dictionaries = {
     'nav.motto': '✚ HEALTH IS WEALTH',
     'nav.mottoShort': 'Health is Wealth',
 
-    'route.home.title': 'AMCOHSAT Kano — Amrat College of Health Sciences & Technology',
-    'route.programs.title': 'Programs & Courses · AMCOHSAT Kano',
-    'route.admissions.title': 'Online Admission Application · AMCOHSAT Kano',
-    'route.results.title': 'Student Result Checker · AMCOHSAT Kano',
-    'route.contact.title': 'Campuses & Contact · AMCOHSAT Kano',
+    'route.home.title': 'Amrat College — Kano',
+    'route.programs.title': 'Programs & Courses · Amrat College',
+    'route.admissions.title': 'Online Admission Application · Amrat College',
+    'route.results.title': 'Student Result Checker · Amrat College',
+    'route.contact.title': 'Campuses & Contact · Amrat College',
 
     /* Hero slide copy. Photos / positions / CTAs' targets stay in
        src/slides.js — only the visible wording lives here. */
     hero: {
       welcome: {
         badge: 'WELCOME · KANO, NIGERIA',
-        title: 'Welcome to AMCOHSAT Kano',
-        text: 'Amrat College of Health Sciences and Technology — training healthcare professionals and nurturing young minds. Motto: <strong class="text-white">“Health is Wealth.”</strong>',
+        title: 'Welcome to Amrat College, Kano',
+        text: 'Amrat College — training healthcare professionals and nurturing young minds. Motto: <strong class="text-white">“Health is Wealth.”</strong>',
       },
       diploma: {
         badge: 'HEALTH SCIENCES LABS & PROGRAMMES',
@@ -85,8 +85,8 @@ const dictionaries = {
       },
       madobi: {
         badge: 'MADOBI L.G.A. CAMPUS',
-        title: 'Madobi College Campus',
-        text: 'Visit our College of Health Sciences & Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
+        title: 'Amrat College — Madobi Campus',
+        text: 'Visit Amrat College’s Health Sciences & Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
       },
       'zuwo-kiru': {
         badge: 'ZUWO–KIRU SCHOOL CAMPUS',
@@ -108,7 +108,7 @@ const dictionaries = {
     'stats.s4Sub': 'Fully registered institution',
 
     'home.showcaseTitle': 'One Institution, <span class="text-med">Two Campuses</span>',
-    'home.showcaseSub': "From a child's first classroom to professional health qualifications — AMCOHSAT covers the full journey.",
+    'home.showcaseSub': "From a child's first classroom to professional health qualifications — Amrat College covers the full journey.",
     'home.madobiBadge': 'MADOBI CAMPUS',
     'home.madobiDesc': 'Twelve health sciences courses across ND, Diploma and Certificate programmes — with practical, hands-on training at Madobi.',
     'home.madobiBullet1': 'ND, Diploma & Certificate health programmes',
@@ -131,7 +131,7 @@ const dictionaries = {
     'home.applyNow': 'Apply Now',
 
     'programs.title': 'Programs & Courses',
-    'programs.sub': 'Accredited ND, Diploma and Certificate programmes at the College of Health Sciences & Technology, Madobi Campus.',
+    'programs.sub': 'Accredited ND, Diploma and Certificate programmes at Amrat College’s Health Sciences & Technology campus, Madobi.',
     'programs.entryTitle': 'Entry Requirements',
     'programs.entry1': '<strong class="text-navy">ND &amp; Diploma Programmes:</strong> 5 Credits in WAEC/NECO (including English Language and Mathematics).',
     'programs.entry2': '<strong class="text-navy">J-CHEW (ND):</strong> 3 Credits in WAEC/NECO.',
@@ -222,10 +222,10 @@ const dictionaries = {
     'wizard.islamiyyaSubjectsBadge': 'ISLAMIYYA SUBJECTS',
     'wizard.subjectsOptionalNote': 'Optional — enter grades only if from a previous school',
     'wizard.gradeOption': 'Grade',
-    'wizard.hintDiploma': 'College of Health Sciences & Technology · Madobi L.G.A. Campus',
-    'wizard.hintSchoolTemplate': '{tagline} · AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
+    'wizard.hintDiploma': 'Amrat College Health Sciences & Technology · Madobi L.G.A. Campus',
+    'wizard.hintSchoolTemplate': '{tagline} · Amrat College School, Zuwo, Kiru L.G.A., Kano',
     'wizard.subtitleDiploma': 'Application form for Health Sciences ND, Diploma and Certificate programmes · Non-refundable fee ₦5,000',
-    'wizard.subtitleSchoolTemplate': 'Application form for admission into {label} — AMCOHSAT Schools, Zuwo, Kiru L.G.A., Kano',
+    'wizard.subtitleSchoolTemplate': 'Application form for admission into {label} — Amrat College School, Zuwo, Kiru L.G.A., Kano',
     'wizard.officeNoteDiploma': 'Attach 2 recent passport photographs when submitting at the college',
     'wizard.officeNoteSchool': 'Bring 2 recent passport photographs of the pupil to the school office at Zuwo, Kiru L.G.A.',
     'wizard.successNoteDiploma': 'Print this slip and bring it with 2 recent passport photographs to the college office. Application fee: ₦5,000 (non-refundable).',
@@ -252,10 +252,10 @@ const dictionaries = {
     'review.schoolsAttended': 'Schools Attended',
     'review.subjectsGrades': 'Subjects / Grades',
 
-    /* Shared Amrat Model College Kano school admission form. Class values
+    /* Shared Amrat College school admission form. Class values
        remain stable; only these display labels change with the language. */
     'school.panelTitle': 'School Admission',
-    'school.pageSubtitle': 'Application form for Pre-Nursery, Nursery, Primary and JSS — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Kano State · Fee ₦1000',
+    'school.pageSubtitle': 'Application form for Pre-Nursery, Nursery, Primary and JSS — Amrat College, Zuwo Town, Kiru L.G.A, Kano State · Fee ₦1000',
     'school.panelSubtitle': 'Pre-Nursery, Nursery, Primary & JSS',
     'school.changeCategory': 'Change category',
     'school.section': 'SECTION',
@@ -299,7 +299,7 @@ const dictionaries = {
     'dedicated.schedule': 'SCHEDULE',
     'sss.panelTitle': 'Senior Secondary Admission',
     'sss.panelSubtitle': 'SSS 1–3 · Zuwo, Kiru Campus',
-    'sss.pageSubtitle': 'Application form for Senior Secondary (SSS 1–3) — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Kano State',
+    'sss.pageSubtitle': 'Application form for Senior Secondary (SSS 1–3) — Amrat College, Zuwo Town, Kiru L.G.A, Kano State',
     'sss.documentHeader': 'SENIOR SECONDARY (SSS 1–3)',
     'sss.levels': 'SSS1 · SSS2 · SSS3 · Zuwo, Kiru Campus',
     'sss.classLabel': 'CLASS TO BE ADMITTED (SSS)',
@@ -308,7 +308,7 @@ const dictionaries = {
     'sss.successNote': 'Print this form and bring a recent passport photograph to Zuwo, Kiru L.G.A. Fees are confirmed at the school office.',
     'islamiyya.panelTitle': 'Islamiyya Admission',
     'islamiyya.panelSubtitle': "Qur'an · Hadith · Huruff · Hisnul Muslim",
-    'islamiyya.pageSubtitle': 'Application form for Islamiyya Section — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Kano State',
+    'islamiyya.pageSubtitle': 'Application form for Islamiyya Section — Amrat College, Zuwo Town, Kiru L.G.A, Kano State',
     'islamiyya.documentHeader': 'ISLAMIYYA SECTION',
     'islamiyya.levels': "Qur'an · Hadith · Huruff · Hisnul Muslim",
     'islamiyya.stageLabel': 'STAGE / CLASS TO BE ADMITTED',
@@ -320,7 +320,7 @@ const dictionaries = {
     'islamiyya.stageAdmitted': 'STAGE ADMITTED',
 
     'results.title': 'Student Result Checker',
-    'results.sub': "Nursery, Primary & Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — look up a pupil's termly report sheet.",
+    'results.sub': "Nursery, Primary & Secondary School (Amrat College School, Zuwo–Kiru) — look up a pupil's termly report sheet.",
     'results.hint': "Enter a pupil's ID or name, or tap Load Demo Result.",
     'results.studentId': 'Student ID / Name',
     'results.class': 'Class',
@@ -358,7 +358,7 @@ const dictionaries = {
     'contact.done': 'Thank you! Your message has been recorded. We will call you back shortly — or continue faster on WhatsApp.',
     'contact.send': 'Send Enquiry',
 
-    'footer.desc': 'Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — together with its Nursery, Primary, Secondary & Islamiyya School.',
+    'footer.desc': 'Amrat College, Kano — together with its Nursery, Primary, Secondary & Islamiyya School.',
     'footer.onlineAdmission': 'Online Admission',
     'footer.programmesTitle': 'OUR PROGRAMMES',
     'footer.contactTitle': 'CONTACT',
@@ -366,7 +366,7 @@ const dictionaries = {
     'footer.schoolLabel': 'School',
     'footer.directSupport': 'Direct Support',
     'footer.whatsappSupport': 'WhatsApp Support',
-    'footer.copyrightTail': 'Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). All rights reserved.',
+    'footer.copyrightTail': 'Amrat College, Kano. All rights reserved.',
     'footer.locations': 'Madobi & Zuwo Campuses · Kano State, Nigeria',
     'drawer.contactNumbers': 'Contact Numbers',
 
@@ -406,17 +406,17 @@ const dictionaries = {
     'nav.motto': '✚ Lafiya ita ce Arziki',
     'nav.mottoShort': 'Lafiya ita ce Arziki',
 
-    'route.home.title': 'AMCOHSAT Kano — Amrat College of Health Sciences & Technology',
-    'route.programs.title': 'Shirye-shirye & Darussa · AMCOHSAT Kano',
-    'route.admissions.title': 'Fom ɗin Neman Shiga Ta Intanet · AMCOHSAT Kano',
-    'route.results.title': 'Mai Duba Sakamakon Ɗalibai · AMCOHSAT Kano',
-    'route.contact.title': 'Harabobi & Tuntuɓe Mu · AMCOHSAT Kano',
+    'route.home.title': 'Amrat College — Kano',
+    'route.programs.title': 'Shirye-shirye & Darussa · Amrat College',
+    'route.admissions.title': 'Fom ɗin Neman Shiga Ta Intanet · Amrat College',
+    'route.results.title': 'Mai Duba Sakamakon Ɗalibai · Amrat College',
+    'route.contact.title': 'Harabobi & Tuntuɓe Mu · Amrat College',
 
     hero: {
       welcome: {
         badge: 'MARHABA · KANO, NIGERIYA',
-        title: 'Marhaba zuwa AMCOHSAT Kano',
-        text: 'Amrat College of Health Sciences and Technology — muna horar da ma’aikatan lafiya da kula da matasa. Takenmu: <strong class="text-white">“Lafiya ita ce Arziki.”</strong>',
+        title: 'Marhaba zuwa Amrat College, Kano',
+        text: 'Amrat College — muna horar da ma’aikatan lafiya da kula da matasa. Takenmu: <strong class="text-white">“Lafiya ita ce Arziki.”</strong>',
       },
       diploma: {
         /* Programme area kept in English — see I18N_REVIEW.md (no guessing clinical terms). */
@@ -441,8 +441,8 @@ const dictionaries = {
       },
       madobi: {
         badge: 'HARABAR MADOBI L.G.A.',
-        title: 'Harabar Kwalejin Madobi',
-        text: 'Ziyarci harabar College of Health Sciences & Technology ɗinmu a Madobi L.G.A., kusa da Musubahu Petrol Station, Kano — mai faɗi, mai maraba kuma tana mai da hankali kan horar da lafiya.',
+        title: 'Harabar Amrat College, Madobi',
+        text: 'Ziyarci harabar Amrat College Health Sciences & Technology a Madobi L.G.A., kusa da Musubahu Petrol Station, Kano — mai faɗi, mai maraba kuma tana mai da hankali kan horar da lafiya.',
       },
       'zuwo-kiru': {
         badge: 'HARABAR MAKARANTAR ZUWO–KIRU',
@@ -465,7 +465,7 @@ const dictionaries = {
     'stats.s4Sub': 'Cikakkiyar cibiya mai rijista',
 
     'home.showcaseTitle': 'Cibiya Ɗaya, <span class="text-med">Harabobi Biyu</span>',
-    'home.showcaseSub': 'Daga aji na farko na yaro zuwa shirye-shiryen lafiya — AMCOHSAT ta rufe cikakken tafiya.',
+    'home.showcaseSub': 'Daga aji na farko na yaro zuwa shirye-shiryen lafiya — Amrat College ta rufe cikakken tafiya.',
     'home.madobiBadge': 'HARABAR MADOBI',
     'home.madobiDesc': 'Shirye-shirye 12 na kimiyyar lafiya a ND, Diploma da Certificate — tare da horarwa a aikace a Harabar Madobi.',
     'home.madobiBullet1': 'Shirye-shiryen lafiya na ND, Diploma da Certificate',
@@ -488,7 +488,7 @@ const dictionaries = {
     'home.applyNow': 'Neman Shiga Yanzu',
 
     'programs.title': 'Shirye-shirye & Darussa',
-    'programs.sub': 'Shirye-shiryen ND, Diploma da Certificate da aka amince da su a College of Health Sciences & Technology, Harabar Madobi.',
+    'programs.sub': 'Shirye-shiryen ND, Diploma da Certificate da aka amince da su a Amrat College Health Sciences & Technology, Harabar Madobi.',
     'programs.entryTitle': 'Abubuwan Da Ake Buƙata Don Shiga',
     'programs.entry1': '<strong class="text-navy">Shirye-shiryen ND &amp; Diploma:</strong> Credit 5 a WAEC/NECO (ciki har da English Language da Mathematics).',
     'programs.entry2': '<strong class="text-navy">J-CHEW (ND):</strong> Credit 3 a WAEC/NECO.',
@@ -579,10 +579,10 @@ const dictionaries = {
     'wizard.islamiyyaSubjectsBadge': 'DARUSSAN ISLAMIYYA',
     'wizard.subjectsOptionalNote': 'Ba lallai ba — a shigar da maki ne kawai idan daga makarantar baya ce',
     'wizard.gradeOption': 'Maki',
-    'wizard.hintDiploma': 'College of Health Sciences & Technology · Harabar Madobi L.G.A.',
-    'wizard.hintSchoolTemplate': '{tagline} · Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
+    'wizard.hintDiploma': 'Amrat College Health Sciences & Technology · Harabar Madobi L.G.A.',
+    'wizard.hintSchoolTemplate': '{tagline} · Makarantar Amrat College, Zuwo, Kiru L.G.A., Kano',
     'wizard.subtitleDiploma': 'Fom ɗin neman shiga don shirye-shiryen ND, Diploma da Certificate · Kuɗin da ba a mayarwa ₦5,000',
-    'wizard.subtitleSchoolTemplate': 'Fom ɗin neman shiga don {label} — Makarantun AMCOHSAT, Zuwo, Kiru L.G.A., Kano',
+    'wizard.subtitleSchoolTemplate': 'Fom ɗin neman shiga don {label} — Makarantar Amrat College, Zuwo, Kiru L.G.A., Kano',
     'wizard.officeNoteDiploma': 'Haɗa hotunan fasfo 2 na baya-bayan nan yayin aikawa a kwalejin',
     'wizard.officeNoteSchool': 'Kawo hotunan fasfo 2 na ɗalibin zuwa ofishin makaranta a Zuwo, Kiru L.G.A.',
     'wizard.successNoteDiploma': 'Buga wannan takarda ku kawo tare da hotunan fasfo 2 zuwa ofishin kwalejin. Kuɗin aikace: ₦5,000 (ba a mayar da shi).',
@@ -612,7 +612,7 @@ const dictionaries = {
     /* Hausa drafts for the shared school form; native-speaker review is
        recorded in I18N_REVIEW.md. Stored class/gender values stay English. */
     'school.panelTitle': 'Neman Shiga na Makaranta',
-    'school.pageSubtitle': 'Fom ɗin neman shiga don Pre-Nursery, Nursery, Primary da JSS — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano · Kuɗi ₦1000',
+    'school.pageSubtitle': 'Fom ɗin neman shiga don Pre-Nursery, Nursery, Primary da JSS — Amrat College, Zuwo Town, Kiru L.G.A, Jihar Kano · Kuɗi ₦1000',
     'school.panelSubtitle': 'Pre-Nursery, Nursery, Primary & JSS',
     'school.changeCategory': 'Canza Rukuni',
     'school.section': 'SASHA',
@@ -656,7 +656,7 @@ const dictionaries = {
     'dedicated.schedule': 'JADAWALI',
     'sss.panelTitle': 'Neman Shiga na Sakafi',
     'sss.panelSubtitle': 'SSS 1–3 · Harabar Zuwo, Kiru',
-    'sss.pageSubtitle': 'Fom ɗin neman shiga don Makarantar Sakafi (SSS 1–3) — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano',
+    'sss.pageSubtitle': 'Fom ɗin neman shiga don Makarantar Sakafi (SSS 1–3) — Amrat College, Zuwo Town, Kiru L.G.A, Jihar Kano',
     'sss.documentHeader': 'MAKARANTAR SAKAFI (SSS 1–3)',
     'sss.levels': 'SSS1 · SSS2 · SSS3 · Harabar Zuwo, Kiru',
     'sss.classLabel': 'AJI DA AKA SHIGA (SSS)',
@@ -665,7 +665,7 @@ const dictionaries = {
     'sss.successNote': 'Buga wannan fom ku kawo hoton fasfo na baya-bayan nan zuwa ofishin makaranta a Zuwo, Kiru L.G.A. Ana tabbatar da kuɗaɗe a ofishin makaranta.',
     'islamiyya.panelTitle': 'Neman Shiga na Islamiyya',
     'islamiyya.panelSubtitle': "Qur'an · Hadith · Huruff · Hisnul Muslim",
-    'islamiyya.pageSubtitle': 'Fom ɗin neman shiga don Sashen Islamiyya — Amrat Model College Kano, Zuwo Town, Kiru L.G.A, Jihar Kano',
+    'islamiyya.pageSubtitle': 'Fom ɗin neman shiga don Sashen Islamiyya — Amrat College, Zuwo Town, Kiru L.G.A, Jihar Kano',
     'islamiyya.documentHeader': 'SASHEN ISLAMIYYA',
     'islamiyya.levels': "Qur'an · Hadith · Huruff · Hisnul Muslim",
     'islamiyya.stageLabel': 'MATAKI / AJI DA AKA SHIGA',
@@ -677,7 +677,7 @@ const dictionaries = {
     'islamiyya.stageAdmitted': 'MATAKI DA AKA SHIGA',
 
     'results.title': 'Mai Duba Sakamakon Ɗalibai',
-    'results.sub': 'Nursery, Primary & Secondary School (AMCOHSAT Schools, Zuwo–Kiru) — duba takardar rahoton ɗalibi na kowane zango.',
+    'results.sub': 'Nursery, Primary & Secondary School (Amrat College School, Zuwo–Kiru) — duba takardar rahoton ɗalibi na kowane zango.',
     'results.hint': 'Shigar da lambar ɗalibi ko sunansa, ko danna Loda Sakamakon Gwaji.',
     'results.studentId': 'Lambar Ɗalibi / Suna',
     'results.class': 'Aji',
@@ -715,7 +715,7 @@ const dictionaries = {
     'contact.done': 'Mun gode! Mun karɓi saƙonku. Za mu kira ku nan ba da jimawa — ko ku ci gaba cikin sauri a WhatsApp.',
     'contact.send': 'Aika Tambaya',
 
-    'footer.desc': 'Amrat College of Health Sciences and Technology (AMCOHSAT), Kano — tare da Nursery, Primary, Secondary & Islamiyya School ɗinta.',
+    'footer.desc': 'Amrat College, Kano — tare da Nursery, Primary, Secondary & Islamiyya School ɗinta.',
     'footer.onlineAdmission': 'Neman Shiga Ta Intanet',
     'footer.programmesTitle': 'SHIRYE-SHIRYENMU',
     'footer.contactTitle': 'TUNTUƁA',
@@ -723,7 +723,7 @@ const dictionaries = {
     'footer.schoolLabel': 'Makaranta',
     'footer.directSupport': 'Taimakon Kai Tsaye',
     'footer.whatsappSupport': 'Taimakon WhatsApp',
-    'footer.copyrightTail': 'Amrat College of Health Sciences and Technology (AMCOHSAT, Kano). Duk haƙƙoƙi sun kasance.',
+    'footer.copyrightTail': 'Amrat College, Kano. Duk haƙƙoƙi sun kasance.',
     'footer.locations': 'Harabobin Madobi & Zuwo · Kano State, Nigeria',
     'drawer.contactNumbers': 'Lambobin Tuntuɓa',
 
