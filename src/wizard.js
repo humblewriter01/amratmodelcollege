@@ -500,13 +500,13 @@ export function slipHTML(app) {
 
   const headAndTables = `
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
-      <picture style="flex-shrink:0"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:96px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0"><picture style="flex-shrink:0"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:96px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p style="margin:0;font-size:11px;font-weight:800;line-height:1.2;color:#000B5C">RC.8157490</p></div>
       <div style="flex:1 1 160px;min-width:0;text-align:center;overflow-wrap:anywhere">
         <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE</div>
         <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">KANO</div>
         <div style="font-size:12px;margin-top:3px">${school ? 'SCHOOL ADDRESS: ZUWO, KIRU L.G.A., KANO STATE' : 'ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE'}</div>
         <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: amcohsat24@gmail.com</div>
-        <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894 &nbsp;·&nbsp; RC.8157490</div>
+        <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894</div>
       </div>
       <div style="width:104px;flex-shrink:0">
         ${app.photo ? `<img src="${app.photo}" width="104" height="130" style="width:104px;height:130px;object-fit:cover;border:1.5px solid #333" />`

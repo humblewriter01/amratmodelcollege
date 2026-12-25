@@ -31,13 +31,13 @@ export function reportHTML(r) {
   return `
   <div class="doc report-frame" style="max-width:860px;margin:0 auto">
     <div style="display:flex;gap:14px;align-items:center;position:relative;z-index:1">
-      <picture><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:88px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0"><picture><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:88px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p style="margin:0;font-size:11px;font-weight:800;line-height:1.2;color:#000B5C">RC.8157490</p></div>
       <div style="flex:1;text-align:center">
         <div style="font-weight:900;font-size:18.5px;line-height:1.2">AMRAT COLLEGE, KANO</div>
         <div style="font-weight:900;font-size:14.5px">(NURSERY, PRIMARY AND SECONDARY SCHOOL)</div>
         <div style="font-size:12px;margin-top:3px">ADDRESS: ZUWO, KIRU L.G.A, KANO STATE</div>
         <div style="font-size:12px;font-weight:bold">Email Address: amcohsat24@gmail.com</div>
-        <div style="font-size:12px;font-weight:bold">Phone No: 07061966143 · RC.8157490</div>
+        <div style="font-size:12px;font-weight:bold">Phone No: 07061966143</div>
       </div>
       <div style="width:110px"></div>
     </div>
