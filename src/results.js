@@ -36,7 +36,7 @@ export function reportHTML(r) {
         <div style="font-weight:900;font-size:18.5px;line-height:1.2">AMRAT COLLEGE, KANO</div>
         <div style="font-weight:900;font-size:14.5px">(NURSERY, PRIMARY AND SECONDARY SCHOOL)</div>
         <div style="font-size:12px;margin-top:3px">ADDRESS: ZUWO, KIRU L.G.A, KANO STATE</div>
-        <div style="font-size:12px;font-weight:bold">Email Address: Amcohsat24@gmail.com</div>
+        <div style="font-size:12px;font-weight:bold">Email Address: amcohsat24@gmail.com</div>
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143 · RC.8157490</div>
       </div>
       <div style="width:110px"></div>
