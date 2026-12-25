@@ -120,8 +120,13 @@ document.addEventListener('click', (e) => {
 });
 
 function scrollToWizard() {
+  const schoolPanel = $('#schoolAdmissionPanel');
+  const dedicatedPanel = $$('[data-dedicated-panel]').find((panel) => !panel.classList.contains('hidden'));
   const card = $('#wizardCard');
-  if (card && !card.classList.contains('hidden')) card.scrollIntoView({ behavior: 'auto', block: 'start' });
+  const target = schoolPanel && !schoolPanel.classList.contains('hidden')
+    ? schoolPanel
+    : dedicatedPanel || (card && !card.classList.contains('hidden') ? card : null);
+  target?.scrollIntoView({ behavior: 'auto', block: 'start' });
 }
 
 /* ---------- slide-over drawer & Apply category picker ---------- */

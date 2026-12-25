@@ -1,6 +1,9 @@
 import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage } from './data.js';
 import { printHTML, esc, toast } from './print.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
+import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
+import { initSssAdmission, syncSssAdmission, captureSssTransition, flushSssDraft, isSssAdmissionActive, isSssApplication, sssSlipHTML, sssCourseValue } from './sss-admission.js';
+import { initIslamiyyaAdmission, syncIslamiyyaAdmission, captureIslamiyyaTransition, flushIslamiyyaDraft, isIslamiyyaAdmissionActive, isIslamiyyaApplication, islamiyyaSlipHTML, islamiyyaStageValue } from './islamiyya-admission.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -277,6 +280,9 @@ function schoolSubjectSittings(cat) {
 }
 
 function syncCategoryUI(catId, opts = {}) {
+  captureSssTransition();
+  captureIslamiyyaTransition();
+  captureSchoolTransition();
   const cat = findAdmissionCategory(catId);
   const school = cat.kind !== 'diploma';
   $('#f_category').value = cat.id;
@@ -358,10 +364,28 @@ function syncCategoryUI(catId, opts = {}) {
   $('#statementText').textContent = school ? SCHOOL_STATEMENT : DIPLOMA_STATEMENT;
 
   renderSittings();
+  const selectedCourse = val('#f_course');
+  syncSchoolAdmission(catId, selectedCourse);
+  syncSssAdmission(catId, selectedCourse);
+  syncIslamiyyaAdmission(catId, selectedCourse);
+  if (isSssAdmissionActive()) $('#admissionPageSubtitle').textContent = t('sss.pageSubtitle');
+  else if (isIslamiyyaAdmissionActive()) $('#admissionPageSubtitle').textContent = t('islamiyya.pageSubtitle');
+  else if (isSchoolAdmissionActive()) $('#admissionPageSubtitle').textContent = t('school.pageSubtitle');
 }
 
 function openFormFreshView() {
   $('#successPanel')?.classList.add('hidden');
+  if ($('#schoolAdmissionPanel') && !$('#schoolAdmissionPanel').classList.contains('hidden')) {
+    $('#schoolSuccess')?.classList.add('hidden');
+    $('#schoolAdmissionForm')?.classList.remove('hidden');
+  }
+  ['sss', 'islamiyya'].forEach((id) => {
+    const panel = document.getElementById(`${id}AdmissionPanel`);
+    if (panel && !panel.classList.contains('hidden')) {
+      document.getElementById(`${id}Success`)?.classList.add('hidden');
+      document.getElementById(`${id}AdmissionForm`)?.classList.remove('hidden');
+    }
+  });
   $('#wizardCard')?.classList.remove('hidden');
 }
 
@@ -370,11 +394,16 @@ let draftTimer;
 let draftDirty = false;
 function flushDraft() {
   clearTimeout(draftTimer);
+  if (isSchoolAdmissionActive()) { draftDirty = false; flushSchoolDraft(); return; }
+  if (isSssAdmissionActive()) { draftDirty = false; flushSssDraft(); return; }
+  if (isIslamiyyaAdmissionActive()) { draftDirty = false; flushIslamiyyaDraft(); return; }
   if (!draftDirty) return;
   draftDirty = false;
   try { localStorage.setItem(LS_DRAFT, JSON.stringify(gather())); } catch (_) {}
 }
 function saveDraft() {
+  if (isSssAdmissionActive()) { flushSssDraft(); return; }
+  if (isIslamiyyaAdmissionActive()) { flushIslamiyyaDraft(); return; }
   draftDirty = true;
   clearTimeout(draftTimer);
   draftTimer = setTimeout(flushDraft, 300);
@@ -389,7 +418,10 @@ function restoreDraft() {
   const catId = d.category === 'nursery-primary'
     ? (String(d.course || '').startsWith('Primary') ? 'primary' : 'nursery')
     : (ADMISSION_CATEGORIES.some((c) => c.id === d.category) ? d.category : 'diploma');
-  syncCategoryUI(catId, { courseValue: d.course || '', modeValue: d.mode || '', keepSittings: true });
+  const draftCourse = catId === 'secondary'
+    ? sssCourseValue(d.course)
+    : catId === 'islamiyya' ? islamiyyaStageValue(d.course) : d.course;
+  syncCategoryUI(catId, { courseValue: draftCourse || '', modeValue: d.mode || '', keepSittings: true });
 
   set('#f_session', d.session);
   const modeRadio = d.mode ? $(`input[name="f_mode"][value="${CSS.escape(d.mode)}"]`) : null;
@@ -454,6 +486,10 @@ export function slipHTML(app) {
           : `<div style="width:104px;height:130px;border:1.5px dashed #888;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:#555;padding:6px">Attach 2 Recent Passports</div>`}
       </div>
     </div>`;
+
+  if (isSssApplication(app)) return sssSlipHTML(app);
+  if (isIslamiyyaApplication(app)) return islamiyyaSlipHTML(app);
+  if (isOfficialSchoolApplication(app)) return schoolSlipHTML(app);
 
   if (school) {
     const subs = (app.sittings?.[0]?.rows || []).filter((r) => r.subject || r.grade);
@@ -645,6 +681,9 @@ function submitApp(e) {
 
 /* ---------- init ---------- */
 export function initWizard() {
+  initSchoolAdmission({ loadApps });
+  initSssAdmission({ loadApps });
+  initIslamiyyaAdmission({ loadApps });
   const catSel = $('#f_category');
   catSel.innerHTML = ADMISSION_CATEGORIES.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
   catSel.value = 'diploma';
@@ -667,6 +706,32 @@ export function initWizard() {
 
   catSel.addEventListener('change', () => {
     syncCategoryUI(catSel.value, { preselectDefault: true });
+    saveDraft();
+  });
+
+  // A class chosen in the legacy school form can enter the official shared
+  // form (JSS), while SSS is handed off to its dedicated admission module.
+  $('#f_course').addEventListener('change', () => {
+    captureSssTransition();
+    captureIslamiyyaTransition();
+    captureSchoolTransition();
+    const catId = currentCatId();
+    const course = val('#f_course');
+    syncSchoolAdmission(catId, course);
+    syncSssAdmission(catId, course);
+    syncIslamiyyaAdmission(catId, course);
+    if (isSssAdmissionActive()) $('#admissionPageSubtitle').textContent = t('sss.pageSubtitle');
+    else if (isIslamiyyaAdmissionActive()) $('#admissionPageSubtitle').textContent = t('islamiyya.pageSubtitle');
+    else if (isSchoolAdmissionActive()) $('#admissionPageSubtitle').textContent = t('school.pageSubtitle');
+    saveDraft();
+  });
+
+  // The dedicated form uses one selector for all requested classes. Keep the
+  // legacy select synchronized so drafts/admin records retain their schema.
+  document.addEventListener('school-class-selected', (event) => {
+    const { category, course } = event.detail || {};
+    if (!ADMISSION_CATEGORIES.some((c) => c.id === category)) return;
+    syncCategoryUI(category, { courseValue: course, keepSittings: true });
     saveDraft();
   });
 
@@ -738,6 +803,7 @@ export function initWizard() {
   });
 
   // admin
+  document.addEventListener('dedicated-admin', openAdmin);
   $('#openAdmin')?.addEventListener('click', openAdmin);
   $('#viewAdminBtn2')?.addEventListener('click', openAdmin);
   $$('[data-close-admin]').forEach((el) => el.addEventListener('click', closeAdmin));
