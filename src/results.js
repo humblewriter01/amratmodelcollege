@@ -1,6 +1,8 @@
 import { DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, gradeOf, ordinal } from './data.js';
 import { printHTML, esc, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
+import { evaluateReportAccess, normalizeResultRecord } from './sync-core.js';
+import { applyQueuedResultOperations, getSyncConfig, lookupReport } from './sheet-sync.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
@@ -82,26 +84,85 @@ export function reportHTML(r) {
   </div>`;
 }
 
-function findResult() {
-  const q = $('#r_id').value.trim().toLowerCase();
-  const klass = $('#r_class').value;
-  const term = $('#r_term').value;
-  const session = $('#r_session').value;
+function readLookup() {
+  return {
+    studentId: $('#r_id')?.value.trim() || '',
+    email: ($('#r_email')?.value || '').trim().toLowerCase(),
+    pin: $('#r_pin')?.value || '',
+    klass: $('#r_class')?.value || '',
+    term: $('#r_term')?.value || '',
+    session: $('#r_session')?.value || '',
+  };
+}
+
+function hideOutcome() {
+  $('#resultNotReleased')?.classList.add('hidden');
+  $('#reportWrap')?.classList.add('hidden');
+}
+
+function fail(msg) {
   const errBox = $('#resultError');
-  const fail = (msg) => { errBox.textContent = msg; errBox.classList.remove('hidden'); $('#reportWrap').classList.add('hidden'); };
-  if (!q) return fail('Please enter a Student ID or student name to check a result.');
-  const byId = DEMO_RESULTS.filter((r) => r.id.toLowerCase() === q);
-  const byName = DEMO_RESULTS.filter((r) => r.name.toLowerCase().includes(q));
-  const hit = byId[0] || byName[0];
-  if (!hit) return fail(`No student record matches “${$('#r_id').value.trim()}”. Check the ID/name and try again, or tap “Load Demo Result”.`);
-  if (klass && hit.klass !== klass) return fail(`“${hit.name}” is in ${hit.klass}, not ${klass}. Please select ${hit.klass}.`);
-  if (hit.term !== term || hit.session !== session) return fail(`Result found for ${hit.name} (${hit.klass}) is for ${hit.term} ${hit.session}. Please select that term/session.`);
-  errBox.classList.add('hidden');
+  errBox.textContent = msg;
+  errBox.classList.remove('hidden');
+  hideOutcome();
+}
+
+function showNotReleased() {
+  $('#resultError')?.classList.add('hidden');
+  $('#reportWrap')?.classList.add('hidden');
+  const box = $('#resultNotReleased');
+  if (box) {
+    box.classList.remove('hidden');
+    const heading = box.querySelector('p');
+    if (heading) heading.textContent = t('results.notReleased');
+  }
+}
+
+function showReport(record) {
+  const hit = normalizeResultRecord(record);
+  $('#resultError')?.classList.add('hidden');
+  $('#resultNotReleased')?.classList.add('hidden');
   $('#reportSheet').innerHTML = reportHTML(hit);
   $('#reportWrap').classList.remove('hidden');
   $('#printReportBtn').onclick = () => printHTML(reportHTML(hit));
   $('#reportWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('Result found — ' + hit.name);
+}
+
+async function findResult() {
+  const lookup = readLookup();
+  const submitBtn = $('#resultForm button[type="submit"]');
+  if (!lookup.studentId && !lookup.email) {
+    return fail('Please enter a Student/Admission ID or the parent email to check a result.');
+  }
+  if (!lookup.pin && !lookup.email) {
+    return fail('Please enter the parent PIN, or the normalized parent email used by the school.');
+  }
+  if (submitBtn) { submitBtn.disabled = true; }
+  try {
+    if (getSyncConfig().endpoint) {
+      const res = await lookupReport(lookup);
+      if (res.status === 'not_released') return showNotReleased();
+      if (res.result) return showReport(res.result);
+      return fail(res.message || 'No matching released result could be verified. Check the ID, PIN/email, class, term and session.');
+    }
+    // Sheets sync is not configured in this build/preview: fall back to the
+    // demo records plus any queued admin edits on this device. Production
+    // deployments set VITE_GOOGLE_APPS_SCRIPT_URL and use the server path.
+    const records = applyQueuedResultOperations(DEMO_RESULTS);
+    let notReleased = null;
+    for (const record of records) {
+      const verdict = evaluateReportAccess(record, lookup);
+      if (verdict.allowed) return showReport(verdict.record);
+      if (verdict.status === 'not_released') notReleased = verdict.record;
+    }
+    if (notReleased) return showNotReleased();
+    return fail('No matching released result could be verified. Check the ID, PIN/email, class, term and session.');
+  } catch (_) {
+    return fail('Could not verify the result right now. Please check your connection and try again.');
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 
 function renderClassOptions() {
@@ -118,7 +179,10 @@ export function initResults() {
   $('#resultForm').addEventListener('submit', (e) => { e.preventDefault(); findResult(); });
   $('#loadDemo').addEventListener('click', () => {
     const d = DEMO_RESULTS[0];
-    $('#r_id').value = d.id; $('#r_class').value = ''; $('#r_term').value = d.term; $('#r_session').value = d.session;
+    $('#r_id').value = d.id;
+    const emailEl = $('#r_email'); if (emailEl) emailEl.value = d.email || '';
+    const pinEl = $('#r_pin'); if (pinEl) pinEl.value = d.lookupPin || '1234';
+    $('#r_class').value = ''; $('#r_term').value = d.term; $('#r_session').value = d.session;
     findResult();
   });
 }
