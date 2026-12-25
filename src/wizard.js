@@ -1,9 +1,12 @@
-import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef } from './data.js';
+import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef } from './data.js';
 import { printHTML, esc, toast, signatureImageHTML } from './print.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
 import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
 import { initSssAdmission, syncSssAdmission, captureSssTransition, flushSssDraft, isSssAdmissionActive, isSssApplication, sssSlipHTML, sssCourseValue } from './sss-admission.js';
 import { initIslamiyyaAdmission, syncIslamiyyaAdmission, captureIslamiyyaTransition, flushIslamiyyaDraft, isIslamiyyaAdmissionActive, isIslamiyyaApplication, islamiyyaSlipHTML, islamiyyaStageValue } from './islamiyya-admission.js';
+import { normalizeEmail, displayIdForRef, normalizeResultRecord } from './sync-core.js';
+import { queueApplication, queueRelease, queueResultSave, enqueueOperation, processOutbox, fetchApplications, fetchResults, fetchAudit, loginAdmin, getAdminSession, clearAdminSession, getSyncConfig, getOutbox, applyQueuedResultOperations, attachmentMetadata, readFilesAsAttachments, notifyDraftSaved, emitSyncStatus } from './sheet-sync.js';
+import { reportHTML } from './results.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -33,6 +36,7 @@ const SCHOOL_STATEMENT = '“I certify that the information provided by me (or o
 const state = {
   step: 1,
   photo: '',
+  certificates: [],
   schools: emptySchools(),
   sittings: [emptySitting(), emptySitting()],
 };
@@ -100,7 +104,7 @@ function gather() {
   const mode = $('input[name="f_mode"]:checked')?.value || '';
   return {
     category: currentCatId(),
-    course: val('#f_course'), session: val('#f_session'), mode, photo: state.photo,
+    course: val('#f_course'), session: val('#f_session'), mode, photo: state.photo, certificates: state.certificates,
     applicant: {
       fullname: val('#f_fullname'), gender: val('#f_gender'), dob: val('#f_dob'), pob: val('#f_pob'),
       lga: val('#f_lga'), state: val('#f_state'), nationality: val('#f_nationality'),
@@ -399,7 +403,7 @@ function flushDraft() {
   if (isIslamiyyaAdmissionActive()) { draftDirty = false; flushIslamiyyaDraft(); return; }
   if (!draftDirty) return;
   draftDirty = false;
-  try { localStorage.setItem(LS_DRAFT, JSON.stringify(gather())); } catch (_) {}
+  try { localStorage.setItem(LS_DRAFT, JSON.stringify({ ...gather(), certificates: attachmentMetadata(state.certificates) })); notifyDraftSaved(); } catch (_) {}
 }
 function saveDraft() {
   if (isSssAdmissionActive()) { flushSssDraft(); return; }
@@ -431,6 +435,7 @@ function restoreDraft() {
   if (Array.isArray(d.schools) && d.schools.length) state.schools = d.schools;
   if (Array.isArray(d.sittings) && d.sittings.length && d.sittings[0].rows) state.sittings = d.sittings;
   if (d.photo) setPhoto(d.photo);
+  if (Array.isArray(d.certificates)) { state.certificates = d.certificates; renderCertificateList(); }
   set('#f_signature', d.signature); set('#f_signdate', d.signDate);
 }
 
@@ -457,6 +462,27 @@ function handlePhoto(file) {
     toast(t('wizard.photoAttached'));
   };
   img.src = url;
+}
+
+function renderCertificateList() {
+  const list = $('#f_certificateList');
+  if (!list) return;
+  list.innerHTML = (state.certificates || []).map((item) => {
+    const label = item.dataBase64 || item.dataUrl ? '' : ' (reattach after reload)';
+    return `<li>📎 ${esc(item.name || 'certificate')}${esc(label)}</li>`;
+  }).join('');
+}
+
+async function handleCertificates(fileList) {
+  try {
+    const attachments = await readFilesAsAttachments(fileList);
+    state.certificates = [...(state.certificates || []), ...attachments].slice(0, 5);
+    renderCertificateList();
+    saveDraft();
+    toast('Certificate(s) attached — they will upload to Drive on submit.');
+  } catch (error) {
+    toast(error.message || 'Could not attach certificate.', false);
+  }
 }
 
 /* ---------- printable slip ---------- */
@@ -595,21 +621,68 @@ export function slipHTML(app) {
   </div>`;
 }
 
-/* ---------- admin view ---------- */
+/* ---------- admin portal (Google Sheets, session-gated) ---------- */
 let adminTrigger = null;
+let adminTab = 'applications';
+let adminAppsCache = null;
+let adminResultsCache = null;
+let adminAuditCache = null;
+let adminDataSource = '';
+let adminEditingKey = null;
+let adminFilters = { klass: '', term: 'First Term', session: '2025/2026' };
+
 function focusableInAdmin(container) {
   if (!container) return [];
   return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
     .filter((el) => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');
 }
+
+function safeDriveUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch (_) { return ''; }
+}
+
+function driveLinksHTML(app) {
+  const links = [];
+  const add = (label, url, id) => {
+    const href = safeDriveUrl(url)
+      || (id ? `https://drive.google.com/file/d/${encodeURIComponent(id)}/view` : '');
+    if (href) links.push({ label, href });
+  };
+  add('Passport photo', app.photoLink, app.photoId);
+  const files = [...(app.certificateLinks || []), ...(app.documents || [])];
+  const seen = new Set();
+  files.forEach((file, index) => {
+    const key = file.id || file.url || `${file.name}-${index}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    add(file.name || `Certificate ${index + 1}`, file.url, file.id);
+  });
+  add('Drive folder', app.driveFolderUrl);
+  if (!links.length) return '<p class="mt-1 text-xs text-amber-700">No Drive files yet — sync pending or none uploaded.</p>';
+  return `<p class="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs"><span class="font-bold text-slate-500">Drive:</span>${links.map((link) => `<a class="drive-link" href="${esc(link.href)}" target="_blank" rel="noopener noreferrer">${esc(link.label)}</a>`).join('')}</p>`;
+}
+
+function resultKeyOf(record) {
+  const rec = normalizeResultRecord(record);
+  return `${rec.displayId || rec.id}|${rec.term}|${rec.session}`;
+}
+
+function recordByKey(key) {
+  return (adminResultsCache || []).find((record) => resultKeyOf(record) === key) || null;
+}
+
 function openAdmin() {
   const modal = $('#adminModal');
   adminTrigger = document.activeElement;
   renderAdmin();
   modal.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  modal.querySelector('button[data-close-admin]')?.focus({ preventScroll: true });
+  modal.querySelector('#adminEmailInput, button[data-close-admin]')?.focus({ preventScroll: true });
 }
+
 function closeAdmin() {
   const modal = $('#adminModal');
   if (!modal || modal.classList.contains('hidden')) return;
@@ -620,39 +693,367 @@ function closeAdmin() {
   adminTrigger?.focus?.({ preventScroll: true });
   adminTrigger = null;
 }
-function renderAdmin() {
-  const apps = loadApps();
+
+function renderAdminLogin(message = '') {
+  const configured = !!getSyncConfig().endpoint;
   const box = $('#adminContent');
-  if (!apps.length) {
-    box.innerHTML = `<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">When applicants submit the online form, they will appear here.</p></div>`;
-    return;
-  }
   box.innerHTML = `
+    <form id="adminLoginForm" class="mx-auto max-w-md rounded-2xl border border-slate-200 p-5 sm:p-6" novalidate>
+      <p class="font-display text-lg font-bold text-navy">Admin sign-in</p>
+      <p class="mt-1 text-sm text-slate-500">Applications, scores and releases are protected by the Google Apps Script server session. Nothing is shown until you sign in.</p>
+      ${configured ? '' : '<p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Google Sheets sync is not configured in this build yet (VITE_GOOGLE_APPS_SCRIPT_URL). See GOOGLE_SHEETS_SETUP.md.</p>'}
+      <label class="mt-4 block"><span class="flabel">Admin email</span><input id="adminEmailInput" name="email" type="email" class="field" autocomplete="username" required /></label>
+      <label class="mt-3 block"><span class="flabel">Admin PIN</span><input id="adminPinInput" name="pin" type="password" class="field" autocomplete="current-password" required /></label>
+      <div id="adminLoginError" class="mt-3 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></div>
+      ${message ? `<p class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">${esc(message)}</p>` : ''}
+      <button type="submit" class="btn btn-primary mt-4 w-full">Sign in to Admin Portal</button>
+      <p class="mt-3 text-xs text-slate-500" data-sync-status role="status"></p>
+    </form>`;
+  const err = box.querySelector('#adminLoginError');
+  if (err && message) { err.textContent = message; err.classList.remove('hidden'); }
+  emitSyncStatus();
+}
+
+function unwrapServerApplication(item) {
+  if (!item || typeof item !== 'object') return null;
+  if (item.application && typeof item.application === 'object') {
+    return {
+      ...item.application,
+      ref: item.ref || item.application.ref,
+      displayId: item.displayId || item.application.displayId,
+      emailNormalized: item.emailNormalized || item.application.emailNormalized,
+      photoLink: item.photoLink || item.application.photoLink || '',
+      photoId: item.photoId || item.application.photoId || '',
+      certificateLinks: item.certificateLinks || item.application.certificateLinks || [],
+      documents: item.documents || item.application.documents || [],
+      driveFolderUrl: item.driveFolderUrl || item.application.driveFolderUrl || '',
+      status: item.status || item.application.status || '',
+    };
+  }
+  return item;
+}
+
+function mergeAdminApps(serverApps) {
+  const byRef = new Map();
+  (serverApps || []).forEach((item) => {
+    const app = unwrapServerApplication(item);
+    if (app?.ref) byRef.set(app.ref, app);
+  });
+  const queuedRefs = new Set(getOutbox()
+    .filter((op) => op.action === 'submitApplication' && op.ref)
+    .map((op) => op.ref));
+  const merged = [...byRef.values()];
+  loadApps().forEach((app) => {
+    if (app?.ref && !byRef.has(app.ref)) {
+      merged.push({ ...app, _pendingSync: queuedRefs.has(app.ref) });
+    }
+  });
+  return merged;
+}
+
+async function loadAdminData() {
+  const box = $('#adminContent');
+  box.innerHTML = '<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">Loading from Google Sheets…</p><p class="mt-1 text-sm">Fetching applications, report sheets and the audit log.</p></div>';
+  const [appsResult, resultsResult, auditResult] = await Promise.allSettled([
+    fetchApplications(),
+    fetchResults(),
+    fetchAudit(50),
+  ]);
+  const serverApps = appsResult.status === 'fulfilled' ? appsResult.value : null;
+  const serverResults = resultsResult.status === 'fulfilled' ? resultsResult.value : null;
+  adminAppsCache = mergeAdminApps(serverApps || []);
+  adminResultsCache = serverResults
+    ? serverResults.map(normalizeResultRecord)
+    : applyQueuedResultOperations(DEMO_RESULTS);
+  adminAuditCache = auditResult.status === 'fulfilled' ? auditResult.value : [];
+  adminDataSource = (serverApps || serverResults) ? 'Google Sheets' : 'this device (Sheets unreachable — queued/local data shown)';
+  renderAdminPanel();
+}
+
+function renderAdmin() {
+  if (!getAdminSession()) { renderAdminLogin(); return; }
+  if (!adminAppsCache) loadAdminData();
+  else renderAdminPanel();
+}
+
+function adminHeaderHTML() {
+  const session = getAdminSession();
+  const tabBtn = (id, label) => `<button type="button" class="btn !px-3 !py-1.5 text-xs ${adminTab === id ? 'btn-primary' : 'btn-outline'}" data-admin-tab="${id}">${label}</button>`;
+  return `
     <div class="mb-4 flex flex-wrap items-center gap-2">
-      <span class="rounded-full bg-med-light px-3 py-1 text-xs font-bold text-med-dark">${apps.length} application${apps.length > 1 ? 's' : ''} received</span>
-      <span class="text-xs text-slate-500">Stored on this device. Use “View” to open the full printed-form slip.</span>
+      ${tabBtn('applications', 'Applications')}
+      ${tabBtn('results', 'Report Sheets')}
+      ${tabBtn('audit', 'Audit Log')}
+      <span class="ml-auto hidden text-xs text-slate-500 sm:block">${esc(session?.email || '')}</span>
+      <button type="button" class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-retry>Retry sync</button>
+      <button type="button" class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-refresh>Refresh</button>
+      <button type="button" class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-logout>Sign out</button>
+    </div>
+    <p class="mb-4 text-xs font-medium text-slate-500">Source: ${esc(adminDataSource || 'Google Sheets')} · <span data-sync-status role="status"></span></p>`;
+}
+
+function adminApplicationsHTML() {
+  const apps = adminAppsCache || [];
+  if (!apps.length) {
+    return '<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">Submitted applications from Google Sheets will appear here.</p></div>';
+  }
+  return `
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <span class="rounded-full bg-med-light px-3 py-1 text-xs font-bold text-med-dark">${apps.length} application${apps.length > 1 ? 's' : ''}</span>
     </div>
     <div class="space-y-3">
-      ${apps.map((app) => {
+      ${apps.map((rawApp) => {
+        const app = unwrapServerApplication(rawApp) || rawApp;
+        const applicant = app.applicant || {};
         const course = findCourseOption(app.course);
         const label = course ? courseFullTitle(course) : (appCat(app).kind !== 'diploma' ? fullCourseName(app.course, app.category) : app.course);
+        const ref = app.ref || app.formNumber || '';
+        const email = normalizeEmail(applicant.email || app.emailNormalized || '');
+        const photoId = app.photoId || app.photoFileId || '';
+        const photoThumb = photoId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(photoId)}&sz=160` : '';
+        const photoSrc = app.photo || photoThumb;
         return `<article class="rounded-xl border border-slate-200 p-4 transition hover:border-med hover:shadow-card">
           <div class="flex flex-wrap items-start gap-3">
-            ${app.photo ? `<img src="${app.photo}" width="44" height="56" loading="lazy" decoding="async" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
+            ${photoSrc ? `<img src="${esc(photoSrc)}" width="44" height="56" loading="lazy" decoding="async" class="h-14 w-11 rounded object-cover ring-1 ring-slate-200" alt="" onerror="this.remove()" />` : `<span class="flex h-14 w-11 items-center justify-center rounded bg-slate-100 text-[9px] font-bold text-slate-500">NO PHOTO</span>`}
             <div class="min-w-0 flex-1">
-              <p class="truncate font-display font-bold text-navy">${esc(app.applicant.fullname || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''}</p>
-              <p class="truncate text-sm text-slate-500">${esc(label)} · ${esc(app.mode)}</p>
-              <p class="mt-0.5 text-xs text-slate-500">${esc(formatApplicationRef(app.ref))} · ${esc(app.session)} · ${new Date(app.submittedAt).toLocaleDateString('en-GB')}</p>
+              <p class="truncate font-display font-bold text-navy">${esc(applicant.fullname || app.studentName || '—')} ${app.demo ? '<span class="ml-1 rounded bg-accent-light px-1.5 py-0.5 text-[10px] font-bold text-accent-dark">DEMO</span>' : ''} ${app._pendingSync ? '<span class="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">SYNC QUEUED</span>' : ''}</p>
+              <p class="truncate text-sm text-slate-500">${esc(label || '—')} · ${esc(app.mode || '')}</p>
+              <p class="mt-0.5 text-xs text-slate-500">${esc(displayIdForRef(ref))} · stored ref ${esc(formatApplicationRef(ref))} · ${esc(app.session || '')} · ${app.submittedAt ? new Date(app.submittedAt).toLocaleDateString('en-GB') : ''}${email ? ` · ${esc(email)}` : ''}</p>
+              ${driveLinksHTML(app)}
             </div>
-            <div class="flex shrink-0 gap-2">
-              <button class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-view="${esc(app.ref)}">View Slip</button>
-              <button class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print</button>
-              <button class="btn !px-3 !py-1.5 text-xs !bg-red-50 !text-red-600 hover:!bg-red-100" data-admin-del="${esc(app.ref)}">Delete</button>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <button class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-view="${esc(ref)}">View Slip</button>
+              <button class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-print="${esc(ref)}">Print</button>
+              <button class="btn !px-3 !py-1.5 text-xs !bg-red-50 !text-red-600 hover:!bg-red-100" data-admin-del="${esc(ref)}">Delete</button>
             </div>
           </div>
         </article>`;
       }).join('')}
     </div>`;
+}
+
+function scoreInputsHTML(subjects, scores, kind) {
+  return subjects.map((subject, index) => {
+    const score = scores?.[index] || {};
+    return `<div class="grid grid-cols-[minmax(0,1fr)_62px_62px] items-center gap-2">
+      <span class="score-row-label text-xs font-semibold text-slate-700">${esc(subject)}</span>
+      <input name="${kind}ca${index}" type="number" min="0" max="40" step="any" class="field score-input !py-1.5 text-sm" value="${esc(score.ca ?? '')}" aria-label="${esc(subject)} C.A." />
+      <input name="${kind}ex${index}" type="number" min="0" max="60" step="any" class="field score-input !py-1.5 text-sm" value="${esc(score.exam ?? '')}" aria-label="${esc(subject)} Exam" />
+    </div>`;
+  }).join('');
+}
+
+function adminResultEditorHTML(record) {
+  const rec = normalizeResultRecord(record);
+  const classOptions = [...new Set([rec.klass, ...CLASSES].filter(Boolean))];
+  const termOptions = ['First Term', 'Second Term', 'Third Term'];
+  return `
+  <form id="adminResultEditor" class="mt-4 rounded-2xl border-2 border-navy/15 bg-slate-50/60 p-4 sm:p-5" novalidate>
+    <input type="hidden" name="studentId" value="${esc(rec.id)}" />
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="font-display font-bold text-navy">Edit report — ${esc(rec.name)}</p>
+      <span class="rounded-full px-2.5 py-1 text-[11px] font-bold ${rec.releaseStatus === 'RELEASED' ? 'bg-med-light text-med-dark' : 'bg-amber-100 text-amber-800'}">${esc(rec.releaseStatus)}</span>
+    </div>
+    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <label><span class="flabel">Student name</span><input name="studentName" class="field" value="${esc(rec.name)}" required /></label>
+      <label><span class="flabel">Student / Admission ID</span><input class="field bg-slate-100" value="${esc(rec.displayId || rec.id)}" readonly /></label>
+      <label><span class="flabel">Parent email (normalized)</span><input name="studentEmail" type="email" class="field" value="${esc(rec.email)}" /></label>
+      <label><span class="flabel">Lookup PIN (blank keeps current)</span><input name="lookupPin" type="password" inputmode="numeric" class="field" placeholder="••••" autocomplete="new-password" /></label>
+      <label><span class="flabel">Class</span><select name="klass" class="field">${classOptions.map((c) => `<option ${c === rec.klass ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label><span class="flabel">Term</span><select name="term" class="field">${termOptions.map((c) => `<option ${c === rec.term ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label><span class="flabel">Session</span><input name="session" class="field" value="${esc(rec.session)}" required /></label>
+      <label><span class="flabel">No. in class</span><input name="noInClass" type="number" min="0" class="field" value="${esc(rec.noInClass ?? '')}" /></label>
+      <label><span class="flabel">Position</span><input name="position" type="number" min="0" class="field" value="${esc(rec.position ?? '')}" /></label>
+      <label><span class="flabel">Islamiyya class</span><input name="islKlass" class="field" value="${esc(rec.islamiyya?.klass || rec.klass)}" /></label>
+      <label><span class="flabel">Islamiyya no. in class</span><input name="islNo" type="number" min="0" class="field" value="${esc(rec.islamiyya?.noInClass ?? '')}" /></label>
+      <label><span class="flabel">Islamiyya position</span><input name="islPos" type="number" min="0" class="field" value="${esc(rec.islamiyya?.position ?? '')}" /></label>
+      <label class="sm:col-span-2"><span class="flabel">Class teacher's comment</span><textarea name="classComment" rows="2" class="field">${esc(rec.classComment)}</textarea></label>
+      <label class="sm:col-span-2"><span class="flabel">Head teacher's comment</span><textarea name="headComment" rows="2" class="field">${esc(rec.headComment)}</textarea></label>
+      <label><span class="flabel">Next term begins on</span><input name="nextTerm" class="field" value="${esc(rec.nextTerm)}" /></label>
+      <label><span class="flabel">Report date</span><input name="reportDate" class="field" value="${esc(rec.date)}" /></label>
+      <label><span class="flabel">Release status</span><select name="releaseStatus" class="field"><option value="DRAFT" ${rec.releaseStatus !== 'RELEASED' ? 'selected' : ''}>DRAFT</option><option value="RELEASED" ${rec.releaseStatus === 'RELEASED' ? 'selected' : ''}>RELEASED</option></select></label>
+    </div>
+    <div class="mt-5 grid gap-5 lg:grid-cols-2">
+      <section>
+        <h4 class="font-display text-sm font-bold text-navy">General subjects (C.A. /40 + Exam /60)</h4>
+        <div class="mt-2 space-y-1.5">${scoreInputsHTML(GENERAL_SUBJECTS, rec.general, 'g')}</div>
+      </section>
+      <section>
+        <h4 class="font-display text-sm font-bold text-navy">Islamiyya scores</h4>
+        <div class="mt-2 space-y-1.5">${scoreInputsHTML(ISLAMIYYA_SUBJECTS, rec.islamiyya?.scores, 'i')}</div>
+      </section>
+    </div>
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <button type="submit" class="btn btn-primary !px-4 !py-2 text-sm">Save to Google Sheets</button>
+      <button type="button" class="btn btn-outline !px-4 !py-2 text-sm" data-admin-cancel-edit>Cancel</button>
+      <span class="text-xs text-slate-500">Totals and grades are recomputed by the server on save.</span>
+    </div>
+  </form>`;
+}
+
+function adminResultsHTML() {
+  const records = (adminResultsCache || []).map(normalizeResultRecord);
+  const filtered = records.filter((r) =>
+    (!adminFilters.klass || r.klass === adminFilters.klass)
+    && (!adminFilters.term || r.term === adminFilters.term)
+    && (!adminFilters.session || r.session === adminFilters.session));
+  const editing = adminEditingKey ? recordByKey(adminEditingKey) : null;
+  return `
+    <div class="mb-4 grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
+      <label><span class="flabel">Class</span><select id="adminFilterClass" class="field"><option value="">All classes</option>${CLASSES.map((c) => `<option ${adminFilters.klass === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label><span class="flabel">Term</span><select id="adminFilterTerm" class="field">${['First Term', 'Second Term', 'Third Term'].map((c) => `<option ${adminFilters.term === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label><span class="flabel">Session</span><input id="adminFilterSession" class="field" value="${esc(adminFilters.session)}" /></label>
+      <div class="flex flex-wrap gap-2 sm:col-span-3">
+        <button type="button" class="btn btn-green !px-3 !py-1.5 text-xs" data-admin-bulk-release="RELEASED">Release class/term</button>
+        <button type="button" class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-bulk-release="DRAFT">Revoke class/term</button>
+        <span class="text-xs text-slate-500">${filtered.length} report sheet(s) match. Parents only see RELEASED sheets.</span>
+      </div>
+    </div>
+    ${editing ? adminResultEditorHTML(editing) : ''}
+    <div class="mt-4 space-y-3">
+      ${filtered.length ? filtered.map((rec) => {
+        const key = resultKeyOf(rec);
+        const released = rec.releaseStatus === 'RELEASED';
+        return `<article class="rounded-xl border border-slate-200 p-4">
+          <div class="flex flex-wrap items-start gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="font-display font-bold text-navy">${esc(rec.name)} <span class="ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${released ? 'bg-med-light text-med-dark' : 'bg-amber-100 text-amber-800'}">${esc(rec.releaseStatus)}</span></p>
+              <p class="text-sm text-slate-500">${esc(rec.displayId || rec.id)} · ${esc(rec.klass)} · ${esc(rec.term)} · ${esc(rec.session)}</p>
+              <p class="mt-0.5 text-xs text-slate-500">${rec.email ? `${esc(rec.email)} · ` : ''}${released && rec.releasedAt ? `Released ${esc(rec.releasedAt)} by ${esc(rec.releasedBy || 'admin')}` : 'Not visible to parents yet'}</p>
+            </div>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <button type="button" class="btn btn-outline !px-3 !py-1.5 text-xs" data-admin-edit-result="${esc(key)}">Edit scores</button>
+              <button type="button" class="btn ${released ? 'btn-outline' : 'btn-green'} !px-3 !py-1.5 text-xs" data-admin-release-one="${esc(key)}" data-release-status="${released ? 'DRAFT' : 'RELEASED'}">${released ? 'Revoke' : 'Release'}</button>
+              <button type="button" class="btn btn-primary !px-3 !py-1.5 text-xs" data-admin-print-result="${esc(key)}">Print</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('') : '<div class="rounded-xl bg-slate-50 p-8 text-center text-slate-500">No report sheets match this class/term/session.</div>'}
+    </div>`;
+}
+
+function adminAuditHTML() {
+  const rows = adminAuditCache || [];
+  if (!rows.length) return '<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">No audit entries loaded</p><p class="mt-1 text-sm">Creates, uploads, saves and releases will appear here from the audit_log sheet.</p></div>';
+  return `<div class="space-y-2">${rows.map((row) => `
+    <article class="rounded-xl border border-slate-200 px-4 py-3">
+      <p class="text-sm"><strong class="text-navy">${esc(row.action || '')}</strong> <span class="text-slate-500">· ${esc(row.entityType || '')} ${esc(row.entityId || '')}</span></p>
+      <p class="mt-0.5 text-xs text-slate-500">${esc(row.timestamp || '')} · ${esc(row.actorEmail || '')} · ${esc(row.actorRole || '')}${row.operationId ? ` · op ${esc(row.operationId)}` : ''}</p>
+    </article>`).join('')}</div>`;
+}
+
+function renderAdminPanel() {
+  const box = $('#adminContent');
+  if (!box) return;
+  const body = adminTab === 'results'
+    ? adminResultsHTML()
+    : adminTab === 'audit' ? adminAuditHTML() : adminApplicationsHTML();
+  box.innerHTML = adminHeaderHTML() + body;
+  emitSyncStatus();
+}
+
+async function handleAdminLoginSubmit(form) {
+  const email = form.elements.email?.value || '';
+  const pin = form.elements.pin?.value || '';
+  const err = form.querySelector('#adminLoginError');
+  try {
+    await loginAdmin({ email, pin });
+    adminAppsCache = null;
+    adminResultsCache = null;
+    adminAuditCache = null;
+    adminTab = 'applications';
+    await loadAdminData();
+    toast('Admin signed in.');
+  } catch (error) {
+    if (err) {
+      err.textContent = error.message || 'Sign-in failed.';
+      err.classList.remove('hidden');
+    }
+  }
+}
+
+async function handleAdminResultSubmit(form) {
+  const existing = recordByKey(adminEditingKey) || {};
+  const base = normalizeResultRecord(existing);
+  const get = (name) => (form.elements[name]?.value || '').trim();
+  const num = (value) => (value === '' ? '' : Number(value));
+  const readScores = (subjects, kind) => subjects.map((subject, index) => {
+    const caRaw = form.elements[`${kind}ca${index}`]?.value.trim() || '';
+    const exRaw = form.elements[`${kind}ex${index}`]?.value.trim() || '';
+    if ((caRaw !== '' && (Number(caRaw) < 0 || Number(caRaw) > 40))
+      || (exRaw !== '' && (Number(exRaw) < 0 || Number(exRaw) > 60))) {
+      throw new Error(`Check ${subject}: C.A. must be 0–40 and Exam 0–60.`);
+    }
+    return { ca: num(caRaw), exam: num(exRaw) };
+  });
+  let general;
+  let islamiyyaScores;
+  try {
+    general = readScores(GENERAL_SUBJECTS, 'g');
+    islamiyyaScores = readScores(ISLAMIYYA_SUBJECTS, 'i');
+  } catch (error) {
+    toast(error.message, false);
+    return;
+  }
+  const record = {
+    ...base,
+    id: get('studentId') || base.id,
+    name: get('studentName') || base.name,
+    email: normalizeEmail(get('studentEmail')),
+    klass: get('klass'),
+    term: get('term'),
+    session: get('session'),
+    noInClass: num(get('noInClass')),
+    position: num(get('position')),
+    general,
+    islamiyya: {
+      klass: get('islKlass'),
+      noInClass: num(get('islNo')),
+      position: num(get('islPos')),
+      scores: islamiyyaScores,
+    },
+    classComment: get('classComment'),
+    headComment: get('headComment'),
+    nextTerm: get('nextTerm'),
+    date: get('reportDate'),
+    releaseStatus: get('releaseStatus') || base.releaseStatus,
+    lookupPin: get('lookupPin'),
+  };
+  if (!record.lookupPin && !record.email) {
+    toast('Set a parent PIN or parent email so the parent checker can verify this report.', false);
+    return;
+  }
+  const { settled } = queueResultSave(record, { lookupPin: record.lookupPin || undefined });
+  await settled;
+  adminEditingKey = null;
+  await loadAdminData();
+  toast(getOutbox().length ? 'Report saved on this device — waiting to sync to Sheets.' : 'Report saved to Google Sheets.', !getOutbox().length);
+}
+
+async function handleAdminRelease(target, status, label) {
+  const { settled } = queueRelease(target, status);
+  await settled;
+  await loadAdminData();
+  toast(getOutbox().length ? `${label} queued — will sync to Sheets.` : `${label} saved to Google Sheets.`, !getOutbox().length);
+}
+
+function adminAppByRef(ref) {
+  const apps = adminAppsCache || loadApps();
+  return apps.map(unwrapServerApplication).find((app) => app && (app.ref === ref || app.formNumber === ref)) || null;
+}
+
+function handleAdminDelete(ref) {
+  if (!confirm('Delete this application? It will be marked deleted in Google Sheets and recorded in the audit log.')) return;
+  enqueueOperation({
+    action: 'deleteApplication',
+    operationId: `delete-${ref}-${Date.now()}`,
+    ref,
+  });
+  processOutbox().catch(() => {});
+  saveApps(loadApps().filter((app) => app.ref !== ref));
+  if (adminAppsCache) adminAppsCache = adminAppsCache.filter((app) => (unwrapServerApplication(app)?.ref || app.ref) !== ref);
+  renderAdminPanel();
+  toast('Application deleted and queued for Sheets audit.');
 }
 
 /* ---------- submit ---------- */
@@ -663,9 +1064,13 @@ function submitApp(e) {
     if (errs.length) { goStep(s); showErrs(errs); return; }
   }
   const d = gather();
+  if (d.applicant) d.applicant.email = normalizeEmail(d.applicant.email);
+  if (d.guardian) d.guardian.email = normalizeEmail(d.guardian.email);
   const apps = loadApps();
   const ref = `AMRAT/${(d.session || '2026').slice(0, 4)}/${String(apps.length + 1).padStart(4, '0')}`;
-  const app = { ...d, ref, submittedAt: new Date().toISOString() };
+  const submitted = { ...d, ref, submittedAt: new Date().toISOString() };
+  queueApplication(submitted);
+  const app = { ...submitted, displayId: displayIdForRef(ref), certificates: attachmentMetadata(submitted.certificates || []) };
   apps.unshift(app);
   try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); } catch (_) { toast('Application kept this session only (storage full).', false); }
   try { localStorage.removeItem(LS_DRAFT); } catch (_) {}
@@ -759,6 +1164,8 @@ export function initWizard() {
   $('#photoBox').addEventListener('click', () => $('#f_photo').click());
   $('#f_photo').addEventListener('change', (e) => handlePhoto(e.target.files[0]));
   $('#photoRemove').addEventListener('click', (e) => { e.stopPropagation(); setPhoto(''); saveDraft(); });
+  $('#f_certificates')?.addEventListener('change', (e) => { handleCertificates(e.target.files); e.target.value = ''; });
+  renderCertificateList();
 
   // nav buttons
   $('#wBack').addEventListener('click', () => {
@@ -820,24 +1227,81 @@ export function initWizard() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
     }
   });
-  $('#adminContent').addEventListener('click', (e) => {
+  $('#adminContent').addEventListener('click', async (e) => {
+    const tab = e.target.closest('[data-admin-tab]');
+    if (tab) { adminTab = tab.dataset.adminTab; renderAdminPanel(); return; }
+    if (e.target.closest('[data-admin-logout]')) {
+      clearAdminSession();
+      adminAppsCache = null; adminResultsCache = null; adminAuditCache = null; adminEditingKey = null;
+      renderAdminLogin('You have been signed out.');
+      return;
+    }
+    if (e.target.closest('[data-admin-retry]')) {
+      await processOutbox();
+      await loadAdminData();
+      return;
+    }
+    if (e.target.closest('[data-admin-refresh]')) { await loadAdminData(); return; }
+    if (e.target.closest('[data-admin-cancel-edit]')) { adminEditingKey = null; renderAdminPanel(); return; }
+
+    const editResult = e.target.closest('[data-admin-edit-result]');
+    if (editResult) {
+      adminEditingKey = editResult.dataset.adminEditResult;
+      renderAdminPanel();
+      $('#adminResultEditor')?.querySelector('input[name="studentName"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const releaseOne = e.target.closest('[data-admin-release-one]');
+    if (releaseOne) {
+      const record = recordByKey(releaseOne.dataset.adminReleaseOne);
+      if (!record) return;
+      const status = releaseOne.dataset.releaseStatus;
+      await handleAdminRelease(
+        { id: record.id, ref: record.ref, term: record.term, session: record.session },
+        status,
+        status === 'RELEASED' ? 'Release' : 'Revoke',
+      );
+      return;
+    }
+    const bulkRelease = e.target.closest('[data-admin-bulk-release]');
+    if (bulkRelease) {
+      const status = bulkRelease.dataset.adminBulkRelease;
+      const target = { klass: adminFilters.klass, term: adminFilters.term, session: adminFilters.session };
+      if (!target.klass) { toast('Choose a class first, then release/revoke the whole class/term.', false); return; }
+      await handleAdminRelease(target, status, status === 'RELEASED' ? 'Class release' : 'Class revoke');
+      return;
+    }
+    const printResult = e.target.closest('[data-admin-print-result]');
+    if (printResult) {
+      const record = recordByKey(printResult.dataset.adminPrintResult);
+      if (record) printHTML(reportHTML(normalizeResultRecord(record)));
+      return;
+    }
+
     const view = e.target.closest('[data-admin-view]');
     const print = e.target.closest('[data-admin-print]');
     const del = e.target.closest('[data-admin-del]');
-    const apps = loadApps();
     if (view) {
-      const app = apps.find((a) => a.ref === view.dataset.adminView);
+      const app = adminAppByRef(view.dataset.adminView);
       if (app) $('#adminContent').innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminBack">← Back to Applications</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print Slip</button></div>` + slipHTML(app);
     }
-    if (e.target.closest('#adminBack')) renderAdmin();
-    if (print) { const app = apps.find((a) => a.ref === print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
-    if (del) {
-      if (confirm('Delete this application permanently?')) {
-        saveApps(apps.filter((a) => a.ref !== del.dataset.adminDel));
-        renderAdmin();
-        toast('Application deleted.');
-      }
+    if (e.target.closest('#adminBack')) renderAdminPanel();
+    if (print) { const app = adminAppByRef(print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
+    if (del) handleAdminDelete(del.dataset.adminDel);
+  });
+  $('#adminContent').addEventListener('change', (e) => {
+    if (e.target.id === 'adminFilterClass' || e.target.id === 'adminFilterTerm' || e.target.id === 'adminFilterSession') {
+      adminFilters = {
+        klass: $('#adminFilterClass')?.value || '',
+        term: $('#adminFilterTerm')?.value || '',
+        session: $('#adminFilterSession')?.value || '',
+      };
+      renderAdminPanel();
     }
+  });
+  $('#adminContent').addEventListener('submit', async (e) => {
+    if (e.target.id === 'adminLoginForm') { e.preventDefault(); await handleAdminLoginSubmit(e.target); }
+    else if (e.target.id === 'adminResultEditor') { e.preventDefault(); await handleAdminResultSubmit(e.target); }
   });
 
   // new application reset
@@ -849,6 +1313,7 @@ export function initWizard() {
     $('#f_session').value = '2026/2027';
     $('#f_nationality').value = 'Nigerian'; $('#f_state').value = 'Kano';
     $('#f_signdate').value = new Date().toISOString().slice(0, 10);
+    state.certificates = []; renderCertificateList();
     setPhoto(''); renderSchools();
     goStep(1);
   });

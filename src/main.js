@@ -5,6 +5,7 @@ import { esc, toast } from './print.js';
 import { initWizard } from './wizard.js';
 import { initResults } from './results.js';
 import { initI18n, t, heroSlideText, onLanguageChange, getLang } from './i18n.js';
+import { initSyncStatusUI, queueEnquiry, notifyDraftSaved } from './sheet-sync.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -334,9 +335,11 @@ function initContact() {
     const name = $('#c_name').value.trim(), phone = $('#c_phone').value.trim(), msg = $('#c_msg').value.trim();
     [ ['#c_name', name], ['#c_phone', phone], ['#c_msg', msg] ].forEach(([id, v]) => $(id).classList.toggle('field-error', !v));
     if (!name || !phone || !msg) return toast(t('toast.contactFill'), false);
+    const enquiry = { name, phone, topic: $('#c_topic').value, msg, at: new Date().toISOString() };
     const list = JSON.parse(localStorage.getItem('amcohsat_enquiries') || '[]');
-    list.push({ name, phone, topic: $('#c_topic').value, msg, at: new Date().toISOString() });
-    try { localStorage.setItem('amcohsat_enquiries', JSON.stringify(list)); } catch (_) {}
+    list.push(enquiry);
+    try { localStorage.setItem('amcohsat_enquiries', JSON.stringify(list)); notifyDraftSaved(); } catch (_) {}
+    queueEnquiry(enquiry);
     $('#contactDone').classList.remove('hidden');
     $('#c_msg').value = '';
     toast(t('toast.enquirySent'));
@@ -365,6 +368,7 @@ function initBackControls() {
 /* ---------- boot ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   initI18n();
+  initSyncStatusUI();
   $('#year').textContent = new Date().getFullYear();
   renderCourses();
   initHero();

@@ -407,6 +407,59 @@ body { -webkit-font-smoothing: antialiased; }
 #toast { transition: all .35s ease; }
 .modal-open { overflow: hidden; }
 
+/* Google Sheets sync status + admin/results additions (screen only) */
+.sync-status-pill {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(78vw, 360px);
+  border-radius: 999px;
+  background: #000B5C;
+  color: #fff;
+  padding: 8px 10px 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 10px 30px rgba(0, 11, 92, .35);
+}
+.sync-status-pill.sync-pill-error { background: #8a1f11; }
+.sync-status-pill [data-sync-message] { min-width: 0; overflow-wrap: anywhere; }
+.sync-status-pill [data-sync-retry] {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #fff;
+  color: #000B5C;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.sync-status-pill [data-sync-retry][hidden] { display: none; }
+@media (max-width: 639.98px) {
+  .sync-status-pill { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); font-size: 11px; }
+}
+@media print {
+  .sync-status-pill { display: none !important; }
+}
+[data-sync-status] { overflow-wrap: anywhere; }
+.cert-upload-list { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; font-size: 11px; color: #475569; }
+.cert-upload-list li { overflow-wrap: anywhere; }
+.admin-tab-btn.attention-outline { box-shadow: inset 0 0 0 2px #E86F1A; }
+.score-input { min-width: 0; padding-left: 6px; padding-right: 6px; text-align: center; }
+.score-row-label { overflow-wrap: anywhere; }
+.drive-link { color: #0369a1; font-weight: 700; text-decoration: underline; overflow-wrap: anywhere; }
+.not-released-box {
+  border: 2px dashed #94a3b8;
+  border-radius: 16px;
+  background: #f8fafc;
+  padding: 28px 20px;
+  text-align: center;
+  color: #334155;
+}
+
 /* tables on small screens */
 .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tbl-scroll table { min-width: 560px; }

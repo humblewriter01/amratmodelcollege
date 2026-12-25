@@ -386,6 +386,11 @@ export const DEMO_RESULTS = [
     headComment: 'An excellent performance this term. Keep it up.',
     nextTerm: 'Monday, 12th January 2026',
     date: '19th December 2025',
+    email: 'fatima.parent@example.com',
+    lookupPin: '1234',
+    releaseStatus: 'RELEASED',
+    releasedAt: '2026-01-05T09:00:00.000Z',
+    releasedBy: 'admin@amratcollege.ng',
   },
   {
     id: 'AMCS/2026/002',
@@ -401,6 +406,11 @@ export const DEMO_RESULTS = [
     headComment: 'Best overall performance in class this term. Commendable.',
     nextTerm: 'Monday, 12th January 2026',
     date: '19th December 2025',
+    email: 'ibrahim.parent@example.com',
+    lookupPin: '1234',
+    releaseStatus: 'DRAFT',
+    releasedAt: '',
+    releasedBy: '',
   },
   {
     id: 'AMCS/2026/003',
@@ -416,6 +426,11 @@ export const DEMO_RESULTS = [
     headComment: 'A good performance. With more effort she will excel.',
     nextTerm: 'Monday, 12th January 2026',
     date: '19th December 2025',
+    email: 'aisha.parent@example.com',
+    lookupPin: '1234',
+    releaseStatus: 'DRAFT',
+    releasedAt: '',
+    releasedBy: '',
   },
 ];
 
