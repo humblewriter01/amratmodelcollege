@@ -1,8 +1,6 @@
 import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
 import { esc, printHTML, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
-import { normalizeEmail, displayIdForRef } from './sync-core.js';
-import { queueApplication, attachmentMetadata, readFilesAsAttachments, notifyDraftSaved } from './sheet-sync.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const LS_APPS = 'amcohsat_applications_v1';
@@ -26,7 +24,6 @@ let activeKey = null;
 let currentApp = null;
 let transitionDraft = null;
 let schoolPhoto = '';
-let schoolCertificates = [];
 let draftTimer;
 let initialized = false;
 
@@ -160,8 +157,6 @@ function resetSchoolForm(option) {
   if (!form) return;
   form.reset();
   setPhoto('');
-  schoolCertificates = [];
-  renderCertificateList();
   clearFormErrors();
   setValue('#schoolClass', option.value);
   setValue('#schoolSession', '2026/2027');
@@ -187,8 +182,6 @@ function populateDraft(draft, option) {
   const previousSchool = draft.previousSchool || draft.schools?.find((school) => school.name)?.name || '';
   setValue('#schoolPreviousSchool', previousSchool);
   setFormNumberInput(draft.formNumber || nextFormNumber(draft.session));
-  schoolCertificates = Array.isArray(draft.certificates) ? draft.certificates : [];
-  renderCertificateList();
   setPhoto(draft.photo || '');
   clearFormErrors();
 }
@@ -203,7 +196,6 @@ function buildDraft() {
     session: value('#schoolSession'),
     mode: SCHOOL_MODE,
     photo: schoolPhoto,
-    certificates: schoolCertificates,
     formNumber: storedFormNumberValue(),
     applicant: {
       fullname: value('#schoolStudentName'),
@@ -228,7 +220,7 @@ function buildDraft() {
 
 function writeDraft() {
   if (!isSchoolAdmissionActive() || !$('#schoolSuccess')?.classList.contains('hidden')) return;
-  try { const draft = buildDraft(); draft.certificates = attachmentMetadata(schoolCertificates); localStorage.setItem(LS_DRAFT, JSON.stringify(draft)); notifyDraftSaved(); } catch (_) {}
+  try { localStorage.setItem(LS_DRAFT, JSON.stringify(buildDraft())); } catch (_) {}
 }
 
 function queueDraft() {
@@ -379,27 +371,6 @@ export function schoolSlipHTML(app) {
   </div>`;
 }
 
-function renderCertificateList() {
-  const list = $('#schoolCertificateList');
-  if (!list) return;
-  list.innerHTML = (schoolCertificates || []).map((item) => {
-    const label = item.dataBase64 || item.dataUrl ? '' : ' (reattach after reload)';
-    return `<li>📎 ${esc(item.name || 'certificate')}${esc(label)}</li>`;
-  }).join('');
-}
-
-async function handleCertificates(fileList) {
-  try {
-    const attachments = await readFilesAsAttachments(fileList);
-    schoolCertificates = [...schoolCertificates, ...attachments].slice(0, 5);
-    renderCertificateList();
-    queueDraft();
-    toast('Certificate(s) attached — they will upload to Drive on submit.');
-  } catch (error) {
-    toast(error.message || 'Could not attach certificate.', false);
-  }
-}
-
 /* ---------- photo, validation and submission ---------- */
 function handlePhoto(file) {
   if (!file) return;
@@ -496,17 +467,12 @@ function submitSchoolForm(event) {
   const number = String(apps.length + 1).padStart(4, '0');
   const ref = `AMRAT/${year}/${number}`;
   const formNumber = `AMRAT/${year}/${number}`;
-  const draft = buildDraft();
-  if (draft.applicant) draft.applicant.email = normalizeEmail(draft.applicant.email);
-  if (draft.guardian) draft.guardian.email = normalizeEmail(draft.guardian.email);
-  const submitted = {
-    ...draft,
+  const app = {
+    ...buildDraft(),
     ref,
     formNumber,
     submittedAt: new Date().toISOString(),
   };
-  queueApplication(submitted);
-  const app = { ...submitted, displayId: displayIdForRef(ref), certificates: attachmentMetadata(submitted.certificates || []) };
   apps.unshift(app);
   try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); }
   catch (_) { toast('Application kept this session only (storage full).', false); }
@@ -563,12 +529,6 @@ export function initSchoolAdmission({ loadApps } = {}) {
     setPhoto('');
     queueDraft();
   });
-
-  $('#schoolCertificates')?.addEventListener('change', (event) => {
-    handleCertificates(event.target.files);
-    event.target.value = '';
-  });
-  renderCertificateList();
 
   $('#schoolNewAppBtn')?.addEventListener('click', () => {
     const option = officialSchoolClass(value('#schoolClass'))

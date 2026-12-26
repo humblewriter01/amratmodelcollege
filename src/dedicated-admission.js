@@ -1,8 +1,6 @@
 import { formatApplicationRef } from './data.js';
 import { esc, printHTML, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange, applyLanguage, getLang } from './i18n.js';
-import { normalizeEmail, displayIdForRef } from './sync-core.js';
-import { queueApplication, attachmentMetadata, readFilesAsAttachments, notifyDraftSaved } from './sheet-sync.js';
 
 /* Internal engine for the dedicated SSS and Islamiyya admission panels.
    It deliberately does not import the basic-school or College admission
@@ -89,7 +87,6 @@ export function createDedicatedAdmission(config) {
   let currentApp = null;
   let transitionDraft = null;
   let photo = '';
-  let certificates = [];
   let draftTimer;
   let draftDirty = false;
   let initialized = false;
@@ -413,7 +410,6 @@ export function createDedicatedAdmission(config) {
       session: value(`#${id}Session`) || base.session || '2026/2027',
       mode,
       photo,
-      certificates,
       formNumber: storedFormNumberValue() || base.formNumber || nextFormNumber(value(`#${id}Session`)),
       applicant: {
         ...(base.applicant || {}),
@@ -448,7 +444,7 @@ export function createDedicatedAdmission(config) {
   function writeDraft({ syncLegacy = true, base } = {}) {
     if (!isActive() || !success()?.classList.contains('hidden')) return;
     const draft = buildDraft(base);
-    try { const stored = { ...draft, certificates: attachmentMetadata(certificates) }; localStorage.setItem(LS_DRAFT, JSON.stringify(stored)); notifyDraftSaved(); } catch (_) {}
+    try { localStorage.setItem(LS_DRAFT, JSON.stringify(draft)); } catch (_) {}
     draftDirty = false;
     if (syncLegacy) syncLegacyFromRecord(draft);
   }
@@ -492,8 +488,6 @@ export function createDedicatedAdmission(config) {
       setValue(`#${id}PreviousCert`, school.cert);
     }
     if (subjects.length) renderSubjectRows(draft.sittings?.[0]?.rows || []);
-    certificates = Array.isArray(draft.certificates) ? draft.certificates : [];
-    renderCertificateList();
     setPhoto(draft.photo || '');
     storedCourse = draft.course || option.value;
     updateModeLabel();
@@ -506,8 +500,6 @@ export function createDedicatedAdmission(config) {
     if (!formEl) return;
     formEl.reset();
     setPhoto('');
-    certificates = [];
-    renderCertificateList();
     clearErrors();
     setValue(`#${id}Class`, option.value);
     setValue(`#${id}Session`, '2026/2027');
@@ -588,27 +580,6 @@ export function createDedicatedAdmission(config) {
     return activeKey !== null && !!panelEl && !panelEl.classList.contains('hidden');
   }
 
-  function renderCertificateList() {
-    const list = document.getElementById(`${id}CertificateList`);
-    if (!list) return;
-    list.innerHTML = (certificates || []).map((item) => {
-      const label = item.dataBase64 || item.dataUrl ? '' : ' (reattach after reload)';
-      return `<li>📎 ${esc(item.name || 'certificate')}${esc(label)}</li>`;
-    }).join('');
-  }
-
-  async function handleCertificates(fileList) {
-    try {
-      const attachments = await readFilesAsAttachments(fileList);
-      certificates = [...certificates, ...attachments].slice(0, 5);
-      renderCertificateList();
-      queueDraft();
-      toast('Certificate(s) attached — they will upload to Drive on submit.');
-    } catch (error) {
-      toast(error.message || 'Could not attach certificate.', false);
-    }
-  }
-
   function validate() {
     const errors = [];
     const required = [
@@ -668,12 +639,7 @@ export function createDedicatedAdmission(config) {
     const number = String(apps.length + 1).padStart(4, '0');
     const ref = `AMRAT/${year}/${number}`;
     const formNumber = `AMRAT/${year}/${number}`;
-    const draft = buildDraft();
-    if (draft.applicant) draft.applicant.email = normalizeEmail(draft.applicant.email);
-    if (draft.guardian) draft.guardian.email = normalizeEmail(draft.guardian.email);
-    const submitted = { ...draft, ref, formNumber, submittedAt: new Date().toISOString() };
-    queueApplication(submitted);
-    const app = { ...submitted, displayId: displayIdForRef(ref), certificates: attachmentMetadata(submitted.certificates || []) };
+    const app = { ...buildDraft(), ref, formNumber, submittedAt: new Date().toISOString() };
     apps.unshift(app);
     try { localStorage.setItem(LS_APPS, JSON.stringify(apps)); }
     catch (_) { toast('Application kept this session only (storage full).', false); }
@@ -777,8 +743,6 @@ export function createDedicatedAdmission(config) {
               <label><span class="dedicated-field-label"><span data-i18n="${classLabelKey}">${esc(t(classLabelKey))}</span> <span class="dedicated-req">*</span></span><select id="${id}Class" class="field" required></select></label>
               <label><span class="dedicated-field-label"><span data-i18n="school.session">SESSION</span> <span class="dedicated-req">*</span></span><select id="${id}Session" class="field" required><option value="" data-i18n="wizard.sessionSelect">— Select session —</option><option>2025/2026</option><option selected>2026/2027</option><option>2027/2028</option></select></label>
               <div class="sm:col-span-2"><span class="dedicated-field-label" data-i18n="dedicated.schedule">SCHEDULE</span><p id="${id}Mode" class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-navy"></p></div>
-              <label class="sm:col-span-2"><span class="dedicated-field-label">Upload certificates (optional)</span><input type="file" id="${id}Certificates" class="field !py-2" multiple accept=".pdf,image/*" /></label>
-              <ul id="${id}CertificateList" class="cert-upload-list sm:col-span-2"></ul>
             </div>
           </section>
           ${subjectFieldsHTML()}
@@ -803,7 +767,6 @@ export function createDedicatedAdmission(config) {
         <p class="font-display text-xl font-extrabold" data-i18n="wizard.successTitle">Application Submitted Successfully!</p>
         <p class="mt-1 text-sm text-white/85"><span data-i18n="wizard.successRefLabel">Your reference number is</span> <strong id="${id}SuccessRef" class="rounded bg-white/20 px-2 py-0.5"></strong></p>
         <p id="${id}SuccessNote" class="mt-1 text-xs text-white/70" data-i18n="${successNoteKey}">${esc(t(successNoteKey))}</p>
-        <p class="mt-1 text-xs font-semibold text-white" data-sync-status role="status"></p>
       </div>
       <div class="flex flex-wrap justify-center gap-3 px-6 pt-5">
         <button type="button" id="${id}PrintBtn" class="btn btn-primary" data-i18n="school.printPdf">Print / Save as PDF</button>
@@ -857,11 +820,6 @@ export function createDedicatedAdmission(config) {
       setPhoto('');
       queueDraft();
     });
-    document.getElementById(`${id}Certificates`)?.addEventListener('change', (event) => {
-      handleCertificates(event.target.files);
-      event.target.value = '';
-    });
-    renderCertificateList();
     document.getElementById(`${id}NewAppBtn`)?.addEventListener('click', () => {
       const option = currentOption() || options[0];
       if (!option) return;
