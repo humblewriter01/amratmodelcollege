@@ -1,10 +1,48 @@
 import { DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, gradeOf, ordinal } from './data.js';
 import { printHTML, esc, toast, signatureImageHTML } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
-import { evaluateReportAccess, normalizeResultRecord } from './sync-core.js';
-import { applyQueuedResultOperations, getSyncConfig, lookupReport } from './sheet-sync.js';
 
 const $ = (s, r = document) => r.querySelector(s);
+
+/* Local fallback verification (no backend connected yet): the checker
+   verifies Student ID / parent email + PIN against the on-device demo
+   records and only releases report sheets marked RELEASED. */
+const normalizeEmail = (value) => String(value ?? '').trim().toLowerCase();
+const sameText = (a, b) => normalizeEmail(a) === normalizeEmail(b);
+function sameStudentId(a, b) {
+  const clean = (v) => normalizeEmail(v).replace(/^(amrat|amcohsat)\//, 'amcs/');
+  return !!a && !!b && clean(a) === clean(b);
+}
+function normalizeResultRecord(input) {
+  const r = input || {};
+  return {
+    ...r,
+    id: r.id || r.studentId || '',
+    email: normalizeEmail(r.email),
+    lookupPin: r.lookupPin != null ? String(r.lookupPin) : '',
+    releaseStatus: r.releaseStatus === 'RELEASED' ? 'RELEASED' : 'DRAFT',
+  };
+}
+function evaluateReportAccess(result, lookup = {}) {
+  const record = normalizeResultRecord(result);
+  const denied = (reason) => ({ allowed: false, status: 'denied', reason, record });
+  const lookupId = lookup.studentId || '';
+  const lookupEmail = normalizeEmail(lookup.email);
+  const idMatches = !!lookupId && sameStudentId(lookupId, record.id);
+  const emailMatches = !!lookupEmail && lookupEmail === record.email;
+  if (!idMatches && !emailMatches) return denied('identifier_mismatch');
+  if (lookup.klass && record.klass && !sameText(lookup.klass, record.klass)) return denied('class_mismatch');
+  if (lookup.term && record.term && !sameText(lookup.term, record.term)) return denied('term_mismatch');
+  if (lookup.session && record.session && !sameText(lookup.session, record.session)) return denied('session_mismatch');
+  const pin = lookup.pin == null ? '' : String(lookup.pin).trim();
+  if (record.lookupPin) {
+    if (!pin || pin !== String(record.lookupPin)) return denied('pin_mismatch');
+  } else if (!emailMatches) {
+    return denied('pin_required');
+  }
+  if (record.releaseStatus !== 'RELEASED') return { allowed: false, status: 'not_released', reason: 'not_released', record };
+  return { allowed: true, status: 'released', reason: 'released', record };
+}
 
 function scoreRows(subjects, scores) {
   let tCA = 0, tEX = 0, tTot = 0;
@@ -140,16 +178,9 @@ async function findResult() {
   }
   if (submitBtn) { submitBtn.disabled = true; }
   try {
-    if (getSyncConfig().endpoint) {
-      const res = await lookupReport(lookup);
-      if (res.status === 'not_released') return showNotReleased();
-      if (res.result) return showReport(res.result);
-      return fail(res.message || 'No matching released result could be verified. Check the ID, PIN/email, class, term and session.');
-    }
-    // Sheets sync is not configured in this build/preview: fall back to the
-    // demo records plus any queued admin edits on this device. Production
-    // deployments set VITE_GOOGLE_APPS_SCRIPT_URL and use the server path.
-    const records = applyQueuedResultOperations(DEMO_RESULTS);
+    // No replacement backend is connected yet: verify against the on-device
+    // demo records so the checker keeps working as a local fallback.
+    const records = DEMO_RESULTS;
     let notReleased = null;
     for (const record of records) {
       const verdict = evaluateReportAccess(record, lookup);
