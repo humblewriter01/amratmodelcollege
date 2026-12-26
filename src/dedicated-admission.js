@@ -261,8 +261,10 @@ export function createDedicatedAdmission(config) {
     };
     const guardianMap = {
       name: ['#g_name', '#schoolParentName'], phone: ['#g_phone', '#schoolParentPhone'],
-      email: ['#g_email', null], occupation: ['#g_occupation', '#schoolParentOccupation'],
+      email: ['#g_email', '#schoolParentEmail'], occupation: ['#g_occupation', '#schoolParentOccupation'],
       relation: ['#g_relation', null], address: ['#g_address', '#schoolParentAddress'],
+      dob: [null, '#schoolParentDob'], state: [null, '#schoolParentState'],
+      nationality: [null, '#schoolParentNationality'], lga: [null, '#schoolParentLga'],
     };
     Object.entries(applicantMap).forEach(([key, [legacySelector, schoolSelector]]) => {
       applicant[key] = fromSchoolPanel && schoolSelector ? value(schoolSelector) : value(legacySelector);
@@ -304,7 +306,7 @@ export function createDedicatedAdmission(config) {
     const preview = fromSchoolPanel ? $('#schoolPhotoPreview') : $('#photoPreview');
     const legacyPhoto = preview && !preview.classList.contains('hidden') ? preview.src : '';
     return {
-      category: fromSchoolPanel && category === 'secondary' && /^(SSS|JSS)\s*[1-3]$/i.test(value('#schoolClass'))
+      category: fromSchoolPanel && category === 'secondary' && (/^(SSS|JSS)\s*[1-3]$/i.test(value('#schoolClass')) || /^Secondary School$/i.test(value('#schoolClass')))
         ? 'secondary'
         : (value('#f_category') || category),
       course: fromSchoolPanel ? value('#schoolClass') : value('#f_course'),
@@ -329,7 +331,7 @@ export function createDedicatedAdmission(config) {
     const schoolPanel = $('#schoolAdmissionPanel');
     const fromSchoolPanel = !!schoolPanel && !schoolPanel.classList.contains('hidden');
     const schoolCourse = fromSchoolPanel ? value('#schoolClass') : '';
-    const effectiveCategory = fromSchoolPanel && category === 'secondary' && /^(SSS|JSS)\s*[1-3]$/i.test(schoolCourse)
+    const effectiveCategory = fromSchoolPanel && category === 'secondary' && (/^(SSS|JSS)\s*[1-3]$/i.test(schoolCourse) || /^Secondary School$/i.test(schoolCourse))
       ? 'secondary'
       : (value('#f_category') || 'diploma');
     if (effectiveCategory !== category) {
@@ -338,7 +340,7 @@ export function createDedicatedAdmission(config) {
     }
     const course = fromSchoolPanel && category === 'secondary' ? schoolCourse : value('#f_course');
     if (!course) { transitionDraft = null; return; }
-    if (category === 'secondary' && !/^SSS\s*[1-3]$/i.test(course) && !/^JSS\s*[1-3]$/i.test(course)) {
+    if (category === 'secondary' && !/^SSS\s*[1-3]$/i.test(course) && !/^JSS\s*[1-3]$/i.test(course) && !/^Secondary School$/i.test(course)) {
       transitionDraft = null;
       return;
     }
@@ -432,6 +434,10 @@ export function createDedicatedAdmission(config) {
         occupation: value(`#${id}ParentOccupation`),
         email: value(`#${id}ParentEmail`),
         relation: value(`#${id}ParentRelation`),
+        dob: value(`#${id}ParentDob`),
+        state: value(`#${id}ParentState`),
+        nationality: value(`#${id}ParentNationality`),
+        lga: value(`#${id}ParentLga`),
       },
       schools,
       ...(previousSchool ? { previousSchool: previousName } : {}),
@@ -478,6 +484,8 @@ export function createDedicatedAdmission(config) {
       StudentEmail: applicant.email, StudentAddress: applicant.address,
       ParentName: guardian.name, ParentPhone: guardian.phone, ParentAddress: guardian.address,
       ParentOccupation: guardian.occupation, ParentEmail: guardian.email, ParentRelation: guardian.relation,
+      ParentDob: guardian.dob, ParentState: guardian.state,
+      ParentNationality: guardian.nationality, ParentLga: guardian.lga,
     };
     Object.entries(fields).forEach(([key, next]) => setValue(`#${id}${key}`, next));
     const school = draft.schools?.find((item) => item.name || item.dates || item.cert)
@@ -590,6 +598,10 @@ export function createDedicatedAdmission(config) {
       [`#${id}ParentName`, 'school.name'],
       [`#${id}ParentAddress`, 'school.address'],
       [`#${id}ParentPhone`, 'school.phoneNo'],
+      [`#${id}ParentDob`, 'school.dob'],
+      [`#${id}ParentNationality`, 'school.nationality'],
+      [`#${id}ParentState`, 'school.state'],
+      [`#${id}ParentLga`, 'school.lga'],
       [`#${id}Class`, 'school.classToBeAdmitted'],
       [`#${id}Session`, 'school.session'],
     ];
@@ -600,6 +612,9 @@ export function createDedicatedAdmission(config) {
       if (bad) errors.push(t(labelKey));
     });
     if (value(`#${id}StudentDob`) && new Date(`${value(`#${id}StudentDob`)}T00:00:00`) > new Date()) {
+      errors.push(t('school.invalidDob'));
+    }
+    if (value(`#${id}ParentDob`) && new Date(`${value(`#${id}ParentDob`)}T00:00:00`) > new Date()) {
       errors.push(t('school.invalidDob'));
     }
     const phone = value(`#${id}ParentPhone`).replace(/[\s()-]/g, '');
@@ -730,9 +745,13 @@ export function createDedicatedAdmission(config) {
               <label class="sm:col-span-2"><span class="dedicated-field-label"><span data-i18n="school.name">NAME</span> <span class="dedicated-req">*</span></span><input id="${id}ParentName" class="field" required /></label>
               <label class="sm:col-span-2"><span class="dedicated-field-label"><span data-i18n="school.address">ADDRESS</span> <span class="dedicated-req">*</span></span><textarea id="${id}ParentAddress" rows="2" class="field" required></textarea></label>
               <label><span class="dedicated-field-label"><span data-i18n="school.phoneNo">PHONE NO</span> <span class="dedicated-req">*</span></span><input id="${id}ParentPhone" type="tel" class="field" required /></label>
-              <label><span class="dedicated-field-label">Email</span><input id="${id}ParentEmail" type="email" class="field" /></label>
+              <label><span class="dedicated-field-label" data-i18n="school.email">EMAIL</span><input id="${id}ParentEmail" type="email" class="field" /></label>
               <label><span class="dedicated-field-label" data-i18n="school.occupation">OCCUPATION</span><input id="${id}ParentOccupation" class="field" /></label>
               <label><span class="dedicated-field-label" data-i18n="wizard.relationship">RELATIONSHIP</span><input id="${id}ParentRelation" class="field" /></label>
+              <label><span class="dedicated-field-label"><span data-i18n="school.dob">DATE OF BIRTH</span> <span class="dedicated-req">*</span></span><input id="${id}ParentDob" type="date" class="field" required /></label>
+              <label><span class="dedicated-field-label"><span data-i18n="school.nationality">NATIONALITY</span> <span class="dedicated-req">*</span></span><input id="${id}ParentNationality" class="field" required /></label>
+              <label><span class="dedicated-field-label"><span data-i18n="school.state">STATE</span> <span class="dedicated-req">*</span></span><input id="${id}ParentState" class="field" required /></label>
+              <label><span class="dedicated-field-label"><span data-i18n="school.lga">LGA</span> <span class="dedicated-req">*</span></span><input id="${id}ParentLga" class="field" required /></label>
             </div>
           </section>
 

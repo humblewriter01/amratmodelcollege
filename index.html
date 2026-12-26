@@ -274,7 +274,7 @@
           <div class="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-7">
             <div class="min-w-0">
               <p id="schoolPanelTitle" class="font-display text-[15px] font-bold text-navy" data-i18n="school.panelTitle">School Admission</p>
-              <p class="text-xs text-slate-500" data-i18n="school.panelSubtitle">Pre-Nursery, Nursery, Primary &amp; JSS</p>
+              <p class="text-xs text-slate-500" data-i18n="school.panelSubtitle">Pre-Nursery, Nursery, Primary &amp; Secondary School</p>
             </div>
             <button type="button" data-open-apply aria-haspopup="dialog" aria-controls="applyModal" class="btn btn-outline ml-auto !px-3.5 !py-2 text-xs" data-i18n="school.changeCategory">Change category</button>
           </div>
@@ -290,7 +290,7 @@
                     <p class="school-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
                     <p class="school-address">G.S.M 07061966143, 09073269724</p>
                     <p class="school-section-label" data-i18n="school.section">SECTION</p>
-                    <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND JSS1, JSS2, JSS3</p>
+                    <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND SECONDARY SCHOOL</p>
                   </div>
                   <button type="button" id="schoolPhotoBox" class="school-passport" aria-label="Passport Photograph" data-i18n-aria-label="school.passport">
                     <img id="schoolPhotoPreview" class="hidden" alt="Passport preview" />
@@ -323,6 +323,11 @@
                     <label class="sm:col-span-2"><span class="school-field-label"><span data-i18n="school.address">ADDRESS</span> <span class="school-req">*</span></span><textarea id="schoolParentAddress" rows="2" class="field" required></textarea></label>
                     <label><span class="school-field-label"><span data-i18n="school.phoneNo">PHONE NO</span> <span class="school-req">*</span></span><input id="schoolParentPhone" type="tel" class="field" required /></label>
                     <label><span class="school-field-label" data-i18n="school.occupation">OCCUPATION</span><input id="schoolParentOccupation" class="field" /></label>
+                    <label><span class="school-field-label"><span data-i18n="school.dob">DATE OF BIRTH</span> <span class="school-req">*</span></span><input id="schoolParentDob" type="date" class="field" required /></label>
+                    <label><span class="school-field-label"><span data-i18n="school.nationality">NATIONALITY</span> <span class="school-req">*</span></span><input id="schoolParentNationality" class="field" required /></label>
+                    <label><span class="school-field-label"><span data-i18n="school.state">STATE</span> <span class="school-req">*</span></span><input id="schoolParentState" class="field" required /></label>
+                    <label><span class="school-field-label"><span data-i18n="school.lga">LGA</span> <span class="school-req">*</span></span><input id="schoolParentLga" class="field" required /></label>
+                    <label><span class="school-field-label"><span data-i18n="school.email">EMAIL</span></span><input id="schoolParentEmail" type="email" class="field" /></label>
                   </div>
                 </section>
 
@@ -933,7 +938,7 @@
         </span>
         <span class="min-w-0 flex-1">
           <span class="block font-display text-[16px] font-bold text-navy group-hover:text-accent-dark">Secondary</span>
-          <span class="block text-xs text-slate-500" data-i18n="applyModal.secondaryDesc">JSS 1–3 &amp; SSS 1–3 · Zuwo, Kiru Campus</span>
+          <span class="block text-xs text-slate-500" data-i18n="applyModal.secondaryDesc">Secondary School &amp; SSS 1–3 · Zuwo, Kiru Campus</span>
         </span>
         <span class="shrink-0 font-bold text-accent" aria-hidden="true">→</span>
       </button>
