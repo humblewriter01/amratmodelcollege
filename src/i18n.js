@@ -39,6 +39,8 @@ const dictionaries = {
     'common.backToSearch': '← Back to Search',
     'common.phoneNumber': 'Phone Number <span class="req">*</span>',
     'common.selectDash': '— Select —',
+    'common.sharePdf': 'Share / Save to Drive',
+    'common.shareDownloaded': 'PDF downloaded — share it from your downloads to Drive or WhatsApp.',
 
     'nav.home': 'Home',
     'nav.programs': 'Programs',
@@ -403,6 +405,8 @@ const dictionaries = {
     'common.backToSearch': '← Koma Baya Don Nema',
     'common.phoneNumber': 'Lambar Waya <span class="req">*</span>',
     'common.selectDash': '— Zaɓi —',
+    'common.sharePdf': 'Raba / Ajiye a Drive',
+    'common.shareDownloaded': 'An sauke PDF — raba shi daga saukewanka zuwa Drive ko WhatsApp.',
 
     'nav.home': 'Gida',
     'nav.programs': 'Shirye-shirye',

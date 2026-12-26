@@ -1,5 +1,5 @@
 import { formatApplicationRef } from './data.js';
-import { esc, printHTML, toast, signatureImageHTML } from './print.js';
+import { esc, printHTML, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
 import { t, onLanguageChange, applyLanguage, getLang } from './i18n.js';
 
 /* Internal engine for the dedicated SSS and Islamiyya admission panels.
@@ -632,6 +632,7 @@ export function createDedicatedAdmission(config) {
     if (preview) preview.innerHTML = templateHTML(app);
     const printButton = document.getElementById(`${id}PrintBtn`);
     if (printButton) printButton.onclick = () => printHTML(templateHTML(app));
+    bindShareButton(document.getElementById(`${id}ShareBtn`), () => templateHTML(app), 'Admission Slip — Amrat College', pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
   }
 
   function showSuccess(app) {
@@ -789,6 +790,7 @@ export function createDedicatedAdmission(config) {
       </div>
       <div class="flex flex-wrap justify-center gap-3 px-6 pt-5">
         <button type="button" id="${id}PrintBtn" class="btn btn-primary" data-i18n="school.printPdf">Print / Save as PDF</button>
+        <button type="button" id="${id}ShareBtn" class="btn btn-outline" data-i18n="common.sharePdf">Share / Save to Drive</button>
         <button type="button" id="${id}ViewAdminBtn" class="btn btn-outline" data-i18n="school.viewAdmin">View in Admin Panel</button>
         <button type="button" id="${id}NewAppBtn" class="btn btn-green" data-i18n="wizard.newApp">Submit Another Application</button>
       </div>

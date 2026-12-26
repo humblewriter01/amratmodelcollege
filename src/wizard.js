@@ -1,6 +1,6 @@
 import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef, DEMO_RESULTS } from './data.js';
 import { reportHTML } from './results.js';
-import { printHTML, esc, toast, signatureImageHTML } from './print.js';
+import { printHTML, esc, toast, signatureImageHTML, bindShareButton, shareDocument, pdfFilename } from './print.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
 import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
 import { initSssAdmission, syncSssAdmission, captureSssTransition, flushSssDraft, isSssAdmissionActive, isSssApplication, sssSlipHTML, sssCourseValue } from './sss-admission.js';
@@ -692,6 +692,7 @@ function submitApp(e) {
   $('#successRef').textContent = ref;
   $('#slipPreview').innerHTML = slipHTML(app);
   $('#printSlipBtn').onclick = () => printHTML(slipHTML(app));
+  bindShareButton($('#shareSlipBtn'), () => slipHTML(app), 'Admission Slip — Amrat College', pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
   $('#wizardCard').classList.add('hidden');
   const panel = $('#successPanel');
   panel.classList.remove('hidden');
@@ -845,23 +846,27 @@ export function initWizard() {
     const del = e.target.closest('[data-admin-del]');
     const report = e.target.closest('[data-admin-report]');
     const reportPrint = e.target.closest('[data-admin-report-print]');
+    const reportShare = e.target.closest('[data-admin-report-share]');
+    const share = e.target.closest('[data-admin-share]');
     if (report) {
       const record = DEMO_RESULTS[Number(report.dataset.adminReport)];
       const preview = $('#adminReportPreview');
       if (record && preview) {
-        preview.innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminReportClose">← Back to Report Sheets</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-report-print="${Number(report.dataset.adminReport)}">Print Report</button></div>` + reportHTML(record);
+        preview.innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminReportClose">← Back to Report Sheets</button><span class="flex gap-2"><button type="button" class="btn btn-outline !py-1.5 text-xs" data-admin-report-share="${Number(report.dataset.adminReport)}">${esc(t('common.sharePdf'))}</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-report-print="${Number(report.dataset.adminReport)}">Print Report</button></span></div>` + reportHTML(record);
         preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
     if (reportPrint) { const record = DEMO_RESULTS[Number(reportPrint.dataset.adminReportPrint)]; if (record) printHTML(reportHTML(record)); }
+    if (reportShare) { const record = DEMO_RESULTS[Number(reportShare.dataset.adminReportShare)]; if (record) shareDocument(reportHTML(record), { title: 'Report Sheet — Amrat College', filename: pdfFilename(`Amrat-College-Report-${record.id}`), downloadedMessage: t('common.shareDownloaded') }); }
     if (e.target.closest('#adminReportClose')) { const preview = $('#adminReportPreview'); if (preview) preview.innerHTML = ''; }
     const apps = loadApps();
     if (view) {
       const app = apps.find((a) => a.ref === view.dataset.adminView);
-      if (app) $('#adminContent').innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminBack">← Back to Applications</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print Slip</button></div>` + slipHTML(app);
+      if (app) $('#adminContent').innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><button type="button" class="btn btn-outline !py-1.5 text-xs" id="adminBack">← Back to Applications</button><button type="button" class="btn btn-outline !py-1.5 text-xs" data-admin-share="${esc(app.ref)}">${esc(t('common.sharePdf'))}</button><button type="button" class="btn btn-primary !py-1.5 text-xs" data-admin-print="${esc(app.ref)}">Print Slip</button></div>` + slipHTML(app);
     }
     if (e.target.closest('#adminBack')) renderAdmin();
     if (print) { const app = apps.find((a) => a.ref === print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
+    if (share) { const app = apps.find((a) => a.ref === share.dataset.adminShare); if (app) shareDocument(slipHTML(app), { title: 'Admission Slip — Amrat College', filename: pdfFilename(`Amrat-College-Admission-${app.ref}`), downloadedMessage: t('common.shareDownloaded') }); }
     if (del) {
       if (confirm('Delete this application permanently?')) {
         saveApps(apps.filter((a) => a.ref !== del.dataset.adminDel));

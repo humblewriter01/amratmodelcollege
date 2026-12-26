@@ -1,5 +1,5 @@
 import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
-import { esc, printHTML, toast, signatureImageHTML } from './print.js';
+import { esc, printHTML, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -468,6 +468,7 @@ function renderSchoolSuccess(app) {
   if (preview) preview.innerHTML = schoolSlipHTML(app);
   const printButton = $('#schoolPrintBtn');
   if (printButton) printButton.onclick = () => printHTML(schoolSlipHTML(app));
+  bindShareButton($('#schoolShareBtn'), () => schoolSlipHTML(app), 'Admission Slip — Amrat College', pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
 }
 
 function showSchoolSuccess(app) {
