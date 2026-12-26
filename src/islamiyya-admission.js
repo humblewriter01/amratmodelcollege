@@ -67,6 +67,11 @@ export function islamiyyaSlipHTML(app) {
         dedicatedField('school.address', guardian.address, { full: true, required: true }),
         dedicatedField('school.phoneNo', guardian.phone, { required: true }),
         dedicatedField('school.occupation', guardian.occupation),
+        dedicatedField('school.dob', guardian.dob, { required: true }),
+        dedicatedField('school.nationality', guardian.nationality, { required: true }),
+        dedicatedField('school.state', guardian.state, { required: true }),
+        dedicatedField('school.lga', guardian.lga, { required: true }),
+        dedicatedField('dedicated.email', guardian.email),
       ].join(''))}
 
       ${dedicatedSection('school.admissionInfo', [

@@ -1,5 +1,5 @@
 import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
-import { esc, printHTML, toast, signatureImageHTML } from './print.js';
+import { esc, printHTML, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -75,7 +75,7 @@ function draftMatches(draft, option) {
 }
 
 /* Capture the legacy school fields before syncCategoryUI changes the hidden
-   select. This is used only when moving an SSS entry into the requested JSS
+   select. This is used only when moving an SSS entry into the requested secondary-school
    flow; college and Islamiyya entries are not carried across. */
 export function captureSchoolTransition() {
   if (isSchoolAdmissionActive()) return;
@@ -101,6 +101,7 @@ export function captureSchoolTransition() {
     guardian: {
       name: value('#g_name'), phone: value('#g_phone'), address: value('#g_address'),
       occupation: value('#g_occupation'), email: value('#g_email'), relation: value('#g_relation'),
+      dob: '', state: '', nationality: '', lga: '',
     },
     schools: [{ name: value('#schoolsBody [data-sch="0"][data-k="name"]'), dates: '', cert: '' }],
   };
@@ -179,6 +180,11 @@ function populateDraft(draft, option) {
   setValue('#schoolParentAddress', guardian.address);
   setValue('#schoolParentPhone', guardian.phone);
   setValue('#schoolParentOccupation', guardian.occupation);
+  setValue('#schoolParentDob', guardian.dob);
+  setValue('#schoolParentNationality', guardian.nationality);
+  setValue('#schoolParentState', guardian.state);
+  setValue('#schoolParentLga', guardian.lga);
+  setValue('#schoolParentEmail', guardian.email);
   const previousSchool = draft.previousSchool || draft.schools?.find((school) => school.name)?.name || '';
   setValue('#schoolPreviousSchool', previousSchool);
   setFormNumberInput(draft.formNumber || nextFormNumber(draft.session));
@@ -209,7 +215,11 @@ function buildDraft() {
       phone: value('#schoolParentPhone'),
       address: value('#schoolParentAddress'),
       occupation: value('#schoolParentOccupation'),
-      email: '', relation: '',
+      dob: value('#schoolParentDob'),
+      nationality: value('#schoolParentNationality'),
+      state: value('#schoolParentState'),
+      lga: value('#schoolParentLga'),
+      email: value('#schoolParentEmail'), relation: '',
     },
     schools: previousSchool ? [{ name: previousSchool, dates: '', cert: '' }] : [],
     sittings: [],
@@ -329,7 +339,7 @@ export function schoolSlipHTML(app) {
           <p class="school-address">ADD: ZUWO TOWN, KIRU L.G.A KANO STATE</p>
           <p class="school-address">G.S.M 07061966143, 09073269724</p>
           <p class="school-section-label">${esc(t('school.section'))}</p>
-          <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND JSS1, JSS2, JSS3</p>
+          <p class="school-levels">PRE-NURSERY, NURSERY, PRIMARY AND SECONDARY SCHOOL</p>
         </div>
         <div class="school-passport">${passport}</div>
       </header>
@@ -352,6 +362,11 @@ export function schoolSlipHTML(app) {
         schoolField('school.address', guardian.address, { full: true, required: true }),
         schoolField('school.phoneNo', guardian.phone, { required: true }),
         schoolField('school.occupation', guardian.occupation),
+        schoolField('school.dob', guardian.dob, { required: true }),
+        schoolField('school.nationality', guardian.nationality, { required: true }),
+        schoolField('school.state', guardian.state, { required: true }),
+        schoolField('school.lga', guardian.lga, { required: true }),
+        schoolField('school.email', guardian.email),
       ].join(''))}
 
       ${schoolSection('school.admissionInfo', [
@@ -418,6 +433,10 @@ function validateSchoolForm() {
     ['#schoolParentName', 'school.name'],
     ['#schoolParentAddress', 'school.address'],
     ['#schoolParentPhone', 'school.phoneNo'],
+    ['#schoolParentDob', 'school.dob'],
+    ['#schoolParentNationality', 'school.nationality'],
+    ['#schoolParentState', 'school.state'],
+    ['#schoolParentLga', 'school.lga'],
     ['#schoolClass', 'school.classToBeAdmitted'],
     ['#schoolSession', 'school.session'],
   ];
@@ -428,6 +447,9 @@ function validateSchoolForm() {
     if (bad) errors.push(t(labelKey));
   });
   if (value('#schoolStudentDob') && new Date(`${value('#schoolStudentDob')}T00:00:00`) > new Date()) {
+    errors.push(t('school.invalidDob'));
+  }
+  if (value('#schoolParentDob') && new Date(`${value('#schoolParentDob')}T00:00:00`) > new Date()) {
     errors.push(t('school.invalidDob'));
   }
   const phone = value('#schoolParentPhone').replace(/[\s()-]/g, '');
@@ -446,6 +468,7 @@ function renderSchoolSuccess(app) {
   if (preview) preview.innerHTML = schoolSlipHTML(app);
   const printButton = $('#schoolPrintBtn');
   if (printButton) printButton.onclick = () => printHTML(schoolSlipHTML(app));
+  bindShareButton($('#schoolShareBtn'), () => schoolSlipHTML(app), 'Admission Slip — Amrat College', pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
 }
 
 function showSchoolSuccess(app) {

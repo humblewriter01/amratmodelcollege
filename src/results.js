@@ -1,5 +1,5 @@
 import { DEMO_RESULTS, GENERAL_SUBJECTS, ISLAMIYYA_SUBJECTS, CLASSES, gradeOf, ordinal } from './data.js';
-import { printHTML, esc, toast, signatureImageHTML } from './print.js';
+import { printHTML, esc, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -163,6 +163,7 @@ function showReport(record) {
   $('#reportSheet').innerHTML = reportHTML(hit);
   $('#reportWrap').classList.remove('hidden');
   $('#printReportBtn').onclick = () => printHTML(reportHTML(hit));
+  bindShareButton($('#shareReportBtn'), () => reportHTML(hit), 'Report Sheet — Amrat College', pdfFilename(`Amrat-College-Report-${hit.id}`), t('common.shareDownloaded'));
   $('#reportWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   toast('Result found — ' + hit.name);
 }
