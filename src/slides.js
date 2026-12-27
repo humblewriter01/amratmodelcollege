@@ -133,8 +133,8 @@ export const SLIDES = [
     credit: 'Madobi campus photo (slide-madobi.webp)',
     badge: 'MADOBI L.G.A. CAMPUS',
     badgeClass: 'bg-accent-dark',
-    title: 'Amrat College — Madobi Campus',
-    text: 'Visit Amrat College’s Health Sciences & Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
+    title: 'Amrat College of Health Sciences And Technology — Madobi Campus',
+    text: 'Visit the Amrat College of Health Sciences And Technology campus at Madobi L.G.A., adjacent Musubahu Petrol Station, Kano — spacious, welcoming and focused on health training.',
     ctas: [
       { label: 'Apply', openApply: true, cls: applyCtaCls },
       { label: 'Programs', href: '#/programs', cls: heroSecondaryCls },

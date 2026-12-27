@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 /* Print a self-contained document (application slip / report sheet) */
 export function printHTML(html) {
   const root = document.getElementById('printRoot');
@@ -76,7 +78,11 @@ async function inlineImages(root) {
     const url = raw.trim().split(',')[0].trim().split(/\s+/)[0];
     if (!url || url.startsWith('data:')) return;
     try {
-      const res = await fetch(url);
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+      let res;
+      try { res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined); }
+      finally { if (timer) clearTimeout(timer); }
       if (!res.ok) return;
       const blob = await res.blob();
       const dataUrl = await new Promise((resolve) => {
@@ -198,18 +204,29 @@ function jpegToPdfBlob(dataUrl) {
 /**
  * Share a PDF file through the native share sheet (Drive, WhatsApp, …) when
  * the browser supports file sharing; otherwise download the file. User
- * cancellation (AbortError) is ignored silently.
+ * cancellation (AbortError) is ignored silently — no fallback, no error.
+ * Any other failure (canShare false/throwing, share() rejecting with
+ * NotAllowedError after the tap gesture expires, TypeError in in-app
+ * browsers, …) falls through to a reliable direct download.
  * Returns 'shared' | 'cancelled' | 'downloaded'.
  */
 export async function sharePdfFile(file, title = 'Amrat College document') {
+  let canShareFiles = false;
   try {
-    if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
+    canShareFiles = typeof navigator !== 'undefined'
+      && typeof navigator.canShare === 'function'
+      && !!navigator.canShare({ files: [file] });
+  } catch (_) {
+    canShareFiles = false; // e.g. browsers that throw TypeError for { files }
+  }
+  if (canShareFiles && typeof navigator.share === 'function') {
+    try {
       await navigator.share({ files: [file], title });
       return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'cancelled';
+      // Gesture lost / in-app browser / unsupported payload: download instead.
     }
-  } catch (err) {
-    if (err && err.name === 'AbortError') return 'cancelled';
-    // Any other share failure falls through to the download fallback.
   }
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
@@ -222,32 +239,58 @@ export async function sharePdfFile(file, title = 'Amrat College document') {
   return 'downloaded';
 }
 
+/* Immediate tap feedback: swap the button to a localized “Preparing…”
+   label and disable it while the PDF renders/shares, then restore it.
+   Called synchronously at the top of shareDocument so the state is
+   visible before any await eats into the user-gesture window. */
+function setShareLoading(button, loading) {
+  if (!button) return;
+  if (loading) {
+    if (button.dataset.shareBusy === '1') return;
+    button.dataset.shareBusy = '1';
+    button.dataset.shareLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = t('common.sharePreparing');
+  } else {
+    button.disabled = false;
+    if (button.dataset.shareLabel != null) button.textContent = button.dataset.shareLabel;
+    delete button.dataset.shareBusy;
+    delete button.dataset.shareLabel;
+  }
+}
+
 /* Render printable HTML to a one-page A4 PDF, then share/download it.
-   Falls back to the normal print flow if rendering fails. */
-export async function shareDocument(html, { title = 'Amrat College document', filename = 'amrat-college-document.pdf', downloadedMessage = '' } = {}) {
+   On rendering failure, tell the user (localized toast) and fall back to
+   the print dialog instead of failing quietly. */
+export async function shareDocument(html, { title = 'Amrat College document', filename = 'amrat-college-document.pdf', downloadedMessage = '', button = null } = {}) {
+  if (button && button.dataset.shareBusy === '1') return 'busy';
+  setShareLoading(button, true);
   try {
     const jpeg = await renderHtmlToJpeg(html);
     const blob = jpegToPdfBlob(jpeg);
     const file = new File([blob], filename, { type: 'application/pdf' });
     const result = await sharePdfFile(file, title);
-    if (result === 'downloaded' && downloadedMessage) toast(downloadedMessage);
+    if (result === 'downloaded') toast(downloadedMessage || t('common.shareDownloaded'));
     return result;
   } catch (err) {
     console.warn('shareDocument: PDF rendering failed, falling back to print', err);
+    toast(t('common.shareFailed'), false);
     printHTML(html);
     return 'print';
+  } finally {
+    setShareLoading(button, false);
   }
 }
 
-/* Wire a button to shareDocument(rendered HTML) with disabled-state handling. */
+/* Wire a button to shareDocument(rendered HTML). Idempotent: rebinding
+   (report re-lookup, repeated submits) replaces the previous handler
+   instead of stacking listeners that would fire multiple shares. */
 export function bindShareButton(button, getHTML, title, filename, downloadedMessage = '') {
   if (!button) return;
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      await shareDocument(getHTML(), { title, filename, downloadedMessage });
-    } finally {
-      button.disabled = false;
-    }
-  });
+  if (button._shareClickHandler) button.removeEventListener('click', button._shareClickHandler);
+  const handler = async () => {
+    await shareDocument(getHTML(), { title, filename, downloadedMessage, button });
+  };
+  button._shareClickHandler = handler;
+  button.addEventListener('click', handler);
 }

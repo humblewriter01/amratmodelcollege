@@ -60,11 +60,14 @@ function scoreRows(subjects, scores) {
 /* Official report sheet stays English in both languages (I18N_REVIEW.md);
    only the surrounding checker chrome is localized. */
 export function reportHTML(r) {
-  const g = scoreRows(GENERAL_SUBJECTS, r.general);
+  // Custom subject lists (report builder) fall back to the standard subjects.
+  const subjectList = Array.isArray(r.generalSubjects) && r.generalSubjects.length ? r.generalSubjects : GENERAL_SUBJECTS;
+  const g = scoreRows(subjectList, r.general);
   const isl = r.islamiyya;
-  const is = scoreRows(ISLAMIYYA_SUBJECTS, isl?.scores);
-  const avg = GENERAL_SUBJECTS.length ? (g.tTot / GENERAL_SUBJECTS.length).toFixed(1) : '0.0';
-  const overall = gradeOf(Math.round(g.tTot / GENERAL_SUBJECTS.length));
+  const hasIslamiyya = !!(isl && Array.isArray(isl.scores) && isl.scores.some((score) => score && score.ca !== '' && score.ca != null && score.exam !== '' && score.exam != null));
+  const is = hasIslamiyya ? scoreRows(ISLAMIYYA_SUBJECTS, isl.scores) : null;
+  const avg = subjectList.length ? (g.tTot / subjectList.length).toFixed(1) : '0.0';
+  const overall = gradeOf(Math.round(g.tTot / (subjectList.length || 1)));
   const row = (k, v) => `<tr><th style="width:28%">${esc(k)}</th><td>${esc(v ?? '—')}</td></tr>`;
   return `
   <div class="doc report-frame" style="max-width:860px;margin:0 auto">
@@ -86,7 +89,7 @@ export function reportHTML(r) {
       <table><tbody>
         ${row('NAME:', r.name)}${row('CLASS:', r.klass)}
         ${row('TERM:', r.term)}${row('SESSION:', r.session)}
-        ${row('NO. IN CLASS:', r.noInClass)}${row('POSITION:', r.position != null ? `${ordinal(r.position)} of ${r.noInClass}` : '—')}
+        ${(r.attendance ? row('ATTENDANCE:', r.attendance) : row('NO. IN CLASS:', r.noInClass))}${row('POSITION:', r.position != null && r.position !== '' ? `${ordinal(Number(r.position))}${r.noInClass != null && r.noInClass !== '' ? ` of ${r.noInClass}` : ''}` : '—')}
         ${row('STUDENT ID:', r.id)}
       </tbody></table>
 
@@ -94,10 +97,11 @@ export function reportHTML(r) {
         <thead><tr><th style="width:7%;text-align:center">S/N</th><th>SUBJECT</th><th style="width:12%;text-align:center">C.A.</th><th style="width:12%;text-align:center">EXAM</th><th style="width:12%;text-align:center">TOTAL</th><th style="width:20%;text-align:center">GRADE</th></tr></thead>
         <tbody>
           ${g.rows}
-          <tr style="background:#eef1f8;font-weight:900"><td></td><td>TOTAL</td><td class="text-center">${g.tCA}</td><td class="text-center">${g.tEX}</td><td class="text-center">${g.tTot} / ${GENERAL_SUBJECTS.length * 100}</td><td class="text-center">Avg: ${avg}% (${overall.letter} · ${overall.remark})</td></tr>
+          <tr style="background:#eef1f8;font-weight:900"><td></td><td>TOTAL</td><td class="text-center">${g.tCA}</td><td class="text-center">${g.tEX}</td><td class="text-center">${g.tTot} / ${subjectList.length * 100}</td><td class="text-center">Avg: ${avg}% (${overall.letter} · ${overall.remark})</td></tr>
         </tbody>
       </table>
 
+      ${hasIslamiyya ? `
       <table style="margin-top:14px"><tbody>
         <tr><th style="width:20%">ISLAMIYYA SECTION</th><td>CLASS: <strong>${esc(isl?.klass || r.klass)}</strong></td><td>NO. IN CLASS: <strong>${esc(isl?.noInClass ?? r.noInClass)}</strong></td><td>POSITION: <strong>${isl?.position != null ? ordinal(isl.position) + ' of ' + isl.noInClass : '—'}</strong></td></tr>
       </tbody></table>
@@ -108,6 +112,7 @@ export function reportHTML(r) {
           <tr style="background:#eef1f8;font-weight:900"><td></td><td>TOTAL</td><td class="text-center">${is.tCA}</td><td class="text-center">${is.tEX}</td><td class="text-center">${is.tTot} / ${ISLAMIYYA_SUBJECTS.length * 100}</td><td></td></tr>
         </tbody>
       </table>
+      ` : ''}
 
       <table style="margin-top:14px"><tbody>
         ${row("CLASS TEACHER'S COMMENT:", r.classComment)}${row("HEAD TEACHER'S COMMENT:", r.headComment)}
