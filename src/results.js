@@ -119,7 +119,7 @@ export function reportHTML(r) {
         ${row('NEXT TERM BEGINS ON:', r.nextTerm)}${row('DATE:', r.date)}
       </tbody></table>
       <div class="report-signature-row">
-        <span>CLASS TEACHER'S SIGNATURE: ${signatureImageHTML('signature-image-report', 'Class teacher signature')}</span>
+        <span>CLASS TEACHER'S SIGNATURE: <span style="display:inline-block;flex:0 1 170px;border-bottom:1px solid #999">&nbsp;</span></span>
         <span>HEAD TEACHER'S SIGN: ${signatureImageHTML('signature-image-report', 'Head teacher signature')}</span>
       </div>
       <p style="font-size:10.5px;color:#666;text-align:center;margin-top:12px;border-top:1px solid #ccc;padding-top:8px">Amrat College — Nursery, Primary &amp; Secondary School, Zuwo, Kiru L.G.A, Kano State · RC.8157490 · Health is Wealth</p>
