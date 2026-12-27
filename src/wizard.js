@@ -493,7 +493,7 @@ export function slipHTML(app) {
   const course = findCourseOption(app.course);
   const courseName = course ? courseFullTitle(course) : (app.course || '—');
   const fmtDate = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return d; } };
-  const row = (k, v) => `<tr><th style="width:34%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
+  const row = (k, v) => `<tr><th style="width:38%">${esc(k)}</th><td>${esc(v || '—')}</td></tr>`;
   const schools = (app.schools || []).filter((s) => s.name || s.dates || s.cert);
   const sittings = (app.sittings || []).filter((s) => s.rows.some((r) => r.subject.trim()));
   const displayRef = formatApplicationRef(app.ref);
@@ -521,7 +521,7 @@ export function slipHTML(app) {
   if (school) {
     const subs = (app.sittings?.[0]?.rows || []).filter((r) => r.subject || r.grade);
     return `
-  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto">
     ${headAndTables}
     <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMRAT COLLEGE SCHOOL)</div>
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px;gap:8px;flex-wrap:wrap">
@@ -546,7 +546,7 @@ export function slipHTML(app) {
     </tbody></table>
 
     <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">PREVIOUS EDUCATIONAL BACKGROUND (IF ANY)</h4>
-    <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
+    <table><thead><tr><th style="width:12%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
     <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
 
     <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">${cat.kind === 'islamiyya' ? 'ISLAMIYYA SUBJECTS' : 'SUBJECTS & GRADES (IF PROVIDED)'}</h4>
@@ -559,10 +559,10 @@ export function slipHTML(app) {
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
-      <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
-      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">1. Credential Verified:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">2. Remark for Admission:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">3. Approved Class:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: <span style="display:inline-block;min-width:170px;border-bottom:1px solid #666">&nbsp;</span></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: <span style="display:inline-block;min-width:100px;border-bottom:1px solid #666">&nbsp;</span></span></p>
     </div>
     ${certSlipHTML(app)}
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
@@ -570,10 +570,10 @@ export function slipHTML(app) {
   }
 
   return `
-  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;margin:0 auto">
+  <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto">
     ${headAndTables}
     <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
-    <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
+    <div style="display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
       <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
     </div>
     <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
@@ -594,15 +594,15 @@ export function slipHTML(app) {
     </tbody></table>
 
     <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">EDUCATIONAL BACKGROUND</h4>
-    <table><thead><tr><th style="width:6%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
+    <table><thead><tr><th style="width:12%;text-align:center">S/N</th><th>NAME OF SCHOOL ATTENDED</th><th style="width:24%">DATE OF ATTENDANCE</th><th style="width:24%">CERTIFICATE OBTAINED</th></tr></thead>
     <tbody>${(schools.length ? schools : [{ name: '', dates: '', cert: '' }]).map((s, i) => `<tr><td style="text-align:center">${i + 1}</td><td style="height:22px">${esc(s.name)}</td><td>${esc(s.dates)}</td><td>${esc(s.cert)}</td></tr>`).join('')}</tbody></table>
 
     <h4 style="margin:14px 0 5px;font-size:13px;color:#0D8A43">DETAILS OF CERTIFICATE OBTAINED WITH GRADE</h4>
-    <div style="display:flex;gap:14px">
+    <div style="display:flex;flex-wrap:wrap;gap:14px">
       ${[0, 1].map((si) => { const s = sittings[si]; return `
-      <div style="flex:1">
+      <div style="flex:1 1 170px;min-width:0">
         <p style="font-size:11.5px;font-weight:bold;margin:0 0 4px">${s ? `SITTING ${si + 1} — ${esc(s.body)} ${esc(s.year)} ${s.centre ? '· ' + esc(s.centre) : ''}` : `SITTING ${si + 1}`}</p>
-        <table><thead><tr><th style="width:12%;text-align:center">S/N</th><th>SUBJECTS</th><th style="width:20%;text-align:center">GRADE</th></tr></thead>
+        <table><thead><tr><th style="width:14%;text-align:center">S/N</th><th>SUBJECTS</th><th style="width:24%;text-align:center">GRADE</th></tr></thead>
         <tbody>${Array.from({ length: 9 }, (_, i) => { const r = s?.rows?.[i] || {}; return `<tr><td style="text-align:center">${i + 1}</td><td style="height:20px">${esc(r.subject || '')}</td><td style="text-align:center">${esc(r.grade || '')}</td></tr>`; }).join('')}</tbody></table>
       </div>`; }).join('')}
     </div>
@@ -613,10 +613,10 @@ export function slipHTML(app) {
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
-      <p style="font-size:12.5px;margin:4px 0">1. Credential Verified: __________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:4px 0">2. Remark for Admission: _________________________________________________________________</p>
-      <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
-      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">1. Credential Verified:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">2. Remark for Admission:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p style="font-size:12.5px;margin:4px 0;display:flex;gap:8px;align-items:baseline"><span style="white-space:nowrap">3. Approved Course:</span><span style="flex:1;min-width:60px;border-bottom:1px solid #666">&nbsp;</span></p>
+      <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: <span style="display:inline-block;min-width:170px;border-bottom:1px solid #666">&nbsp;</span></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: <span style="display:inline-block;min-width:100px;border-bottom:1px solid #666">&nbsp;</span></span></p>
     </div>
     ${certSlipHTML(app)}
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
