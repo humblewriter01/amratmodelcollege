@@ -1,0 +1,7 @@
+# Prevent stale index.html (which points at a hashed JS bundle) from being
+# cached by phones/browsers after a deploy. Hashed /assets files are immutable.
+# (Temporary phone diagnostics are enabled by opening the site with ?diag=1.)
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
