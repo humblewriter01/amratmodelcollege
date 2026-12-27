@@ -1,5 +1,6 @@
 import { OFFICIAL_SCHOOL_CLASSES, findAdmissionCategory, formatApplicationRef } from './data.js';
 import { esc, printHTML, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
+import { collectCertificateAttachments, storedCertificates, certListHTML, certSlipHTML } from './certificate-attach.js';
 import { t, onLanguageChange } from './i18n.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -24,6 +25,7 @@ let activeKey = null;
 let currentApp = null;
 let transitionDraft = null;
 let schoolPhoto = '';
+let schoolCertificates = [];
 let draftTimer;
 let initialized = false;
 
@@ -158,6 +160,8 @@ function resetSchoolForm(option) {
   if (!form) return;
   form.reset();
   setPhoto('');
+  schoolCertificates = [];
+  renderCertificateList();
   clearFormErrors();
   setValue('#schoolClass', option.value);
   setValue('#schoolSession', '2026/2027');
@@ -189,6 +193,8 @@ function populateDraft(draft, option) {
   setValue('#schoolPreviousSchool', previousSchool);
   setFormNumberInput(draft.formNumber || nextFormNumber(draft.session));
   setPhoto(draft.photo || '');
+  schoolCertificates = storedCertificates(draft.certificates);
+  renderCertificateList();
   clearFormErrors();
 }
 
@@ -202,6 +208,7 @@ function buildDraft() {
     session: value('#schoolSession'),
     mode: SCHOOL_MODE,
     photo: schoolPhoto,
+    certificates: storedCertificates(schoolCertificates),
     formNumber: storedFormNumberValue(),
     applicant: {
       fullname: value('#schoolStudentName'),
@@ -375,6 +382,8 @@ export function schoolSlipHTML(app) {
         schoolField('school.session', app.session, { required: true }),
       ].join(''))}
 
+      ${certSlipHTML(app)}
+
       <div class="school-official-use" data-readonly="true">
         <h2>${esc(t('school.officialUse'))}</h2>
         <p class="school-official-line">${esc(t('school.admitted'))}: __________ &nbsp; ${esc(t('school.notAdmitted'))}: __________ &nbsp; ${esc(t('school.classAdmitted'))}: __________</p>
@@ -421,6 +430,25 @@ function showSchoolErrors(errors) {
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   box.setAttribute('tabindex', '-1');
   box.focus({ preventScroll: true });
+}
+
+function renderCertificateList() {
+  const list = $('#schoolCertificateList');
+  if (!list) return;
+  list.innerHTML = certListHTML(schoolCertificates || []);
+}
+
+async function handleCertificates(fileList) {
+  const { items, rejected, tooMany } = await collectCertificateAttachments(fileList, (schoolCertificates || []).length);
+  if (items.length) schoolCertificates = [...(schoolCertificates || []), ...items].slice(0, 5);
+  renderCertificateList();
+  queueDraft();
+  if (rejected.length || tooMany) {
+    const reason = rejected[0]?.reason;
+    toast(tooMany && !rejected.length ? t('cert.tooMany') : t(reason === 'size' ? 'cert.tooLarge' : reason === 'type' ? 'cert.badType' : 'cert.processFailed'), false);
+  } else if (items.length) {
+    toast(t('cert.attachedToast'));
+  }
 }
 
 function validateSchoolForm() {
@@ -550,6 +578,17 @@ export function initSchoolAdmission({ loadApps } = {}) {
   $('#schoolPhotoRemove')?.addEventListener('click', (event) => {
     event.stopPropagation();
     setPhoto('');
+    queueDraft();
+  });
+  $('#schoolCertificates')?.addEventListener('change', (event) => {
+    handleCertificates(event.target.files);
+    event.target.value = '';
+  });
+  $('#schoolCertificateList')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-cert-remove]');
+    if (!button) return;
+    schoolCertificates.splice(+button.dataset.certRemove, 1);
+    renderCertificateList();
     queueDraft();
   });
 

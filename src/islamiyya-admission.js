@@ -1,5 +1,6 @@
 import { ADMISSION_CATEGORIES, ISLAMIYYA_SUBJECTS, formatApplicationRef } from './data.js';
 import { createDedicatedAdmission, dedicatedDocumentHeader, dedicatedField, dedicatedSection, dedicatedOfficialUse } from './dedicated-admission.js';
+import { certSlipHTML } from './certificate-attach.js';
 import { esc } from './print.js';
 import { t } from './i18n.js';
 
@@ -87,6 +88,8 @@ export function islamiyyaSlipHTML(app) {
           <tbody>${subjectRows(app)}</tbody>
         </table>
       </section>
+
+      ${certSlipHTML(app)}
 
       ${dedicatedOfficialUse('islamiyya.stageAdmitted')}
       <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(formatApplicationRef(app.ref || ''))}</p>
