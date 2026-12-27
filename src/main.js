@@ -376,4 +376,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initContact();
   initBackControls();
   show(currentRoute());
+  // TEMPORARY: lets the ?diag=1 phone diagnostics panel prove this bundle ran to completion.
+  try { window.__amcohsatBooted = true; } catch (_) {}
 });

@@ -39,6 +39,97 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <script>try{document.documentElement.lang=localStorage.getItem('amcohsat_lang_v1')==='ha'?'ha':'en'}catch(e){}</script>
+<script>
+/* TEMPORARY phone diagnostics (open the site with ?diag=1). Captures window errors so silent
+   mobile failures become visible, and shows which JS bundle actually loaded.
+   Remove this block (and the __amcohsatBooted flag in src/main.js) once the phone issue is identified. */
+(function () {
+  try {
+    var KEY = 'amcohsat_diag_v1';
+    function read() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+    function bundle() {
+      var s = document.querySelector('script[src*="/assets/index-"]') || document.querySelector('script[src*="main.js"]');
+      return s ? (s.getAttribute('src') || '') : '';
+    }
+    function record(kind, msg, src, line, col, stack) {
+      var list = read();
+      list.push({
+        t: new Date().toISOString(), kind: kind, msg: String(msg || '').slice(0, 500),
+        src: String(src || '').slice(0, 300), line: line || 0, col: col || 0,
+        stack: String(stack || '').slice(0, 900), url: location.href.slice(0, 260),
+        bundle: bundle(), booted: !!window.__amcohsatBooted,
+        swCtrl: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+        ua: navigator.userAgent.slice(0, 200)
+      });
+      while (list.length > 20) list.shift();
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      render();
+    }
+    window.addEventListener('error', function (e) {
+      if (e.message || e.filename) record('error', e.message, e.filename, e.lineno, e.colno, (e.error && e.error.stack) || '');
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e.reason;
+      record('rejection', (r && r.message) || r, '', 0, 0, (r && r.stack) || '');
+    });
+    window.__amcohsatDiag = {
+      list: read,
+      clear: function () { try { localStorage.removeItem(KEY); } catch (e) {} render(); }
+    };
+    function diagOn() { return location.search.indexOf('diag=1') >= 0 || location.hash === '#diag'; }
+    function render() {
+      if (!diagOn() || !document.body) return;
+      var el = document.getElementById('amcohsat-diag');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'amcohsat-diag';
+        el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;max-height:60vh;overflow:auto;background:#0b0b0b;color:#7dff7d;font:12px/1.6 monospace;padding:12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;box-shadow:0 4px 24px rgba(0,0,0,.5)';
+        document.body.appendChild(el);
+      }
+      var sw = 'checking...';
+      function draw() {
+        var list = read();
+        var txt = 'AMCOHSAT DIAG (temporary)\n' +
+          'URL: ' + location.href + '\n' +
+          'JS bundle file: ' + (bundle() || '(no bundle script in DOM)') + '\n' +
+          'App booted (main.js finished): ' + (window.__amcohsatBooted ? 'YES' : 'NO - bundle did not run/finish') + '\n' +
+          'ServiceWorker controlling page: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'YES ' + navigator.serviceWorker.controller.scriptURL : 'none') + '\n' +
+          'ServiceWorker registrations: ' + sw + '\n' +
+          'Phone/browser: ' + navigator.userAgent + '\n' +
+          'Captured errors: ' + list.length + '\n---';
+        if (!list.length) txt += '\n(no errors captured yet - use the site normally, then reopen this ?diag=1 page)';
+        list.forEach(function (x, i) {
+          txt += '\n' + (i + 1) + '. [' + x.kind + '] ' + x.t + '\n' + (x.msg || '') + '\n   at ' + (x.src || '?') + ':' + x.line + ':' + x.col + '\n   bundle: ' + (x.bundle || '?') + ' | booted: ' + x.booted + ' | swCtrl: ' + x.swCtrl + (x.stack ? '\n   ' + x.stack : '');
+        });
+        el.textContent = txt;
+        var row = document.createElement('div');
+        row.style.cssText = 'margin-top:10px;display:flex;gap:8px';
+        var clearBtn = document.createElement('button');
+        clearBtn.type = 'button'; clearBtn.textContent = 'Clear captured errors';
+        clearBtn.style.cssText = 'padding:8px 12px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font:12px monospace';
+        clearBtn.addEventListener('click', function () { window.__amcohsatDiag.clear(); });
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button'; closeBtn.textContent = 'Close';
+        closeBtn.style.cssText = clearBtn.style.cssText;
+        closeBtn.addEventListener('click', function () { el.remove(); });
+        row.appendChild(clearBtn); row.appendChild(closeBtn);
+        el.appendChild(row);
+      }
+      draw();
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          sw = regs.length ? regs.map(function (r) { return r.scope; }).join(', ') : 'none';
+          draw();
+        }).catch(function () { sw = 'error reading'; draw(); });
+      } else { sw = 'API not available in this browser'; draw(); }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+    window.addEventListener('hashchange', render);
+    window.setTimeout(render, 1500);
+    window.setTimeout(render, 4000);
+  } catch (e) {}
+})();
+</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800">
@@ -56,8 +147,8 @@
       </button>
 
       <!-- Crest & school name with generous spacing after the hamburger -->
-      <a href="#/home" class="ml-0 flex min-w-0 flex-1 items-center gap-0.5 min-[400px]:gap-1.5 sm:ml-1 sm:gap-3">
-        <picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" class="h-10 w-auto shrink-0 rounded-md object-contain min-[400px]:h-11 sm:h-11" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+      <a href="#/home" class="ml-0 flex min-w-0 flex-1 items-center gap-0.5 min-[400px]:gap-1.5 sm:ml-1 sm:gap-3" aria-label="Amrat College of Health Sciences And Technology (AMCOHSAT, Kano)" title="Amrat College of Health Sciences And Technology (AMCOHSAT, Kano)">
+        <picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College of Health Sciences And Technology crest" width="720" height="771" decoding="async" class="h-10 w-auto shrink-0 rounded-md object-contain min-[400px]:h-11 sm:h-11" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
         <span class="min-w-0">
           <span class="block truncate font-display text-[12px] font-extrabold leading-tight tracking-tight text-navy min-[360px]:hidden">AMRAT COLLEGE</span>
           <span class="hidden truncate font-display text-[11px] font-extrabold leading-tight tracking-tight text-navy min-[360px]:block sm:text-[17px]">AMRAT COLLEGE</span>
@@ -733,7 +824,7 @@
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-2 lg:grid-cols-4">
       <div>
         <div class="flex items-center gap-3">
-          <span class="rounded-lg bg-white p-1.5"><picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" loading="lazy" decoding="async" class="h-12 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture></span>
+          <span class="rounded-lg bg-white p-1.5"><picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College of Health Sciences And Technology crest" width="720" height="771" loading="lazy" decoding="async" class="h-12 w-auto rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture></span>
           <span>
             <span class="block font-display text-base font-extrabold leading-tight">AMRAT COLLEGE</span>
             <span class="block text-[11px] text-white/60">Health Sciences &amp; Technology</span>
@@ -845,7 +936,7 @@
   <div class="drawer-backdrop absolute inset-0 bg-navy-deep/60 backdrop-blur-[2px]" data-close-drawer></div>
   <aside class="drawer-panel absolute inset-y-0 left-0 flex w-[86vw] max-w-[330px] flex-col bg-white shadow-2xl">
     <div class="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
-      <picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" decoding="async" class="h-11 w-auto shrink-0 rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
+      <picture class="contents"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College of Health Sciences And Technology crest" width="720" height="771" decoding="async" class="h-11 w-auto shrink-0 rounded object-contain" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture>
       <div class="min-w-0">
         <p class="truncate font-display text-[15px] font-extrabold text-navy">AMRAT COLLEGE</p>
         <p class="truncate text-[11px] text-slate-500">Kano · Health Sciences &amp; Technology</p>
@@ -961,7 +1052,7 @@
       </section>
 
       <section aria-labelledby="applySectionBCollege">
-        <h3 id="applySectionBCollege" class="text-sm font-extrabold leading-snug text-navy sm:text-base" data-i18n="applyModal.sectionBCollege">Section B — College &amp; Health Sciences</h3>
+        <h3 id="applySectionBCollege" class="text-sm font-extrabold leading-snug text-navy sm:text-base" data-i18n="applyModal.sectionBCollege">Section B — Amrat College of Health Sciences And Technology</h3>
         <div class="mt-3">
       <button type="button" data-apply-category="diploma" aria-label="Health Sciences" class="group flex w-full items-center gap-3.5 rounded-2xl border-2 border-slate-200 bg-white p-3.5 text-left transition hover:border-accent hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-accent/40">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent">
