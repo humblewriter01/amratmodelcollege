@@ -4,6 +4,7 @@ import { SLIDES } from './slides.js';
 import { esc, toast } from './print.js';
 import { initWizard } from './wizard.js';
 import { initResults } from './results.js';
+import { initReportBuilder } from './report-builder.js';
 import { initI18n, t, heroSlideText, onLanguageChange, getLang } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -371,6 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWizard();
   initNavigation();
   initResults();
+  initReportBuilder();
   initContact();
   initBackControls();
   show(currentRoute());

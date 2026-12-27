@@ -4,7 +4,7 @@
 
 A modern, mobile-first, tab-routed web application covering both arms of the institution:
 
-- **Amrat College — Health Sciences & Technology** (Madobi L.G.A., adjacent Musubahu Petrol Station)
+- **Amrat College of Health Sciences And Technology (AMCOHSAT, Kano)** (Madobi L.G.A., adjacent Musubahu Petrol Station)
 - **Nursery, Primary & Secondary School + Islamiyya** (Zuwo, Kiru L.G.A.)
 
 ## Features

@@ -477,8 +477,8 @@ export function slipHTML(app) {
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start">
       <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0"><picture style="flex-shrink:0"><source srcset="/images/amrat-college-logo.webp" type="image/webp" /><img src="/images/amrat-college-logo.jpg" alt="Amrat College logo" width="720" height="771" style="height:96px;width:auto" onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.closest('picture')?.querySelector('source')?.remove();this.src='/images/amrat-college-logo.png';}" /></picture><p style="margin:0;font-size:11px;font-weight:800;line-height:1.2;color:#000B5C">RC.8157490</p></div>
       <div style="flex:1 1 160px;min-width:0;text-align:center;overflow-wrap:anywhere">
-        <div style="font-family:Arial;font-weight:900;font-size:19px;color:#0D8A43;letter-spacing:.2px">AMRAT COLLEGE</div>
-        <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">KANO</div>
+        <div style="font-family:Arial;font-weight:900;font-size:${school ? '19px' : '16.5px'};color:#0D8A43;letter-spacing:.2px">${school ? 'AMRAT COLLEGE' : 'AMRAT COLLEGE OF HEALTH SCIENCES AND TECHNOLOGY'}</div>
+        <div style="font-family:Arial;font-weight:900;font-size:17px;color:#000B5C">${school ? 'KANO' : '(AMCOHSAT, KANO)'}</div>
         <div style="font-size:12px;margin-top:3px">${school ? 'SCHOOL ADDRESS: ZUWO, KIRU L.G.A., KANO STATE' : 'ADDRESS: MADOBI L.G.A, ADJACENT MUSUBAHU PETROL STATION, KANO STATE'}</div>
         <div style="font-size:12px;color:#0D8A43;font-weight:bold">Email Address: amcohsat24@gmail.com</div>
         <div style="font-size:12px;font-weight:bold">Phone No: 07061966143, 07030582894</div>
@@ -692,7 +692,7 @@ function submitApp(e) {
   $('#successRef').textContent = ref;
   $('#slipPreview').innerHTML = slipHTML(app);
   $('#printSlipBtn').onclick = () => printHTML(slipHTML(app));
-  bindShareButton($('#shareSlipBtn'), () => slipHTML(app), 'Admission Slip — Amrat College', pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
+  bindShareButton($('#shareSlipBtn'), () => slipHTML(app), 'Admission Slip — ' + (appCat(app).kind === 'diploma' ? 'Amrat College of Health Sciences And Technology' : 'Amrat College'), pdfFilename(`Amrat-College-Admission-${app.ref}`), t('common.shareDownloaded'));
   $('#wizardCard').classList.add('hidden');
   const panel = $('#successPanel');
   panel.classList.remove('hidden');
@@ -857,7 +857,7 @@ export function initWizard() {
       }
     }
     if (reportPrint) { const record = DEMO_RESULTS[Number(reportPrint.dataset.adminReportPrint)]; if (record) printHTML(reportHTML(record)); }
-    if (reportShare) { const record = DEMO_RESULTS[Number(reportShare.dataset.adminReportShare)]; if (record) shareDocument(reportHTML(record), { title: 'Report Sheet — Amrat College', filename: pdfFilename(`Amrat-College-Report-${record.id}`), downloadedMessage: t('common.shareDownloaded') }); }
+    if (reportShare) { const record = DEMO_RESULTS[Number(reportShare.dataset.adminReportShare)]; if (record) shareDocument(reportHTML(record), { title: 'Report Sheet — Amrat College', filename: pdfFilename(`Amrat-College-Report-${record.id}`), downloadedMessage: t('common.shareDownloaded'), button: reportShare }); }
     if (e.target.closest('#adminReportClose')) { const preview = $('#adminReportPreview'); if (preview) preview.innerHTML = ''; }
     const apps = loadApps();
     if (view) {
@@ -866,7 +866,7 @@ export function initWizard() {
     }
     if (e.target.closest('#adminBack')) renderAdmin();
     if (print) { const app = apps.find((a) => a.ref === print.dataset.adminPrint); if (app) printHTML(slipHTML(app)); }
-    if (share) { const app = apps.find((a) => a.ref === share.dataset.adminShare); if (app) shareDocument(slipHTML(app), { title: 'Admission Slip — Amrat College', filename: pdfFilename(`Amrat-College-Admission-${app.ref}`), downloadedMessage: t('common.shareDownloaded') }); }
+    if (share) { const app = apps.find((a) => a.ref === share.dataset.adminShare); if (app) shareDocument(slipHTML(app), { title: 'Admission Slip — ' + (appCat(app).kind === 'diploma' ? 'Amrat College of Health Sciences And Technology' : 'Amrat College'), filename: pdfFilename(`Amrat-College-Admission-${app.ref}`), downloadedMessage: t('common.shareDownloaded'), button: share }); }
     if (del) {
       if (confirm('Delete this application permanently?')) {
         saveApps(apps.filter((a) => a.ref !== del.dataset.adminDel));
