@@ -184,6 +184,7 @@ function populateDraft(draft, option) {
   setValue('#schoolParentAddress', guardian.address);
   setValue('#schoolParentPhone', guardian.phone);
   setValue('#schoolParentOccupation', guardian.occupation);
+  setValue('#schoolParentRelation', guardian.relation);
   setValue('#schoolParentDob', guardian.dob);
   setValue('#schoolParentNationality', guardian.nationality);
   setValue('#schoolParentState', guardian.state);
@@ -226,7 +227,7 @@ function buildDraft() {
       nationality: value('#schoolParentNationality'),
       state: value('#schoolParentState'),
       lga: value('#schoolParentLga'),
-      email: value('#schoolParentEmail'), relation: '',
+      email: value('#schoolParentEmail'), relation: value('#schoolParentRelation'),
     },
     schools: previousSchool ? [{ name: previousSchool, dates: '', cert: '' }] : [],
     sittings: [],
@@ -369,6 +370,7 @@ export function schoolSlipHTML(app) {
         schoolField('school.address', guardian.address, { full: true, required: true }),
         schoolField('school.phoneNo', guardian.phone, { required: true }),
         schoolField('school.occupation', guardian.occupation),
+        schoolField('wizard.relationship', guardian.relation),
         schoolField('school.dob', guardian.dob, { required: true }),
         schoolField('school.nationality', guardian.nationality, { required: true }),
         schoolField('school.state', guardian.state, { required: true }),
