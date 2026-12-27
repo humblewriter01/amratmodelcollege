@@ -1,5 +1,6 @@
 import { formatApplicationRef } from './data.js';
 import { createDedicatedAdmission, dedicatedDocumentHeader, dedicatedField, dedicatedSection, dedicatedOfficialUse } from './dedicated-admission.js';
+import { certSlipHTML } from './certificate-attach.js';
 import { esc } from './print.js';
 import { t } from './i18n.js';
 
@@ -77,6 +78,8 @@ export function sssSlipHTML(app) {
         dedicatedField('school.session', app.session, { required: true }),
         dedicatedField('sss.scheduleLabel', schedule, { full: true }),
       ].join(''))}
+
+      ${certSlipHTML(app)}
 
       ${dedicatedOfficialUse()}
       <p class="dedicated-doc-ref">${esc(t('school.formNo'))} ${esc(formNumber)} · ${esc(formatApplicationRef(app.ref || ''))}</p>

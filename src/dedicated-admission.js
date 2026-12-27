@@ -1,5 +1,6 @@
 import { formatApplicationRef } from './data.js';
 import { esc, printHTML, toast, signatureImageHTML, bindShareButton, pdfFilename } from './print.js';
+import { collectCertificateAttachments, storedCertificates, certListHTML } from './certificate-attach.js';
 import { t, onLanguageChange, applyLanguage, getLang } from './i18n.js';
 
 /* Internal engine for the dedicated SSS and Islamiyya admission panels.
@@ -87,6 +88,7 @@ export function createDedicatedAdmission(config) {
   let currentApp = null;
   let transitionDraft = null;
   let photo = '';
+  let certificates = [];
   let draftTimer;
   let draftDirty = false;
   let initialized = false;
@@ -204,6 +206,25 @@ export function createDedicatedAdmission(config) {
       toast(t('school.photoError'), false);
     };
     image.src = url;
+  }
+
+  function renderCertificateList() {
+    const list = document.getElementById(`${id}CertificateList`);
+    if (!list) return;
+    list.innerHTML = certListHTML(certificates || []);
+  }
+
+  async function handleCertificates(fileList) {
+    const { items, rejected, tooMany } = await collectCertificateAttachments(fileList, (certificates || []).length);
+    if (items.length) certificates = [...(certificates || []), ...items].slice(0, 5);
+    renderCertificateList();
+    queueDraft();
+    if (rejected.length || tooMany) {
+      const reason = rejected[0]?.reason;
+      toast(tooMany && !rejected.length ? t('cert.tooMany') : t(reason === 'size' ? 'cert.tooLarge' : reason === 'type' ? 'cert.badType' : 'cert.processFailed'), false);
+    } else if (items.length) {
+      toast(t('cert.attachedToast'));
+    }
   }
 
   function renderOptions(selectedValue) {
@@ -412,6 +433,7 @@ export function createDedicatedAdmission(config) {
       session: value(`#${id}Session`) || base.session || '2026/2027',
       mode,
       photo,
+      certificates: storedCertificates(certificates),
       formNumber: storedFormNumberValue() || base.formNumber || nextFormNumber(value(`#${id}Session`)),
       applicant: {
         ...(base.applicant || {}),
@@ -497,6 +519,8 @@ export function createDedicatedAdmission(config) {
     }
     if (subjects.length) renderSubjectRows(draft.sittings?.[0]?.rows || []);
     setPhoto(draft.photo || '');
+    certificates = storedCertificates(draft.certificates);
+    renderCertificateList();
     storedCourse = draft.course || option.value;
     updateModeLabel();
     clearErrors();
@@ -508,6 +532,8 @@ export function createDedicatedAdmission(config) {
     if (!formEl) return;
     formEl.reset();
     setPhoto('');
+    certificates = [];
+    renderCertificateList();
     clearErrors();
     setValue(`#${id}Class`, option.value);
     setValue(`#${id}Session`, '2026/2027');
@@ -763,7 +789,10 @@ export function createDedicatedAdmission(config) {
               <label><span class="dedicated-field-label"><span data-i18n="${classLabelKey}">${esc(t(classLabelKey))}</span> <span class="dedicated-req">*</span></span><select id="${id}Class" class="field" required></select></label>
               <label><span class="dedicated-field-label"><span data-i18n="school.session">SESSION</span> <span class="dedicated-req">*</span></span><select id="${id}Session" class="field" required><option value="" data-i18n="wizard.sessionSelect">— Select session —</option><option>2025/2026</option><option selected>2026/2027</option><option>2027/2028</option></select></label>
               <div class="sm:col-span-2"><span class="dedicated-field-label" data-i18n="dedicated.schedule">SCHEDULE</span><p id="${id}Mode" class="rounded-lg bg-slate-50 px-3 py-2 text-sm font-semibold text-navy"></p></div>
+              <label class="sm:col-span-2"><span class="dedicated-field-label" data-i18n="cert.label">Previous School Certificate / Testimonial (Optional)</span><input type="file" id="${id}Certificates" class="field !py-2" multiple accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" /></label>
             </div>
+            <p class="mt-2 text-xs text-slate-500" data-i18n="cert.hint">JPG, PNG, WebP or PDF · up to 5 MB per file · up to 5 files</p>
+            <ul id="${id}CertificateList" class="cert-upload-list mt-2 space-y-1.5"></ul>
           </section>
           ${subjectFieldsHTML()}
 
@@ -839,6 +868,17 @@ export function createDedicatedAdmission(config) {
     document.getElementById(`${id}PhotoRemove`)?.addEventListener('click', (event) => {
       event.stopPropagation();
       setPhoto('');
+      queueDraft();
+    });
+    document.getElementById(`${id}Certificates`)?.addEventListener('change', (event) => {
+      handleCertificates(event.target.files);
+      event.target.value = '';
+    });
+    document.getElementById(`${id}CertificateList`)?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-cert-remove]');
+      if (!button) return;
+      certificates.splice(+button.dataset.certRemove, 1);
+      renderCertificateList();
       queueDraft();
     });
     document.getElementById(`${id}NewAppBtn`)?.addEventListener('click', () => {

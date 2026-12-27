@@ -1,6 +1,7 @@
 import { COURSES, GRADES, OLEVEL_SUBJECTS, SCHOOL, ADMISSION_CATEGORIES, findAdmissionCategory, findCourseOption, courseOptionLabel, courseForLanguage, formatApplicationRef, DEMO_RESULTS } from './data.js';
 import { reportHTML } from './results.js';
 import { printHTML, esc, toast, signatureImageHTML, bindShareButton, shareDocument, pdfFilename } from './print.js';
+import { collectCertificateAttachments, storedCertificates, certListHTML, certSlipHTML, certAdminHTML } from './certificate-attach.js';
 import { t, tf, onLanguageChange, getLang } from './i18n.js';
 import { initSchoolAdmission, syncSchoolAdmission, captureSchoolTransition, isSchoolAdmissionActive, flushSchoolDraft, isOfficialSchoolApplication, schoolSlipHTML } from './school-admission.js';
 import { initSssAdmission, syncSssAdmission, captureSssTransition, flushSssDraft, isSssAdmissionActive, isSssApplication, sssSlipHTML, sssCourseValue } from './sss-admission.js';
@@ -34,6 +35,7 @@ const SCHOOL_STATEMENT = '“I certify that the information provided by me (or o
 const state = {
   step: 1,
   photo: '',
+  certificates: [],
   schools: emptySchools(),
   sittings: [emptySitting(), emptySitting()],
 };
@@ -110,6 +112,7 @@ function gather() {
     guardian: { name: val('#g_name'), phone: val('#g_phone'), email: val('#g_email'), occupation: val('#g_occupation'), relation: val('#g_relation'), address: val('#g_address') },
     schools: state.schools,
     sittings: state.sittings,
+    certificates: storedCertificates(state.certificates),
     signature: val('#f_signature'), signDate: val('#f_signdate'),
   };
 }
@@ -432,6 +435,7 @@ function restoreDraft() {
   if (Array.isArray(d.schools) && d.schools.length) state.schools = d.schools;
   if (Array.isArray(d.sittings) && d.sittings.length && d.sittings[0].rows) state.sittings = d.sittings;
   if (d.photo) setPhoto(d.photo);
+  if (Array.isArray(d.certificates)) { state.certificates = storedCertificates(d.certificates); renderCertificateList(); }
   set('#f_signature', d.signature); set('#f_signdate', d.signDate);
 }
 
@@ -458,6 +462,27 @@ function handlePhoto(file) {
     toast(t('wizard.photoAttached'));
   };
   img.src = url;
+}
+
+
+/* ---------- previous-school certificate attachments ---------- */
+function renderCertificateList() {
+  const list = $('#f_certificateList');
+  if (!list) return;
+  list.innerHTML = certListHTML(state.certificates || []);
+}
+
+async function handleCertificates(fileList) {
+  const { items, rejected, tooMany } = await collectCertificateAttachments(fileList, (state.certificates || []).length);
+  if (items.length) state.certificates = [...(state.certificates || []), ...items].slice(0, 5);
+  renderCertificateList();
+  saveDraft();
+  if (rejected.length || tooMany) {
+    const reason = rejected[0]?.reason;
+    toast(tooMany && !rejected.length ? t('cert.tooMany') : t(reason === 'size' ? 'cert.tooLarge' : reason === 'type' ? 'cert.badType' : 'cert.processFailed'), false);
+  } else if (items.length) {
+    toast(t('cert.attachedToast'));
+  }
 }
 
 /* ---------- printable slip ---------- */
@@ -539,6 +564,7 @@ export function slipHTML(app) {
       <p style="font-size:12.5px;margin:4px 0">3. Approved Class: ______________________________________________________________________</p>
       <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
     </div>
+    ${certSlipHTML(app)}
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
   }
@@ -592,6 +618,7 @@ export function slipHTML(app) {
       <p style="font-size:12.5px;margin:4px 0">3. Approved Course: _____________________________________________________________________</p>
       <p class="signature-slot" style="font-size:12.5px;margin:10px 0 2px"><span>Name: ______________________________</span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Amrat College official signature')}<span class="signature-slot-date">Date: ______________</span></p>
     </div>
+    ${certSlipHTML(app)}
     <p style="font-size:10.5px;color:#666;text-align:center;margin-top:10px">Application Ref: ${esc(displayRef)} · Submitted ${new Date(app.submittedAt).toLocaleString('en-GB')} · ${esc(SCHOOL.rc)} · Health is Wealth</p>
   </div>`;
 }
@@ -647,7 +674,8 @@ function renderAdmin() {
               <button class="btn !px-3 !py-1.5 text-xs !bg-red-50 !text-red-600 hover:!bg-red-100" data-admin-del="${esc(app.ref)}">Delete</button>
             </div>
           </div>
-        </article>`;
+        ${certAdminHTML(app)}
+          </article>`;
       }).join('')}
     </div>` : `<div class="rounded-xl bg-slate-50 p-10 text-center text-slate-500"><p class="font-display font-bold text-navy">No applications yet</p><p class="mt-1 text-sm">When applicants submit the online form, they will appear here.</p></div>`;
   const reportsHTML = `
@@ -779,6 +807,8 @@ export function initWizard() {
   $('#photoBox').addEventListener('click', () => $('#f_photo').click());
   $('#f_photo').addEventListener('change', (e) => handlePhoto(e.target.files[0]));
   $('#photoRemove').addEventListener('click', (e) => { e.stopPropagation(); setPhoto(''); saveDraft(); });
+  $('#f_certificates')?.addEventListener('change', (e) => { handleCertificates(e.target.files); e.target.value = ''; });
+  $('#f_certificateList')?.addEventListener('click', (e) => { const b = e.target.closest('[data-cert-remove]'); if (!b) return; state.certificates.splice(+b.dataset.certRemove, 1); renderCertificateList(); saveDraft(); });
 
   // nav buttons
   $('#wBack').addEventListener('click', () => {
@@ -885,7 +915,7 @@ export function initWizard() {
     $('#f_session').value = '2026/2027';
     $('#f_nationality').value = 'Nigerian'; $('#f_state').value = 'Kano';
     $('#f_signdate').value = new Date().toISOString().slice(0, 10);
-    setPhoto(''); renderSchools();
+    setPhoto(''); state.certificates = []; renderCertificateList(); renderSchools();
     goStep(1);
   });
 }
