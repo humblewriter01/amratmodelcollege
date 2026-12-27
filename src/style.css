@@ -191,8 +191,9 @@ body { -webkit-font-smoothing: antialiased; }
 .mode-card input:checked + div .mode-check { background: #0D8A43; border-color: #0D8A43; color: #fff; }
 
 /* ---------- printable documents (slip & report sheet) ---------- */
-.doc { background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; }
-.doc table { border-collapse: collapse; width: 100%; }
+.doc { background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; box-sizing: border-box; width: 100%; overflow-wrap: break-word; }
+.doc table { border-collapse: collapse; width: 100%; max-width: 100%; }
+.doc:not(.report-frame) table { table-layout: fixed; }
 .doc th, .doc td { border: 1px solid #333; padding: 5px 8px; font-size: 12.5px; }
 .doc th { background: #eef1f8; text-align: left; }
 
@@ -374,14 +375,16 @@ body { -webkit-font-smoothing: antialiased; }
 /* Transparent signature slots for digital and printable documents. */
 .signature-picture {
   --signature-width: 112px;
-  --signature-height: 66px;
+  --signature-height: 44px;
+  max-width: 120px;
+  max-height: 44px;
   display: inline-block;
   max-width: 100%;
   min-width: 0;
   vertical-align: middle;
 }
-.signature-image { display: block; width: 100%; max-width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
-.signature-slot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: max-content; max-width: 100%; min-width: 0; }
+.signature-image { display: block; width: 100%; max-width: 120px; height: 100%; max-height: 44px; object-fit: contain; }
+.signature-slot { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: auto; max-width: 100%; min-width: 0; }
 .signature-slot > .signature-picture,
 .report-signature-row .signature-picture { flex: 0 1 var(--signature-width); width: var(--signature-width); height: var(--signature-height); }
 .signature-slot .signature-image,
@@ -391,8 +394,9 @@ body { -webkit-font-smoothing: antialiased; }
 .report-signature-row > span { display: flex; flex: 1 1 280px; flex-wrap: nowrap; align-items: center; gap: 4px 8px; min-width: 0; white-space: nowrap; }
 
 @media (max-width: 639.98px) {
-  .signature-picture { --signature-width: 92px; --signature-height: 54px; }
+  .signature-picture { --signature-width: 92px; --signature-height: 36px; max-height: 36px; }
   .report-signature-row > span { flex-basis: 100%; }
+  .doc:not(.report-frame) th, .doc:not(.report-frame) td { font-size: 11px; padding: 3px 5px; hyphens: auto; }
 }
 
 @media print {
