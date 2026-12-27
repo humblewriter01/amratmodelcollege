@@ -555,7 +555,7 @@ export function slipHTML(app) {
 
     <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT / PARENT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname || '____________________')}</strong>, certify that the information provided above is accurate to the best of my knowledge and that if found otherwise should be the evidence of withdrawal from the school.</p>
-    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Applicant signature')}<span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
+    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span><span style="display:inline-block;width:170px;border-bottom:1px solid #999">&nbsp;</span><span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
@@ -609,7 +609,7 @@ export function slipHTML(app) {
 
     <h4 style="margin:16px 0 4px;text-align:center;font-size:13px;color:#0284c7;text-decoration:underline">APPLICANT STATEMENT — PLEASE READ AND SIGN</h4>
     <p style="font-size:12.5px;line-height:1.55">I, <strong>${esc(a.fullname)}</strong>, certify that the information provided by me above is accurate to the best of my knowledge and that if found otherwise should be the evidence of my dismissal from the college without refund of fees paid.</p>
-    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span>${signatureImageHTML('signature-image-form', 'Applicant signature')}<span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
+    <p class="signature-slot" style="font-size:12.5px"><span>Name: <strong style="font-family:'Segoe Script',cursive">${esc(app.signature)}</strong></span><span>Sign.:</span><span style="display:inline-block;width:170px;border-bottom:1px solid #999">&nbsp;</span><span class="signature-slot-date">Date: ${esc(app.signDate ? fmtDate(app.signDate) : '')}</span></p>
 
     <div style="border:2px solid #000B5C;margin-top:16px;padding:10px 14px">
       <p style="text-align:center;font-weight:900;color:#0284c7;font-size:12.5px;margin:0 0 8px">OFFICIAL USE ONLY</p>
