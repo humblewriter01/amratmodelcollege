@@ -355,7 +355,7 @@ export function schoolSlipHTML(app) {
       <div class="school-meta">
         <span class="school-form-number">${esc(t('school.formNo'))} <strong>${esc(formNumber)}</strong></span>
         <strong class="school-meta-title">${esc(t('school.admissionForm'))}</strong>
-        <span>${esc(t('school.fee'))} <strong>₦1000</strong></span>
+        <span>${esc(t('school.fee'))} <strong>₦1500</strong></span>
       </div>
 
       ${schoolSection('school.studentInfo', [
