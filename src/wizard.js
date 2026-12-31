@@ -316,11 +316,11 @@ function syncCategoryUI(catId, opts = {}) {
   else if (opts.preselectDefault) sel.value = cat.defaultCourse || 'chew';
   else sel.value = '';
 
-  // Fee display (₦5,000 for diploma, school office for school sections)
+  // Fee display (₦7,500 for diploma, school office for school sections)
   $('#feeLabel').textContent = school ? t('wizard.feesPayment') : 'Application Fee';
   $('#feeBox').innerHTML = school
     ? t('wizard.feeSchoolBox')
-    : `₦5,000 <span class="text-xs font-medium text-slate-500">${esc(t('wizard.feeNonRefundable'))}</span>`;
+    : `₦7,500 <span class="text-xs font-medium text-slate-500">${esc(t('wizard.feeNonRefundable'))}</span>`;
 
   // Study mode / schedule radios
   const prevMode = opts.modeValue !== undefined ? opts.modeValue : $('input[name="f_mode"]:checked')?.value;
@@ -574,7 +574,7 @@ export function slipHTML(app) {
     ${headAndTables}
     <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO DIPLOMA AND REMEDIAL STUDIES PROGRAMMES</div>
     <div style="display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font-size:12.5px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px">
-      <span>NON-REFUNDABLE FEE: ₦5,000</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
+      <span>NON-REFUNDABLE FEE: ₦7,500</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
     </div>
     <p style="font-size:13px;margin:10px 0"><strong style="color:#9333a6">COURSE OF YOUR CHOICE:</strong> <strong>${esc(courseName)}</strong>
       &nbsp;·&nbsp; <strong>Study Mode:</strong> ${esc(app.mode)}</p>

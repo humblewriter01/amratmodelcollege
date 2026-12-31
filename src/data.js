@@ -9,7 +9,7 @@ export const SCHOOL = {
   phones: ['07061966143', '07030582894'],
   collegeAddress: 'Madobi L.G.A., Adjacent Musubahu Petrol Station, Kano State',
   schoolAddress: 'Zuwo, Kiru L.G.A., Kano State',
-  fee: '₦5,000',
+  fee: '₦7,500',
 };
 
 /* Format legacy reference prefixes for display without modifying stored
@@ -509,7 +509,7 @@ export const ADMISSION_CATEGORIES = [
     label: 'Health Sciences',
     kind: 'diploma',
     tagline: 'Health Sciences ND, Diploma & Certificate',
-    desc: 'Health Sciences ND, Diploma and Certificate programmes at Madobi Campus — non-refundable fee ₦5,000.',
+    desc: 'Health Sciences ND, Diploma and Certificate programmes at Madobi Campus — non-refundable fee ₦7,500.',
     defaultCourse: 'chew',
   },
 ];
