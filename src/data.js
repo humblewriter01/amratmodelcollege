@@ -440,11 +440,11 @@ export const CLASSES = [
 ];
 
 /* Admission-only classes for the shared Amrat College form.
-   Nursery 1/2 remain available as stored-value compatibility options. The
-   former JSS 1-3 options are retired as separate choices: they remain
-   aliases of the single Secondary School option so older drafts and records
-   storing JSS 1, JSS 2 or JSS 3 keep loading and display cleanly. CLASSES
-   is deliberately unchanged because it also drives the result checker. */
+   Nursery 1/2 remain available as stored-value compatibility options.
+   JSS 1-3 are selectable official options submitted through the school
+   form; compact JSS1-style values remain aliases of the Secondary School
+   option so older drafts keep loading. CLASSES is deliberately unchanged
+   because it also drives the result checker. */
 export const OFFICIAL_SCHOOL_CLASSES = [
   { value: 'Pre-Nursery', label: 'Pre-Nursery', category: 'nursery' },
   { value: 'Nursery', label: 'Nursery', category: 'nursery' },
@@ -456,6 +456,9 @@ export const OFFICIAL_SCHOOL_CLASSES = [
   { value: 'Primary 4', label: 'Primary 4', category: 'primary' },
   { value: 'Primary 5', label: 'Primary 5', category: 'primary' },
   { value: 'Primary 6', label: 'Primary 6', category: 'primary' },
+  { value: 'JSS 1', label: 'JSS 1', category: 'secondary' },
+  { value: 'JSS 2', label: 'JSS 2', category: 'secondary' },
+  { value: 'JSS 3', label: 'JSS 3', category: 'secondary' },
   { value: 'Secondary School', label: 'Secondary School', category: 'secondary', aliases: ['JSS 1', 'JSS 2', 'JSS 3', 'JSS1', 'JSS2', 'JSS3'] },
 ];
 

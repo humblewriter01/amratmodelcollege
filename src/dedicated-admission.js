@@ -747,7 +747,7 @@ export function createDedicatedAdmission(config) {
           <div class="dedicated-meta">
             <label for="${id}FormNo" class="dedicated-form-number"><span data-i18n="school.formNo">Form no:</span> <input id="${id}FormNo" class="dedicated-form-number-input" readonly aria-label="Form number" data-i18n-aria-label="school.formNo" /></label>
             <strong class="dedicated-meta-title" data-i18n="school.admissionForm">ADMISSION FORM</strong>
-            <span><span data-i18n="school.fee">Fee</span> <strong data-i18n="dedicated.feeOffice">Confirm at School Office</strong></span>
+            <span><span data-i18n="school.fee">Fee</span> ${id === 'islamiyya' ? '<strong>₦1500</strong>' : '<strong data-i18n="dedicated.feeOffice">Confirm at School Office</strong>'}</span>
           </div>
 
           <section class="dedicated-form-section">
