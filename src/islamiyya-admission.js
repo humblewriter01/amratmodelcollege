@@ -51,7 +51,7 @@ export function islamiyyaSlipHTML(app) {
       <div class="dedicated-doc-meta">
         <span>${esc(t('school.formNo'))} <strong>${esc(formNumber)}</strong></span>
         <strong class="dedicated-doc-meta-title">${esc(t('school.admissionForm'))}</strong>
-        <span>${esc(t('school.fee'))} <strong>${esc(t('dedicated.feeOffice'))}</strong></span>
+        <span>${esc(t('school.fee'))} <strong>₦1500</strong></span>
       </div>
 
       ${dedicatedSection('school.studentInfo', [
