@@ -42,6 +42,13 @@ export function officialSchoolClass(courseValue) {
     option.value === wanted || option.aliases?.includes(wanted)) || null;
 }
 
+/* The retired grouped 'Secondary School' value is not a picker choice any
+   more; form controls fall back to JSS 1 while stored records still
+   resolve and print through officialSchoolClass. */
+function schoolSelectValue(option) {
+  return option?.value === 'Secondary School' ? 'JSS 1' : option?.value;
+}
+
 function targetClassForCategory(catId, courseValue) {
   const option = officialSchoolClass(courseValue);
   if (!option) return null;
@@ -71,7 +78,9 @@ function readDraft() {
 function draftMatches(draft, option) {
   if (!draft) return false;
   const draftOption = officialSchoolClass(draft.course);
-  if (!draftOption || draftOption.value !== option.value) return false;
+  if (!draftOption) return false;
+  if (draftOption.value !== option.value
+    && !(draftOption.value === 'Secondary School' && option.value === 'JSS 1')) return false;
   if (draft.category === 'nursery-primary') return true;
   return findAdmissionCategory(draft.category || 'diploma').id === option.category;
 }
@@ -163,7 +172,7 @@ function resetSchoolForm(option) {
   schoolCertificates = [];
   renderCertificateList();
   clearFormErrors();
-  setValue('#schoolClass', option.value);
+  setValue('#schoolClass', schoolSelectValue(option));
   setValue('#schoolSession', '2026/2027');
   updateFormNumber();
 }
@@ -174,7 +183,7 @@ function populateDraft(draft, option) {
   form.reset();
   const applicant = draft.applicant || {};
   const guardian = draft.guardian || {};
-  setValue('#schoolClass', option.value);
+  setValue('#schoolClass', schoolSelectValue(option));
   setValue('#schoolSession', draft.session || '2026/2027');
   setValue('#schoolStudentName', applicant.fullname);
   setValue('#schoolStudentAddress', applicant.address);
@@ -275,7 +284,7 @@ function activateSchoolForm(option, key) {
   currentApp = null;
   success?.classList.add('hidden');
   $('#schoolAdmissionForm')?.classList.remove('hidden');
-  setValue('#schoolClass', option.value);
+  setValue('#schoolClass', schoolSelectValue(option));
 
   if (!previousKey) {
     const draft = readDraft();
@@ -534,13 +543,23 @@ function submitSchoolForm(event) {
 }
 
 /* ---------- initialization ---------- */
+const SCHOOL_CLASS_GROUPS = [
+  { labelKey: 'school.classGroupEarly', values: ['Pre-Nursery', 'Nursery', 'Nursery 1', 'Nursery 2'] },
+  { labelKey: 'school.classGroupPrimary', values: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'] },
+  { labelKey: 'school.classGroupSecondary', values: ['JSS 1', 'JSS 2', 'JSS 3', 'SSS 1', 'SSS 2', 'SSS 3'] },
+];
+
 function renderClassOptions() {
   const select = $('#schoolClass');
   if (!select) return;
   const placeholder = select.querySelector('option[value=""]')?.outerHTML
     || `<option value="" disabled data-i18n="wizard.selectClass">— Select a class —</option>`;
-  select.innerHTML = placeholder + ALL_SCHOOL_OPTIONS.map((option) =>
-    `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join('');
+  const byValue = (value) => ALL_SCHOOL_OPTIONS.find((option) => option.value === value);
+  select.innerHTML = placeholder + SCHOOL_CLASS_GROUPS.map((group) =>
+    `<optgroup label="${esc(t(group.labelKey))}">`
+    + group.values.map(byValue).filter(Boolean)
+      .map((option) => `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join('')
+    + '</optgroup>').join('');
 }
 
 export function initSchoolAdmission({ loadApps } = {}) {
@@ -607,6 +626,10 @@ export function initSchoolAdmission({ loadApps } = {}) {
 
   window.addEventListener('pagehide', flushSchoolDraft);
   onLanguageChange(() => {
+    const classSelect = $('#schoolClass');
+    const currentClass = classSelect?.value;
+    renderClassOptions();
+    if (classSelect && currentClass) classSelect.value = currentClass === 'Secondary School' ? 'JSS 1' : currentClass;
     if (currentApp && !$('#schoolSuccess')?.classList.contains('hidden')) renderSchoolSuccess(currentApp);
   });
   updateFormNumber();
