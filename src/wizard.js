@@ -523,7 +523,7 @@ export function slipHTML(app) {
     return `
   <div class="doc" style="border:2px solid #000B5C;padding:20px 22px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto">
     ${headAndTables}
-    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMRAT COLLEGE SCHOOL)</div>
+    <div style="text-align:center;font-weight:900;color:#5b5bd6;text-decoration:underline;font-size:13.5px;margin:14px 0 4px">APPLICATION FORM FOR ADMISSION INTO ${esc(cat.label.toUpperCase())} (AMRAT COLLEGE)</div>
     <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-top:1px solid #999;border-bottom:1px solid #999;padding:6px 2px;gap:8px;flex-wrap:wrap">
       <span>FEES: CONFIRM AT SCHOOL OFFICE</span><span>SESSION: ${esc(app.session)}</span><span>REF: ${esc(displayRef)}</span>
     </div>
